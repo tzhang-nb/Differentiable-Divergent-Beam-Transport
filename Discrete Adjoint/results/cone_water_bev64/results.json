@@ -1,0 +1,196 @@
+{
+  "case": "cone_water_full_grid",
+  "fluence": "cone",
+  "patient_shape_zyx": [
+    256,
+    256,
+    256
+  ],
+  "patient_edges_mm": [
+    [
+      -128.0,
+      -128.0,
+      -128.0
+    ],
+    [
+      128.0,
+      128.0,
+      128.0
+    ]
+  ],
+  "patient_spacing_xyz_mm": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "bev_shape_rvu": [
+    350,
+    64,
+    64
+  ],
+  "bev_edges_uv_mm": [
+    -160,
+    160
+  ],
+  "bev_spacing_uv_mm": [
+    5.0,
+    5.0
+  ],
+  "radial_edges_mm": [
+    700,
+    1050
+  ],
+  "radial_spacing_mm": 1.0,
+  "density_max_midpoint_step_mm": 0.5,
+  "sad_mm": 850.0,
+  "rotation_deg": 0.0,
+  "dtype": "CPU float64",
+  "threads": 4,
+  "laboratory_input_metadata": {
+    "source": "lab_6x",
+    "provenance": "lab-provided table; identified as 6X TMR by the user",
+    "source_files": [
+      "data/TPRTable10x10_bg0.header",
+      "data/TPRTable10x10_bg0.img"
+    ],
+    "source_sha256": {
+      "TPRTable10x10_bg0.header": "b4242ab8af7a9fa0205a3b3a0b387a010a66d75d1b3aba9b66f46da31ffda6b9",
+      "TPRTable10x10_bg0.img": "d030a9a5212cdf12716c7a62c8ebdc245865e2d1d13e0270063f029a06f53fb6"
+    },
+    "header_fields": {
+      "imageType": "",
+      "data_type": "single",
+      "byte_order": "0",
+      "bytes_pix": "4",
+      "vol_min": "0",
+      "vol_max": "4096",
+      "x_dim": "300",
+      "y_dim": "1",
+      "z_dim": "1",
+      "x_pixdim": "2.000000e-01",
+      "y_pixdim": "1",
+      "z_pixdim": "1",
+      "x_start": "0",
+      "y_start": "10",
+      "z_start": "0",
+      "date": "",
+      "time": "",
+      "db_name": "",
+      "uid": "",
+      "referenceUID": "",
+      "originalUID": "",
+      "translation": "[0     0     0]",
+      "rotation": "[0     0     0]",
+      "patientPosition": "",
+      "referenceImageIsocenter": "",
+      "reverseX": "0",
+      "reverseY": "0",
+      "reverseZ": "0",
+      "FrameOfReferenceUID": "",
+      "ImageOrientationPatient": "",
+      "LinearMeasureUnit": "cm",
+      "TransformMatrix": ""
+    },
+    "binary_interpretation": "little-endian float32; byte_order=0",
+    "calculation_dtype": "CPU float64; original float32 values preserved",
+    "depth_coordinate_assumption": "d_i = 10*(x_start + i*x_pixdim) mm; no half-cell shift",
+    "depth_use": "table depth interpreted as water-equivalent depth in the surrogate",
+    "depth_range_mm": [
+      0.0,
+      598.0
+    ],
+    "table_step_mm": 2.0,
+    "node_count": 300,
+    "sampled_maximum_depth_mm": 18.0,
+    "sampled_maximum_response": 1.0363240242004395,
+    "first_value": 0.0,
+    "first_value_policy": "retain the stored zero; interpolate linearly to the next node",
+    "normalization": "original scale retained; no peak normalization",
+    "interpolation": "piecewise linear between original 2-mm nodes; no smoothing or fitting",
+    "out_of_range": "raise ValueError; no clipping or extrapolation",
+    "beam_quality_user_identification": "6X; absent from the header",
+    "field_size_filename_hint": "10x10; dimensions/units and measurement conditions unconfirmed",
+    "unresolved": [
+      "normalization reference and dose scale",
+      "meaning of the first zero",
+      "depth-node coordinate convention and byte_order mapping",
+      "TMR/TPR export convention, measurement conditions, and field size"
+    ],
+    "dose_scale": "relative surrogate output; no Gy calibration established"
+  },
+  "purpose": "Compare B_h^T y from independent implementations; no dose objective, target, or optimization loss is defined.",
+  "sensitivity_fields": {
+    "constant": {
+      "formula": "y(x,y,z)=1 at every patient-grid center",
+      "metrics": {
+        "manual_vs_autograd_relative_l2": 1.3445381767972928e-16,
+        "manual_vs_sparse_matrix_relative_l2": 4.12548493744728e-16,
+        "autograd_vs_sparse_matrix_relative_l2": 4.1215059171074924e-16,
+        "manual_vs_autograd_max_absolute": 2.7284841053187847e-12,
+        "manual_vs_sparse_matrix_max_absolute": 6.366462912410498e-12,
+        "forward_dot_residual": 9.441003582329841e-17,
+        "weighted_dot_residual": 0.0,
+        "y_min": 1.0,
+        "y_max": 1.0,
+        "y_mean": 1.0,
+        "y_positive_count": 16777216,
+        "y_negative_count": 0
+      },
+      "passed": true
+    },
+    "nonuniform_signed": {
+      "formula": "sin(2*pi*x/Lx)+0.5*cos(2*pi*y/Ly)-0.3*sin(2*pi*z/Lz)",
+      "metrics": {
+        "manual_vs_autograd_relative_l2": 1.3545827862851818e-16,
+        "manual_vs_sparse_matrix_relative_l2": 4.2508746453084404e-16,
+        "autograd_vs_sparse_matrix_relative_l2": 4.245703594429666e-16,
+        "manual_vs_autograd_max_absolute": 1.8189894035458565e-12,
+        "manual_vs_sparse_matrix_max_absolute": 9.094947017729282e-12,
+        "forward_dot_residual": 0.0,
+        "weighted_dot_residual": 0.0,
+        "y_min": -1.7998644633104603,
+        "y_max": 1.7998644633104603,
+        "y_mean": 1.3877787807814457e-17,
+        "y_positive_count": 8388608,
+        "y_negative_count": 8388608
+      },
+      "passed": true
+    }
+  },
+  "direct_forward_reference": "Used only in the separate forward-profile comparison; not used to define either y.",
+  "cone_formula": "max(1-sqrt(u^2+v^2)/(100*sqrt(2)),0) inside |u|,|v|<=100 mm, zero outside",
+  "matrix_shape": [
+    16777216,
+    4096
+  ],
+  "dense_matrix_gib": 512.0,
+  "sparse_block_rows": 100000,
+  "sparse_block_count": 168,
+  "sparse_nonzero_count": 65869024,
+  "matrix_method": "Explicit sparse row blocks of the full B_h; physical-coordinate weights times q; duplicates coalesced",
+  "matrix_forward_relative_l2": 3.0071010044832626e-16,
+  "tolerances": {
+    "three_way_relative_l2": 1e-10,
+    "forward_relative_l2": 1e-10,
+    "norm_scaled_dot": 1e-12
+  },
+  "previous_forward_comparison": {
+    "fluence_vu_max_absolute_difference": 0.0,
+    "q_rvu_max_absolute_difference": 0.0,
+    "dose_surrogate_zyx_max_absolute_difference": 0.0,
+    "direct_reference_zyx_max_absolute_difference": 0.0,
+    "source_file": "TMR Transport/results/lab_6x/forward_cone_water.npz",
+    "matched": true
+  },
+  "passed": true,
+  "observed_seconds": {
+    "setup": 0.49247029100661166,
+    "forward": 0.43575633299769834,
+    "autograd_constant": 0.6330249580205418,
+    "manual_constant": 2.4726803750090767,
+    "autograd_nonuniform_signed": 0.5801221670117229,
+    "manual_nonuniform_signed": 2.4519194579916075,
+    "sparse_assembly_and_products": 8.301668415981112,
+    "total": 17.38027287501609
+  }
+}

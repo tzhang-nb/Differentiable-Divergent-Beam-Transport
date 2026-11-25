@@ -1,0 +1,192 @@
+{
+  "status": "passed",
+  "unit_tests_run": 15,
+  "scope": "BEV geometry, a synthetic density grid, and path-length checks only. No TMR dose or fluence optimization.",
+  "conventions": {
+    "length_unit": "mm",
+    "dtype": "float64",
+    "device": "CPU",
+    "tensor_order": "[z,y,x]",
+    "fluence_order": "[v,u]",
+    "density_sampling": "piecewise constant cells",
+    "exterior_density": 0,
+    "upstream_water_equivalent_depth_mm": 0,
+    "body_box_xyz_mm": [
+      [
+        -50,
+        -50,
+        -50
+      ],
+      [
+        50,
+        50,
+        50
+      ]
+    ],
+    "sad_mm": 1000,
+    "default_geometry": {
+      "sad_mm": 850,
+      "phantom_side_mm": 256,
+      "voxel_spacing_mm": 1,
+      "phantom_shape_zyx": [
+        256,
+        256,
+        256
+      ]
+    },
+    "numerical_fixture": {
+      "sad_mm": 1000,
+      "phantom_side_mm": 100,
+      "voxel_spacing_mm": 2.5,
+      "phantom_shape_zyx": [
+        40,
+        40,
+        40
+      ]
+    }
+  },
+  "coordinate_roundtrip_max_abs_error_mm": 4.547473508864641e-13,
+  "finite_difference_jacobian_max_relative_error": 6.778766437065542e-11,
+  "finite_difference_step_mm": 0.001,
+  "uniform_water_max_depth_error_mm": 4.263256414560601e-14,
+  "literature_aligned_divergence_check": {
+    "source_to_axis_distance_mm": 850.0,
+    "reference_plane_z_mm": 0,
+    "homogeneous_phantom_side_mm": 256,
+    "phantom_voxel_spacing_mm": 1,
+    "phantom_shape_zyx": [
+      256,
+      256,
+      256
+    ],
+    "field_edge_coordinates_at_reference_plane_x_mm": [
+      -100.0,
+      100.0
+    ],
+    "field_width_at_z_mm": {
+      "entry_z_-128": 169.8823529411765,
+      "reference_z_0": 200.0,
+      "exit_z_128": 230.11764705882354
+    },
+    "edge_positions_x_mm_by_z": {
+      "-128": [
+        -84.94117647058825,
+        84.94117647058825
+      ],
+      "0": [
+        -100.0,
+        100.0
+      ],
+      "128": [
+        -115.05882352941177,
+        115.05882352941177
+      ]
+    }
+  },
+  "water_cases": [
+    {
+      "u_mm": 0,
+      "v_mm": 0,
+      "source_distance_mm": 1000.0,
+      "axial_depth_since_entry_mm": 50.0,
+      "ray_path_since_entry_mm": 50.0,
+      "computed_water_equivalent_depth_mm": 50.0
+    },
+    {
+      "u_mm": 30,
+      "v_mm": 40,
+      "source_distance_mm": 1001.2492197250393,
+      "axial_depth_since_entry_mm": 50.0,
+      "ray_path_since_entry_mm": 50.06246098625197,
+      "computed_water_equivalent_depth_mm": 50.06246098625195
+    },
+    {
+      "u_mm": -25,
+      "v_mm": 15,
+      "source_distance_mm": 1000.4249097258624,
+      "axial_depth_since_entry_mm": 50.0,
+      "ray_path_since_entry_mm": 50.021245486293125,
+      "computed_water_equivalent_depth_mm": 50.02124548629308
+    }
+  ],
+  "slab_quadrature": [
+    {
+      "max_step_mm": 16.0,
+      "max_depth_error_mm": 5.721424112714544
+    },
+    {
+      "max_step_mm": 8.0,
+      "max_depth_error_mm": 3.0807668299231636
+    },
+    {
+      "max_step_mm": 4.0,
+      "max_depth_error_mm": 3.0807668299231636
+    },
+    {
+      "max_step_mm": 2.0,
+      "max_depth_error_mm": 1.5705870113333447
+    },
+    {
+      "max_step_mm": 1.0,
+      "max_depth_error_mm": 0.7930686888910685
+    },
+    {
+      "max_step_mm": 0.5,
+      "max_depth_error_mm": 0.3985071521293264
+    },
+    {
+      "max_step_mm": 0.25,
+      "max_depth_error_mm": 0.19975046777553018
+    },
+    {
+      "max_step_mm": 0.1,
+      "max_depth_error_mm": 0.07999708577818865
+    },
+    {
+      "max_step_mm": 0.05,
+      "max_depth_error_mm": 0.03999699789014244
+    },
+    {
+      "max_step_mm": 0.01,
+      "max_depth_error_mm": 0.003999797142583361
+    }
+  ],
+  "volume_refinement": [
+    {
+      "samples_per_axis": 4,
+      "numerical_volume_mm3": 479812.7989846612,
+      "relative_error": 2.5854746431130948e-05
+    },
+    {
+      "samples_per_axis": 8,
+      "numerical_volume_mm3": 479803.494273803,
+      "relative_error": 6.4618676900440875e-06
+    },
+    {
+      "samples_per_axis": 16,
+      "numerical_volume_mm3": 479801.1689142817,
+      "relative_error": 1.6153532831353346e-06
+    },
+    {
+      "samples_per_axis": 32,
+      "numerical_volume_mm3": 479800.58762551815,
+      "relative_error": 4.038312191312343e-07
+    },
+    {
+      "samples_per_axis": 64,
+      "numerical_volume_mm3": 479800.4423065217,
+      "relative_error": 1.0095736091564333e-07
+    }
+  ],
+  "analytic_wedge_volume_mm3": 479800.39386714017,
+  "fluence_integral_midpoint_relative_units_mm2": 1365.8308812836601,
+  "fluence_integral_analytic_relative_units_mm2": 1365.529286911045,
+  "environment": {
+    "python": "3.11.6",
+    "executable": "python",
+    "torch": "2.14.1",
+    "numpy": "1.26.4",
+    "matplotlib": "3.10.3",
+    "platform": "macOS-27.0.1-arm64-arm-64bit"
+  }
+}

@@ -1,0 +1,116 @@
+test_axis_aligned_ray_entry_and_miss (test_geometry.GeometryChecks.test_axis_aligned_ray_entry_and_miss)
+The axial cube interval is [950,1050] mm; a distant ray misses it. ... ok
+test_central_axis_geometric_factor (test_geometry.GeometryChecks.test_central_axis_geometric_factor)
+The NVBB factor must reduce to inverse-square scaling on axis. ... ok
+test_central_axis_isocenter (test_geometry.GeometryChecks.test_central_axis_isocenter)
+At u=v=0 and r=s, P=S+s*e_s must be the patient origin(isocenter). ... ok
+test_coordinate_roundtrip_with_rotation (test_geometry.GeometryChecks.test_coordinate_roundtrip_with_rotation)
+Recover 1000 BEV triples after forward/inverse maps at three angleses. ... ok
+test_finite_source_rays_diverge_across_literature_phantom (test_geometry.GeometryChecks.test_finite_source_rays_diverge_across_literature_phantom)
+A finite SAD makes an off-axis field widen through a 256-mm body. ... ok
+test_jacobian_against_cartesian_finite_differences (test_geometry.GeometryChecks.test_jacobian_against_cartesian_finite_differences)
+Compare analytic J with det(dP/dq) estimated by centered differences. ... ok
+test_literature_aligned_geometry_is_the_default (test_geometry.GeometryChecks.test_literature_aligned_geometry_is_the_default)
+Check public defaults without allocating a 256-cubed phantom. ... ok
+test_off_axis_reference_plane_uses_r0 (test_geometry.GeometryChecks.test_off_axis_reference_plane_uses_r0)
+Off axis, the reference plane is reached at r0, not at SAD s. ... ok
+test_phantom_dimensions_are_configurable (test_geometry.GeometryChecks.test_phantom_dimensions_are_configurable)
+Check custom grid dimensions and reject invalid side/spacing ratios. ... ok
+test_phantom_masks_and_volume (test_geometry.GeometryChecks.test_phantom_masks_and_volume)
+Check cube size and nonempty, disjoint illustrative region masks. ... ok
+test_reject_source_and_backward_points (test_geometry.GeometryChecks.test_reject_source_and_backward_points)
+Reject r=0 and points outside the forward coordinate-map domain. ... ok
+test_slab_at_interface_aligned_quadrature (test_geometry.GeometryChecks.test_slab_at_interface_aligned_quadrature)
+Aligned midpoint cells give 80*1 + 20*2 = 120 mm water-equivalent. ... ok
+test_uniform_water_depth_analytic_axis_and_off_axis (test_geometry.GeometryChecks.test_uniform_water_depth_analytic_axis_and_off_axis)
+To z=0, water depth is 50/cos(theta) = 0.05*r0 for SAD 1000. ... ok
+test_unit_ray_and_right_handed_basis (test_geometry.GeometryChecks.test_unit_ray_and_right_handed_basis)
+Check unit ray length and a basis determinant of +1 after rotation. ... ok
+test_upstream_vacuum_and_exterior (test_geometry.GeometryChecks.test_upstream_vacuum_and_exterior)
+Depth before entry is zero; density is zero outside and at z=50. ... ok
+test_uniform_field_in_water_vs_exact_table_integral (test_transport.ContinuousAdjointChecks.test_uniform_field_in_water_vs_exact_table_integral)
+For y=1 and water, each ray integral is integral_0^L c(d) dd. ... ok
+test_zero_and_linearity (test_transport.ContinuousAdjointChecks.test_zero_and_linearity)
+The integral is linear in its patient-space test field. ... ok
+test_bad_steps_and_late_start_rejected (test_transport.DepthChecks.test_bad_steps_and_late_start_rejected)
+A later-than-entry start would silently omit upstream material. ... ok
+test_batched_intersections_match_existing_scalar_geometry (test_transport.DepthChecks.test_batched_intersections_match_existing_scalar_geometry)
+Batching must preserve the established scalar ray-box behavior. ... ok
+test_first_partial_interval (test_transport.DepthChecks.test_first_partial_interval)
+The first cell-center depth includes entry-to-center length, not zero/full step. ... ok
+test_reconstructed_slab_against_analytic_integral (test_transport.DepthChecks.test_reconstructed_slab_against_analytic_integral)
+Compare with the integrated linear density ramps, not an incompatible sharp slab. ... ok
+test_rotated_water_path (test_transport.DepthChecks.test_rotated_water_path)
+Rotating the beam leaves constant-density path integration exact. ... ok
+test_slab_representation_difference_is_explicit (test_transport.DepthChecks.test_slab_representation_difference_is_explicit)
+At the interface the reconstructed and ideal sharp fields differ by 0.3125 mm. ... ok
+test_water_all_radial_points_on_and_off_axis (test_transport.DepthChecks.test_water_all_radial_points_on_and_off_axis)
+Constant density integrates to clipped path length, before/inside/after body. ... ok
+test_cone_map_is_unit_peak_and_aperture_limited (test_transport.FluenceMapChecks.test_cone_map_is_unit_peak_and_aperture_limited) ... ok
+test_radial_modulation_matches_paper_formula (test_transport.FluenceMapChecks.test_radial_modulation_matches_paper_formula) ... ok
+test_direct_reference_is_a_times_table_times_selected_fluence (test_transport.ForwardChecks.test_direct_reference_is_a_times_table_times_selected_fluence)
+Check D(P)=a(P)c(rhat(P))f(u(P),v(P)) at patient-grid points. ... ok
+test_fluence_autograd_connection (test_transport.ForwardChecks.test_fluence_autograd_connection)
+The f->T->R path retains AD; full transpose verification is week 3. ... ok
+test_forward_linearity_with_signed_test_inputs (test_transport.ForwardChecks.test_forward_linearity_with_signed_test_inputs)
+Signed arrays are algebraic probes, not nonnegative physical fluences. ... ok
+test_invalid_shapes_and_radial_coverage (test_transport.ForwardChecks.test_invalid_shapes_and_radial_coverage)
+Reject incorrect fluence shape and a radial grid missing patient entry. ... ok
+test_q_has_zero_exterior_support (test_transport.ForwardChecks.test_q_has_zero_exterior_support)
+Finite phantom support is included in the forward coefficients. ... ok
+test_resampling_reproduces_affine_bev_field (test_transport.ForwardChecks.test_resampling_reproduces_affine_bev_field)
+An affine u/v/r function exposes axis-order and normalized-coordinate mistakes. ... ok
+test_transport_matches_independent_product (test_transport.ForwardChecks.test_transport_matches_independent_product)
+Inside one known BEV node, T f equals a * lab-table(depth) * f. ... ok
+test_zero_and_scaling (test_transport.ForwardChecks.test_zero_and_scaling)
+There is no dose-maximum renormalization or additive offset. ... ok
+test_depth_units_and_coordinates (test_transport.LabTableChecks.test_depth_units_and_coordinates)
+The observed 0.2-cm header step becomes 2 mm, not 0.2 mm. ... ok
+test_integral_against_original_trapezoids (test_transport.LabTableChecks.test_integral_against_original_trapezoids)
+A full-range integral must equal trapezoids over the original nodes. ... ok
+test_interpolation_against_numpy (test_transport.LabTableChecks.test_interpolation_against_numpy)
+Compare off-node lookups against an independent interpolation routine. ... ok
+test_original_binary_values_preserved (test_transport.LabTableChecks.test_original_binary_values_preserved)
+Independently decode all bytes with struct, without a rescaling step. ... ok
+test_peak_and_zero_not_replaced (test_transport.LabTableChecks.test_peak_and_zero_not_replaced)
+Keep the original zero and maximum above one; do not peak-normalize. ... ok
+test_provenance_explicit (test_transport.LabTableChecks.test_provenance_explicit)
+Assumptions and missing measurement metadata must remain visible. ... ok
+test_strict_bounds (test_transport.LabTableChecks.test_strict_bounds)
+No extrapolation or replacement outside the original source range. ... ok
+test_truncated_input_rejected (test_transport.LabTableChecks.test_truncated_input_rejected)
+A truncated lab payload must fail instead of silently dropping nodes. ... ok
+test_continuous_integral_uses_lab_table (test_transport.LabTransportChecks.test_continuous_integral_uses_lab_table)
+Central water ray: compare the sampled adjoint to original trapezoids. ... ok
+test_full_forward_uses_lab_coefficients (test_transport.LabTransportChecks.test_full_forward_uses_lab_coefficients)
+Build q independently with NumPy lookup, then apply the existing R. ... ok
+test_circular_field_geometry (test_transport.LayeredChecks.test_circular_field_geometry) ... ok
+test_integral_against_independent_trapezoids (test_transport.LayeredChecks.test_integral_against_independent_trapezoids) ... ok
+test_layout_and_length (test_transport.LayeredChecks.test_layout_and_length) ... ok
+test_material_interpolation_at_interface (test_transport.LayeredChecks.test_material_interpolation_at_interface) ... ok
+test_off_axis_quadrature (test_transport.LayeredChecks.test_off_axis_quadrature) ... ok
+test_side_entry_and_constant_density (test_transport.LayeredChecks.test_side_entry_and_constant_density) ... ok
+test_default_beam_and_phantom_match_literature_configuration (test_transport.ProductionGeometryChecks.test_default_beam_and_phantom_match_literature_configuration) ... ok
+test_center_reproduction_and_axis_order (test_transport.SamplingChecks.test_center_reproduction_and_axis_order)
+Nonsymmetric xyz coefficients expose accidental x/z index reversal. ... ok
+test_invalid_nonuniform_axis (test_transport.SamplingChecks.test_invalid_nonuniform_axis)
+Reject axes for which the regular-grid normalization would be wrong. ... ok
+test_normalization_centers_and_edges (test_transport.SamplingChecks.test_normalization_centers_and_edges)
+False-aligned edges map to +/-1; first cell centers map to +/-0.975. ... ok
+test_slab_is_reconstructed_with_ramps (test_transport.SamplingChecks.test_slab_is_reconstructed_with_ramps)
+Unlike constant cells, the interface at z=-10 has interpolated density 1.5. ... ok
+test_trilinear_reproduces_affine_field (test_transport.SamplingChecks.test_trilinear_reproduces_affine_field)
+An affine xyz field has a known exact trilinear reconstruction inside centers. ... ok
+test_water_boundary_extension_and_exterior (test_transport.SamplingChecks.test_water_boundary_extension_and_exterior)
+Water stays one inside the physical box, including its half-cell margin. ... ok
+test_lab_csv_roundtrip (test_transport.TableUtilityChecks.test_lab_csv_roundtrip)
+Saved and reloaded lab-table values agree exactly. ... ok
+test_lab_node_reproduction (test_transport.TableUtilityChecks.test_lab_node_reproduction)
+The table interpolant reproduces all original lab nodes. ... ok
+test_reject_invalid_tables (test_transport.TableUtilityChecks.test_reject_invalid_tables)
+Reject duplicate nodes or negative response values. ... ok
+
+----------------------------------------------------------------------
+Ran 60 tests in 0.115s
+
+OK

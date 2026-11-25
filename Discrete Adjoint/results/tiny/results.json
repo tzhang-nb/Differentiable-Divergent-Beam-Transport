@@ -1,0 +1,214 @@
+{
+  "seed": 20261114,
+  "dtype": "CPU float64",
+  "torch_version": "2.14.1",
+  "patient_edges_mm": [
+    -20,
+    20
+  ],
+  "patient_shape_zyx": [
+    8,
+    8,
+    8
+  ],
+  "patient_spacing_mm": 5.0,
+  "sad_mm": 850.0,
+  "bev_shape_rvu": [
+    50,
+    5,
+    6
+  ],
+  "radial_edges_mm": [
+    800,
+    900
+  ],
+  "density_max_step_mm": 0.5,
+  "cases": [
+    {
+      "name": "water",
+      "slab": false,
+      "angle_deg": 0.0,
+      "transverse_edge_mm": 24.0
+    },
+    {
+      "name": "rotated_water",
+      "slab": false,
+      "angle_deg": 23.0,
+      "transverse_edge_mm": 24.0
+    },
+    {
+      "name": "density_slab",
+      "slab": true,
+      "angle_deg": 0.0,
+      "transverse_edge_mm": 24.0
+    },
+    {
+      "name": "limited_bev_support",
+      "slab": false,
+      "angle_deg": 0.0,
+      "transverse_edge_mm": 12.0
+    }
+  ],
+  "slab_fixture": "density 2 for -10 <= z < 10 mm; density 1 elsewhere, reconstructed trilinearly",
+  "array_order": "f[v,u], d[z,y,x], BEV[r,v,u]; C-order flattening",
+  "tolerances": {
+    "relative_l2": 5e-12,
+    "norm_scaled_dot": 1e-12,
+    "norm_scaled_finite_difference_at_1e_4": 1e-08
+  },
+  "laboratory_input_metadata": {
+    "source": "lab_6x",
+    "provenance": "lab-provided table; identified as 6X TMR by the user",
+    "source_files": [
+      "data/TPRTable10x10_bg0.header",
+      "data/TPRTable10x10_bg0.img"
+    ],
+    "source_sha256": {
+      "TPRTable10x10_bg0.header": "b4242ab8af7a9fa0205a3b3a0b387a010a66d75d1b3aba9b66f46da31ffda6b9",
+      "TPRTable10x10_bg0.img": "d030a9a5212cdf12716c7a62c8ebdc245865e2d1d13e0270063f029a06f53fb6"
+    },
+    "header_fields": {
+      "imageType": "",
+      "data_type": "single",
+      "byte_order": "0",
+      "bytes_pix": "4",
+      "vol_min": "0",
+      "vol_max": "4096",
+      "x_dim": "300",
+      "y_dim": "1",
+      "z_dim": "1",
+      "x_pixdim": "2.000000e-01",
+      "y_pixdim": "1",
+      "z_pixdim": "1",
+      "x_start": "0",
+      "y_start": "10",
+      "z_start": "0",
+      "date": "",
+      "time": "",
+      "db_name": "",
+      "uid": "",
+      "referenceUID": "",
+      "originalUID": "",
+      "translation": "[0     0     0]",
+      "rotation": "[0     0     0]",
+      "patientPosition": "",
+      "referenceImageIsocenter": "",
+      "reverseX": "0",
+      "reverseY": "0",
+      "reverseZ": "0",
+      "FrameOfReferenceUID": "",
+      "ImageOrientationPatient": "",
+      "LinearMeasureUnit": "cm",
+      "TransformMatrix": ""
+    },
+    "binary_interpretation": "little-endian float32; byte_order=0",
+    "calculation_dtype": "CPU float64; original float32 values preserved",
+    "depth_coordinate_assumption": "d_i = 10*(x_start + i*x_pixdim) mm; no half-cell shift",
+    "depth_use": "table depth interpreted as water-equivalent depth in the surrogate",
+    "depth_range_mm": [
+      0.0,
+      598.0
+    ],
+    "table_step_mm": 2.0,
+    "node_count": 300,
+    "sampled_maximum_depth_mm": 18.0,
+    "sampled_maximum_response": 1.0363240242004395,
+    "first_value": 0.0,
+    "first_value_policy": "retain the stored zero; interpolate linearly to the next node",
+    "normalization": "original scale retained; no peak normalization",
+    "interpolation": "piecewise linear between original 2-mm nodes; no smoothing or fitting",
+    "out_of_range": "raise ValueError; no clipping or extrapolation",
+    "beam_quality_user_identification": "6X; absent from the header",
+    "field_size_filename_hint": "10x10; dimensions/units and measurement conditions unconfirmed",
+    "unresolved": [
+      "normalization reference and dose scale",
+      "meaning of the first zero",
+      "depth-node coordinate convention and byte_order mapping",
+      "TMR/TPR export convention, measurement conditions, and field size"
+    ],
+    "dose_scale": "relative surrogate output; no Gy calibration established"
+  },
+  "records": [
+    {
+      "case": "water",
+      "rotation_deg": 0.0,
+      "patient_samples": 512,
+      "fluence_coefficients": 30,
+      "manual_vs_autograd_relative_l2": 5.258417697122238e-16,
+      "manual_vs_matrix_relative_l2": 4.746886318974289e-16,
+      "autograd_vs_matrix_relative_l2": 2.688484044326971e-16,
+      "forward_vs_matrix_relative_l2": 1.4877149601024493e-16,
+      "transport_dot_residual": 0.0,
+      "resampling_dot_residual": 3.648426478249444e-18,
+      "forward_dot_residual": 2.294616756517441e-17,
+      "weighted_dot_residual": 1.8797500469390874e-17,
+      "objective_gradient_relative_l2": 1.9939019601816395e-16,
+      "finite_difference_error_at_1e_4": 1.7502962449724576e-12,
+      "patient_volume_mm3": 125.0,
+      "fluence_area_mm2": 76.8,
+      "masked_patient_samples": 0,
+      "passed": true
+    },
+    {
+      "case": "rotated_water",
+      "rotation_deg": 23.0,
+      "patient_samples": 512,
+      "fluence_coefficients": 30,
+      "manual_vs_autograd_relative_l2": 2.627256588286019e-16,
+      "manual_vs_matrix_relative_l2": 2.7792566041676533e-16,
+      "autograd_vs_matrix_relative_l2": 1.5304449160374165e-16,
+      "forward_vs_matrix_relative_l2": 1.4296173770579768e-16,
+      "transport_dot_residual": 0.0,
+      "resampling_dot_residual": 1.2014045911444691e-18,
+      "forward_dot_residual": 8.281707990869362e-18,
+      "weighted_dot_residual": 8.480468982650228e-18,
+      "objective_gradient_relative_l2": 1.1290669847196291e-16,
+      "finite_difference_error_at_1e_4": 1.8135751289304325e-12,
+      "patient_volume_mm3": 125.0,
+      "fluence_area_mm2": 76.8,
+      "masked_patient_samples": 0,
+      "passed": true
+    },
+    {
+      "case": "density_slab",
+      "rotation_deg": 0.0,
+      "patient_samples": 512,
+      "fluence_coefficients": 30,
+      "manual_vs_autograd_relative_l2": 3.4725909442995645e-16,
+      "manual_vs_matrix_relative_l2": 3.641108346148041e-16,
+      "autograd_vs_matrix_relative_l2": 1.8565377379662136e-16,
+      "forward_vs_matrix_relative_l2": 1.3865958939956456e-16,
+      "transport_dot_residual": 4.127373181809658e-18,
+      "resampling_dot_residual": 5.234906409077157e-18,
+      "forward_dot_residual": 6.378140034060532e-18,
+      "weighted_dot_residual": 9.79682309231698e-18,
+      "objective_gradient_relative_l2": 6.626631934608619e-17,
+      "finite_difference_error_at_1e_4": 1.6575062979738865e-12,
+      "patient_volume_mm3": 125.0,
+      "fluence_area_mm2": 76.8,
+      "masked_patient_samples": 0,
+      "passed": true
+    },
+    {
+      "case": "limited_bev_support",
+      "rotation_deg": 0.0,
+      "patient_samples": 512,
+      "fluence_coefficients": 30,
+      "manual_vs_autograd_relative_l2": 1.215136260871653e-16,
+      "manual_vs_matrix_relative_l2": 2.0950469727996233e-16,
+      "autograd_vs_matrix_relative_l2": 1.9581198414592442e-16,
+      "forward_vs_matrix_relative_l2": 1.441894395482624e-16,
+      "transport_dot_residual": 6.521141032319977e-18,
+      "resampling_dot_residual": 1.2219276270136316e-17,
+      "forward_dot_residual": 1.4432532317353535e-17,
+      "weighted_dot_residual": 2.5863097912697522e-17,
+      "objective_gradient_relative_l2": 1.4149033605096585e-16,
+      "finite_difference_error_at_1e_4": 6.985763830725833e-13,
+      "patient_volume_mm3": 125.0,
+      "fluence_area_mm2": 19.2,
+      "masked_patient_samples": 384,
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

@@ -1,0 +1,12 @@
+code,material,thickness_mm,rho_rel,entrance_depth_mm,exit_depth_mm
+A,adipose-like,15.0,0.95,0.0,15.0
+M,muscle-like,16.0,1.0,15.0,31.0
+B,bone-like,16.0,1.6,31.0,47.0
+M,muscle-like,16.0,1.0,47.0,63.0
+L,lung-like,96.0,0.3,63.0,159.0
+M,muscle-like,16.0,1.0,159.0,175.0
+B,bone-like,16.0,1.6,175.0,191.0
+A,adipose-like,16.0,0.95,191.0,207.0
+B,bone-like,16.0,1.6,207.0,223.0
+M,muscle-like,16.0,1.0,223.0,239.0
+A,adipose-like,17.0,0.95,239.0,256.0

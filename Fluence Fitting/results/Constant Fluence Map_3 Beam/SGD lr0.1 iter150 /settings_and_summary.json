@@ -1,0 +1,98 @@
+{
+  "optimizer": "torch.optim.SGD; full batch; momentum=0; dampening=0",
+  "beam_setup": "coplanar3",
+  "beam_count": 3,
+  "beam_rotations_deg_axis": [
+    [
+      0.0,
+      "y"
+    ],
+    [
+      120.0,
+      "y"
+    ],
+    [
+      240.0,
+      "y"
+    ]
+  ],
+  "beam_axis_directions_xyz": [
+    [
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      0.8660254037844387,
+      0.0,
+      -0.49999999999999983
+    ],
+    [
+      -0.8660254037844384,
+      0.0,
+      -0.5000000000000004
+    ]
+  ],
+  "iterations": 150,
+  "learning_rate": 0.1,
+  "momentum": 0.0,
+  "dampening": 0.0,
+  "fluence_constraint": "f >= 0, projected by clamp_min_(0)",
+  "initial_fluence": "uniform fluence sampled on the 64 x 64 BEV grid",
+  "uniform_fluence_amplitude": 2.0,
+  "uniform_open_field_aperture_uv_mm": [
+    -100.0,
+    100.0
+  ],
+  "target_prescription_relative_surrogate": 4.5,
+  "non_target_prescription_relative_surrogate": 0.0,
+  "alpha_target": 60.0,
+  "alpha_non_target": 20.0,
+  "fluence_l2_regularization": 0.0,
+  "patient_grid_shape_zyx": [
+    256,
+    256,
+    256
+  ],
+  "patient_spacing_mm": 1.0,
+  "fluence_shape_beam_vu": [
+    3,
+    64,
+    64
+  ],
+  "bev_edges_uv_mm": [
+    -160.0,
+    160.0
+  ],
+  "radial_edges_mm": [
+    600.0,
+    1150.0
+  ],
+  "radial_step_mm": 1.0,
+  "density_integration_step_mm": 0.5,
+  "sad_mm": 850.0,
+  "phantom": "homogeneous water with existing illustrative target/avoidance labels",
+  "target_voxel_count": 14328,
+  "non_target_voxel_count": 16762888,
+  "illustrative_mask_dose_baseline": {
+    "mean": 4.094306428158191,
+    "minimum": 4.039298952373701,
+    "maximum": 4.156237503903843,
+    "p10": 4.05582208617232,
+    "p90": 4.132014375831359
+  },
+  "target_dose_optimized": {
+    "mean": 4.480610209381144,
+    "minimum": 4.213956309226365,
+    "maximum": 4.601680334000971,
+    "p10": 4.41684853890382,
+    "p90": 4.523142351803966
+  },
+  "non_target_rms_initial": 3.2202011633349747,
+  "non_target_rms_optimized": 2.7505231266488854,
+  "per_beam_dose_mean_in_illustrative_mask": null,
+  "initial_objective": 108.65640513814587,
+  "final_objective": 75.73046264727266,
+  "dose_scale": "relative surrogate output; no Gy calibration established",
+  "warning": "Relative dose surrogate; not calibrated to Gy and not clinical treatment planning."
+}

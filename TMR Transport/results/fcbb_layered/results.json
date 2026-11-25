@@ -1,0 +1,232 @@
+{
+  "scope": "Same-surrogate numerical validation; no lateral scatter or CCCS comparison",
+  "geometry": {
+    "sad_mm": 850,
+    "phantom_side_mm": 256,
+    "patient_spacing_mm": 1,
+    "bev_edges_mm": [
+      -160,
+      160
+    ],
+    "radial_edges_mm": [
+      700,
+      1050
+    ]
+  },
+  "provenance": "Material sequence follows FCBB Fig. 9; all thicknesses and density coefficients are project choices.",
+  "layers": [
+    {
+      "code": "A",
+      "material": "adipose-like",
+      "thickness_mm": 15.0,
+      "rho_rel": 0.95,
+      "entrance_depth_mm": 0.0,
+      "exit_depth_mm": 15.0
+    },
+    {
+      "code": "M",
+      "material": "muscle-like",
+      "thickness_mm": 16.0,
+      "rho_rel": 1.0,
+      "entrance_depth_mm": 15.0,
+      "exit_depth_mm": 31.0
+    },
+    {
+      "code": "B",
+      "material": "bone-like",
+      "thickness_mm": 16.0,
+      "rho_rel": 1.6,
+      "entrance_depth_mm": 31.0,
+      "exit_depth_mm": 47.0
+    },
+    {
+      "code": "M",
+      "material": "muscle-like",
+      "thickness_mm": 16.0,
+      "rho_rel": 1.0,
+      "entrance_depth_mm": 47.0,
+      "exit_depth_mm": 63.0
+    },
+    {
+      "code": "L",
+      "material": "lung-like",
+      "thickness_mm": 96.0,
+      "rho_rel": 0.3,
+      "entrance_depth_mm": 63.0,
+      "exit_depth_mm": 159.0
+    },
+    {
+      "code": "M",
+      "material": "muscle-like",
+      "thickness_mm": 16.0,
+      "rho_rel": 1.0,
+      "entrance_depth_mm": 159.0,
+      "exit_depth_mm": 175.0
+    },
+    {
+      "code": "B",
+      "material": "bone-like",
+      "thickness_mm": 16.0,
+      "rho_rel": 1.6,
+      "entrance_depth_mm": 175.0,
+      "exit_depth_mm": 191.0
+    },
+    {
+      "code": "A",
+      "material": "adipose-like",
+      "thickness_mm": 16.0,
+      "rho_rel": 0.95,
+      "entrance_depth_mm": 191.0,
+      "exit_depth_mm": 207.0
+    },
+    {
+      "code": "B",
+      "material": "bone-like",
+      "thickness_mm": 16.0,
+      "rho_rel": 1.6,
+      "entrance_depth_mm": 207.0,
+      "exit_depth_mm": 223.0
+    },
+    {
+      "code": "M",
+      "material": "muscle-like",
+      "thickness_mm": 16.0,
+      "rho_rel": 1.0,
+      "entrance_depth_mm": 223.0,
+      "exit_depth_mm": 239.0
+    },
+    {
+      "code": "A",
+      "material": "adipose-like",
+      "thickness_mm": 17.0,
+      "rho_rel": 0.95,
+      "entrance_depth_mm": 239.0,
+      "exit_depth_mm": 256.0
+    }
+  ],
+  "tests_run": 60,
+  "forward": [
+    {
+      "field_diameter_mm": 20.0,
+      "bev_samples_per_axis": 64,
+      "bev_spacing_mm": 5.0,
+      "radial_spacing_mm": 1.0,
+      "setup_seconds": 0.4658075839979574,
+      "max_abs_error": 1.053943995442958,
+      "relative_l2_error": 0.32820380771362484
+    },
+    {
+      "field_diameter_mm": 100.0,
+      "bev_samples_per_axis": 64,
+      "bev_spacing_mm": 5.0,
+      "radial_spacing_mm": 1.0,
+      "setup_seconds": 0.4658075839979574,
+      "max_abs_error": 1.2031229175018858,
+      "relative_l2_error": 0.162056641723696
+    },
+    {
+      "field_diameter_mm": 20.0,
+      "bev_samples_per_axis": 128,
+      "bev_spacing_mm": 2.5,
+      "radial_spacing_mm": 1.0,
+      "setup_seconds": 0.8582530000712723,
+      "max_abs_error": 0.848557847109162,
+      "relative_l2_error": 0.2322864645687274
+    }
+  ],
+  "depth_refinement": [
+    {
+      "max_step_mm": 2.0,
+      "maximum_depth_error_mm": 0.06005490448438877
+    },
+    {
+      "max_step_mm": 1.0,
+      "maximum_depth_error_mm": 0.023196161588771247
+    },
+    {
+      "max_step_mm": 0.5,
+      "maximum_depth_error_mm": 0.006388618047324712
+    },
+    {
+      "max_step_mm": 0.25,
+      "maximum_depth_error_mm": 0.004144334359551749
+    },
+    {
+      "max_step_mm": 0.1,
+      "maximum_depth_error_mm": 0.00030151580121184907
+    }
+  ],
+  "lab_input_metadata": {
+    "source": "lab_6x",
+    "provenance": "lab-provided table; identified as 6X TMR by the user",
+    "source_files": [
+      "data/TPRTable10x10_bg0.header",
+      "data/TPRTable10x10_bg0.img"
+    ],
+    "source_sha256": {
+      "TPRTable10x10_bg0.header": "b4242ab8af7a9fa0205a3b3a0b387a010a66d75d1b3aba9b66f46da31ffda6b9",
+      "TPRTable10x10_bg0.img": "d030a9a5212cdf12716c7a62c8ebdc245865e2d1d13e0270063f029a06f53fb6"
+    },
+    "header_fields": {
+      "imageType": "",
+      "data_type": "single",
+      "byte_order": "0",
+      "bytes_pix": "4",
+      "vol_min": "0",
+      "vol_max": "4096",
+      "x_dim": "300",
+      "y_dim": "1",
+      "z_dim": "1",
+      "x_pixdim": "2.000000e-01",
+      "y_pixdim": "1",
+      "z_pixdim": "1",
+      "x_start": "0",
+      "y_start": "10",
+      "z_start": "0",
+      "date": "",
+      "time": "",
+      "db_name": "",
+      "uid": "",
+      "referenceUID": "",
+      "originalUID": "",
+      "translation": "[0     0     0]",
+      "rotation": "[0     0     0]",
+      "patientPosition": "",
+      "referenceImageIsocenter": "",
+      "reverseX": "0",
+      "reverseY": "0",
+      "reverseZ": "0",
+      "FrameOfReferenceUID": "",
+      "ImageOrientationPatient": "",
+      "LinearMeasureUnit": "cm",
+      "TransformMatrix": ""
+    },
+    "binary_interpretation": "little-endian float32; byte_order=0",
+    "calculation_dtype": "CPU float64; original float32 values preserved",
+    "depth_coordinate_assumption": "d_i = 10*(x_start + i*x_pixdim) mm; no half-cell shift",
+    "depth_use": "table depth interpreted as water-equivalent depth in the surrogate",
+    "depth_range_mm": [
+      0.0,
+      598.0
+    ],
+    "table_step_mm": 2.0,
+    "node_count": 300,
+    "sampled_maximum_depth_mm": 18.0,
+    "sampled_maximum_response": 1.0363240242004395,
+    "first_value": 0.0,
+    "first_value_policy": "retain the stored zero; interpolate linearly to the next node",
+    "normalization": "original scale retained; no peak normalization",
+    "interpolation": "piecewise linear between original 2-mm nodes; no smoothing or fitting",
+    "out_of_range": "raise ValueError; no clipping or extrapolation",
+    "beam_quality_user_identification": "6X; absent from the header",
+    "field_size_filename_hint": "10x10; dimensions/units and measurement conditions unconfirmed",
+    "unresolved": [
+      "normalization reference and dose scale",
+      "meaning of the first zero",
+      "depth-node coordinate convention and byte_order mapping",
+      "TMR/TPR export convention, measurement conditions, and field size"
+    ],
+    "dose_scale": "relative surrogate output; no Gy calibration established"
+  },
+  "elapsed_seconds": 8.765828917035833
+}

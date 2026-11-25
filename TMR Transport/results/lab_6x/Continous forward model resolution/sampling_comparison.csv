@@ -1,0 +1,5 @@
+coarse_grid,curve,max_abs_error_percent_of_1024_peak,relative_l2_error_percent,max_abs_error_location_mm
+256,central_axis_depth,4.522658676629333,0.3480949965172999,1.875
+256,lateral_at_isocenter,11.149348318071974,1.2100094417362766,-100.125
+512,central_axis_depth,1.5059307736802354,0.10993233188979051,1.875
+512,lateral_at_isocenter,7.388649119767862,0.76515223939522,-100.125

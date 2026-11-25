@@ -1,0 +1,4 @@
+u_mm,v_mm,source_distance_mm,axial_depth_since_entry_mm,ray_path_since_entry_mm,computed_water_equivalent_depth_mm
+0,0,1000.0,50.0,50.0,50.0
+30,40,1001.2492197250393,50.0,50.06246098625197,50.06246098625195
+-25,15,1000.4249097258624,50.0,50.021245486293125,50.02124548629308

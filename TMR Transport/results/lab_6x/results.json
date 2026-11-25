@@ -1,0 +1,436 @@
+{
+  "status": "passed",
+  "depth_response_source": "lab_6x",
+  "lab_data_used": true,
+  "depth_response_metadata": {
+    "source": "lab_6x",
+    "provenance": "lab-provided table; identified as 6X TMR by the user",
+    "source_files": [
+      "data/TPRTable10x10_bg0.header",
+      "data/TPRTable10x10_bg0.img"
+    ],
+    "source_sha256": {
+      "TPRTable10x10_bg0.header": "b4242ab8af7a9fa0205a3b3a0b387a010a66d75d1b3aba9b66f46da31ffda6b9",
+      "TPRTable10x10_bg0.img": "d030a9a5212cdf12716c7a62c8ebdc245865e2d1d13e0270063f029a06f53fb6"
+    },
+    "header_fields": {
+      "imageType": "",
+      "data_type": "single",
+      "byte_order": "0",
+      "bytes_pix": "4",
+      "vol_min": "0",
+      "vol_max": "4096",
+      "x_dim": "300",
+      "y_dim": "1",
+      "z_dim": "1",
+      "x_pixdim": "2.000000e-01",
+      "y_pixdim": "1",
+      "z_pixdim": "1",
+      "x_start": "0",
+      "y_start": "10",
+      "z_start": "0",
+      "date": "",
+      "time": "",
+      "db_name": "",
+      "uid": "",
+      "referenceUID": "",
+      "originalUID": "",
+      "translation": "[0     0     0]",
+      "rotation": "[0     0     0]",
+      "patientPosition": "",
+      "referenceImageIsocenter": "",
+      "reverseX": "0",
+      "reverseY": "0",
+      "reverseZ": "0",
+      "FrameOfReferenceUID": "",
+      "ImageOrientationPatient": "",
+      "LinearMeasureUnit": "cm",
+      "TransformMatrix": ""
+    },
+    "binary_interpretation": "little-endian float32; byte_order=0",
+    "calculation_dtype": "CPU float64; original float32 values preserved",
+    "depth_coordinate_assumption": "d_i = 10*(x_start + i*x_pixdim) mm; no half-cell shift",
+    "depth_use": "table depth interpreted as water-equivalent depth in the surrogate",
+    "depth_range_mm": [
+      0.0,
+      598.0
+    ],
+    "table_step_mm": 2.0,
+    "node_count": 300,
+    "sampled_maximum_depth_mm": 18.0,
+    "sampled_maximum_response": 1.0363240242004395,
+    "first_value": 0.0,
+    "first_value_policy": "retain the stored zero; interpolate linearly to the next node",
+    "normalization": "original scale retained; no peak normalization",
+    "interpolation": "piecewise linear between original 2-mm nodes; no smoothing or fitting",
+    "out_of_range": "raise ValueError; no clipping or extrapolation",
+    "beam_quality_user_identification": "6X; absent from the header",
+    "field_size_filename_hint": "10x10; dimensions/units and measurement conditions unconfirmed",
+    "unresolved": [
+      "normalization reference and dose scale",
+      "meaning of the first zero",
+      "depth-node coordinate convention and byte_order mapping",
+      "TMR/TPR export convention, measurement conditions, and field size"
+    ],
+    "dose_scale": "relative surrogate output; no Gy calibration established"
+  },
+  "scope": "Table-driven forward transport and continuous-adjoint integral only; exact discrete-transpose comparison not yet performed.",
+  "tests_run": 60,
+  "tests_failed": 0,
+  "input_metadata": "results/lab_6x/input_metadata.json",
+  "tmr_node_max_abs_error": 0.0,
+  "water_depth_max_abs_error_mm": 0.0,
+  "slab_profile_max_abs_quadrature_error_mm": 1.8758328224066645e-12,
+  "slab_profile_max_reconstruction_vs_sharp_difference_mm": 0.08749999999997726,
+  "slab_refinement": [
+    {
+      "max_step_mm": 4.0,
+      "quadrature_max_abs_error_mm": 1.2290750000006483,
+      "total_vs_sharp_max_abs_error_mm": 1.2290750000001083,
+      "reconstruction_vs_sharp_max_abs_difference_mm": 7.105427357601002e-13
+    },
+    {
+      "max_step_mm": 2.0,
+      "quadrature_max_abs_error_mm": 0.10899831445304642,
+      "total_vs_sharp_max_abs_error_mm": 0.10899831445304642,
+      "reconstruction_vs_sharp_max_abs_difference_mm": 7.105427357601002e-13
+    },
+    {
+      "max_step_mm": 1.0,
+      "quadrature_max_abs_error_mm": 0.03386756376988842,
+      "total_vs_sharp_max_abs_error_mm": 0.0338675637696042,
+      "reconstruction_vs_sharp_max_abs_difference_mm": 7.105427357601002e-13
+    },
+    {
+      "max_step_mm": 0.5,
+      "quadrature_max_abs_error_mm": 0.0131992373781884,
+      "total_vs_sharp_max_abs_error_mm": 0.013199237377961026,
+      "reconstruction_vs_sharp_max_abs_difference_mm": 7.105427357601002e-13
+    },
+    {
+      "max_step_mm": 0.25,
+      "quadrature_max_abs_error_mm": 0.003068513499968617,
+      "total_vs_sharp_max_abs_error_mm": 0.003068513499982828,
+      "reconstruction_vs_sharp_max_abs_difference_mm": 7.105427357601002e-13
+    },
+    {
+      "max_step_mm": 0.1,
+      "quadrature_max_abs_error_mm": 0.0005024321969244738,
+      "total_vs_sharp_max_abs_error_mm": 0.0005024321964413048,
+      "reconstruction_vs_sharp_max_abs_difference_mm": 7.105427357601002e-13
+    },
+    {
+      "max_step_mm": 0.05,
+      "quadrature_max_abs_error_mm": 0.0003306343969597947,
+      "total_vs_sharp_max_abs_error_mm": 0.0003306343973292769,
+      "reconstruction_vs_sharp_max_abs_difference_mm": 7.105427357601002e-13
+    }
+  ],
+  "forward": {
+    "cone_water": {
+      "max_abs_error": 0.2068624868025706,
+      "relative_l2_error": 0.038697027974645325,
+      "setup_seconds": 0.3977307500317693,
+      "observed_single_forward_seconds": 0.3445223750313744,
+      "minimum_output": 0.0,
+      "maximum_output": 1.3386946332386485
+    },
+    "radially_modulated_water": {
+      "max_abs_error": 1.0079760995688587,
+      "relative_l2_error": 0.15947168488354868,
+      "setup_seconds": 0.3977307500317693,
+      "observed_single_forward_seconds": 0.3404795409878716,
+      "minimum_output": 0.0,
+      "maximum_output": 1.3765554321046345
+    },
+    "cone_slab": {
+      "max_abs_error": 0.2072403263295285,
+      "relative_l2_error": 0.038796940122957244,
+      "setup_seconds": 0.3647864169906825,
+      "observed_single_forward_seconds": 0.3429896660381928,
+      "minimum_output": 0.0,
+      "maximum_output": 1.3359359522313314
+    },
+    "radially_modulated_slab": {
+      "max_abs_error": 1.0036646765655863,
+      "relative_l2_error": 0.1595247283250067,
+      "setup_seconds": 0.3647864169906825,
+      "observed_single_forward_seconds": 0.34765474998857826,
+      "minimum_output": 0.0,
+      "maximum_output": 1.3730230141695305
+    }
+  },
+  "forward_refinement": [
+    {
+      "fluence_map": "cone",
+      "varied_axis": "BEV",
+      "bev_samples_per_axis": 16,
+      "radial_step_mm": 1.0,
+      "max_abs_error": 0.24542608547939834,
+      "relative_l2_error": 0.0814223519958547
+    },
+    {
+      "fluence_map": "cone",
+      "varied_axis": "BEV",
+      "bev_samples_per_axis": 32,
+      "radial_step_mm": 1.0,
+      "max_abs_error": 0.22086018253385387,
+      "relative_l2_error": 0.05510965238697868
+    },
+    {
+      "fluence_map": "cone",
+      "varied_axis": "BEV",
+      "bev_samples_per_axis": 64,
+      "radial_step_mm": 1.0,
+      "max_abs_error": 0.2068624868025706,
+      "relative_l2_error": 0.038697027974645325
+    },
+    {
+      "fluence_map": "cone",
+      "varied_axis": "radial",
+      "bev_samples_per_axis": 64,
+      "radial_step_mm": 7.0,
+      "max_abs_error": 0.4138615989362817,
+      "relative_l2_error": 0.055708050781730335
+    },
+    {
+      "fluence_map": "cone",
+      "varied_axis": "radial",
+      "bev_samples_per_axis": 64,
+      "radial_step_mm": 3.5,
+      "max_abs_error": 0.26424170581177764,
+      "relative_l2_error": 0.04474146706104272
+    },
+    {
+      "fluence_map": "cone",
+      "varied_axis": "radial",
+      "bev_samples_per_axis": 64,
+      "radial_step_mm": 1.0,
+      "max_abs_error": 0.2068624868025706,
+      "relative_l2_error": 0.038697027974645325
+    },
+    {
+      "fluence_map": "radially_modulated",
+      "varied_axis": "BEV",
+      "bev_samples_per_axis": 16,
+      "radial_step_mm": 1.0,
+      "max_abs_error": 1.3775066234382052,
+      "relative_l2_error": 0.7346815042658729
+    },
+    {
+      "fluence_map": "radially_modulated",
+      "varied_axis": "BEV",
+      "bev_samples_per_axis": 32,
+      "radial_step_mm": 1.0,
+      "max_abs_error": 1.207515006991864,
+      "relative_l2_error": 0.43170484174937523
+    },
+    {
+      "fluence_map": "radially_modulated",
+      "varied_axis": "BEV",
+      "bev_samples_per_axis": 64,
+      "radial_step_mm": 1.0,
+      "max_abs_error": 1.0079760995688587,
+      "relative_l2_error": 0.15947168488354868
+    },
+    {
+      "fluence_map": "radially_modulated",
+      "varied_axis": "radial",
+      "bev_samples_per_axis": 64,
+      "radial_step_mm": 7.0,
+      "max_abs_error": 1.0080598931049796,
+      "relative_l2_error": 0.16513160213993633
+    },
+    {
+      "fluence_map": "radially_modulated",
+      "varied_axis": "radial",
+      "bev_samples_per_axis": 64,
+      "radial_step_mm": 3.5,
+      "max_abs_error": 1.0088641656504187,
+      "relative_l2_error": 0.1612701530819242
+    },
+    {
+      "fluence_map": "radially_modulated",
+      "varied_axis": "radial",
+      "bev_samples_per_axis": 64,
+      "radial_step_mm": 1.0,
+      "max_abs_error": 1.0079760995688587,
+      "relative_l2_error": 0.15947168488354868
+    }
+  ],
+  "continuous_adjoint_checks": [
+    {
+      "requested_radial_step_mm": 8.0,
+      "max_abs_error": 0.7227087627188382,
+      "relative_l2_error": 0.00385472412601839
+    },
+    {
+      "requested_radial_step_mm": 4.0,
+      "max_abs_error": 0.4982684766763441,
+      "relative_l2_error": 0.002650683003355501
+    },
+    {
+      "requested_radial_step_mm": 2.0,
+      "max_abs_error": 0.00013401930405620988,
+      "relative_l2_error": 5.08693806339682e-07
+    },
+    {
+      "requested_radial_step_mm": 1.0,
+      "max_abs_error": 1.952880779754196e-06,
+      "relative_l2_error": 1.0427540946609086e-08
+    },
+    {
+      "requested_radial_step_mm": 0.5,
+      "max_abs_error": 4.901254158085067e-07,
+      "relative_l2_error": 2.385660748234394e-09
+    },
+    {
+      "requested_radial_step_mm": 0.25,
+      "max_abs_error": 1.2460615863574276e-05,
+      "relative_l2_error": 4.724128664674929e-08
+    },
+    {
+      "requested_radial_step_mm": 0.1,
+      "max_abs_error": 1.3143387946001894e-05,
+      "relative_l2_error": 4.980562234962661e-08
+    }
+  ],
+  "configuration": {
+    "sad_mm": 850.0,
+    "beam_rotation_deg": 0.0,
+    "slab_layers": [
+      {
+        "code": "A",
+        "material": "adipose-like",
+        "thickness_mm": 15.0,
+        "rho_rel": 0.95,
+        "entrance_depth_mm": 0.0,
+        "exit_depth_mm": 15.0
+      },
+      {
+        "code": "M",
+        "material": "muscle-like",
+        "thickness_mm": 16.0,
+        "rho_rel": 1.0,
+        "entrance_depth_mm": 15.0,
+        "exit_depth_mm": 31.0
+      },
+      {
+        "code": "B",
+        "material": "bone-like",
+        "thickness_mm": 16.0,
+        "rho_rel": 1.6,
+        "entrance_depth_mm": 31.0,
+        "exit_depth_mm": 47.0
+      },
+      {
+        "code": "M",
+        "material": "muscle-like",
+        "thickness_mm": 16.0,
+        "rho_rel": 1.0,
+        "entrance_depth_mm": 47.0,
+        "exit_depth_mm": 63.0
+      },
+      {
+        "code": "L",
+        "material": "lung-like",
+        "thickness_mm": 96.0,
+        "rho_rel": 0.3,
+        "entrance_depth_mm": 63.0,
+        "exit_depth_mm": 159.0
+      },
+      {
+        "code": "M",
+        "material": "muscle-like",
+        "thickness_mm": 16.0,
+        "rho_rel": 1.0,
+        "entrance_depth_mm": 159.0,
+        "exit_depth_mm": 175.0
+      },
+      {
+        "code": "B",
+        "material": "bone-like",
+        "thickness_mm": 16.0,
+        "rho_rel": 1.6,
+        "entrance_depth_mm": 175.0,
+        "exit_depth_mm": 191.0
+      },
+      {
+        "code": "A",
+        "material": "adipose-like",
+        "thickness_mm": 16.0,
+        "rho_rel": 0.95,
+        "entrance_depth_mm": 191.0,
+        "exit_depth_mm": 207.0
+      },
+      {
+        "code": "B",
+        "material": "bone-like",
+        "thickness_mm": 16.0,
+        "rho_rel": 1.6,
+        "entrance_depth_mm": 207.0,
+        "exit_depth_mm": 223.0
+      },
+      {
+        "code": "M",
+        "material": "muscle-like",
+        "thickness_mm": 16.0,
+        "rho_rel": 1.0,
+        "entrance_depth_mm": 223.0,
+        "exit_depth_mm": 239.0
+      },
+      {
+        "code": "A",
+        "material": "adipose-like",
+        "thickness_mm": 17.0,
+        "rho_rel": 0.95,
+        "entrance_depth_mm": 239.0,
+        "exit_depth_mm": 256.0
+      }
+    ],
+    "slab_provenance": "FCBB Fig. 9 material order; synthetic project-selected thicknesses and density coefficients",
+    "patient_shape_zyx": [
+      256,
+      256,
+      256
+    ],
+    "patient_spacing_mm": 1.0,
+    "phantom_side_mm": 256.0,
+    "bev_shape_rvu": [
+      350,
+      64,
+      64
+    ],
+    "bev_edges_uv_mm": [
+      -160.0,
+      160.0
+    ],
+    "radial_edges_mm": [
+      700.0,
+      1050.0
+    ],
+    "bev_transverse_spacing_mm": 5.0,
+    "radial_spacing_mm": 1.0,
+    "density_max_quadrature_step_mm": 0.5,
+    "align_corners": false,
+    "density_interpolation": "trilinear; border extension inside half-open body box, zero outside",
+    "resampling": "trilinear zero extension plus finite BEV edge-box mask",
+    "transported_support": "q=0 outside the physical phantom",
+    "fluence_maps": {
+      "cone": "max(1-sqrt(u^2+v^2)/(100*sqrt(2)),0) inside |u|,|v|<=100 mm; project-defined Fig. 6-inspired cone",
+      "radially_modulated": "cos(pi*sqrt(u^2+v^2)/20)^2 inside |u|,|v|<=100 mm; Fig. 7 profile"
+    },
+    "dose_reference": "a(P)*c(rhat(P))*f(u(P),v(P)); same surrogate evaluated directly at patient-grid points",
+    "dose_units": "relative surrogate output; no output renormalization"
+  },
+  "environment": {
+    "python": "3.11.6",
+    "python_executable": "python",
+    "torch": "2.14.1",
+    "numpy": "1.26.4",
+    "matplotlib": "3.10.3",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "torch_threads": 4
+  },
+  "observed_total_run_seconds": 28.878673416911624
+}
