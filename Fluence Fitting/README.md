@@ -20,7 +20,7 @@ Results are saved under `results/coplanar3_uniform_fluence_amplitude2/`. The fol
 
 For beam `b`, let `f_b` be its BEV fluence map and `B_h^(b)` its discrete dose operator. The total dose is the sum over the three beams. The fitting objective penalizes target dose error and non-target dose, with an optional quadratic fluence penalty:
 
-$$
+$
 \begin{aligned}
 \min_{f_1,f_2,f_3}\quad
 F &= \frac{\alpha_T}{2|T|}\sum_{i\in T}(D_i-d^*)^2
@@ -28,7 +28,7 @@ F &= \frac{\alpha_T}{2|T|}\sum_{i\in T}(D_i-d^*)^2
  + \frac{\lambda}{2}\sum_{b=1}^{3}\|f_b\|_2^2,\\
 D &= \sum_{b=1}^{3} B_h^{(b)}f_b,\qquad f_b\ge 0.
 \end{aligned}
-$$
+$
 
 Here, `T` is the target voxel set, `N` is the non-target patient voxel set, and the prescription `d*` is 4.5 relative surrogate units in the reported run. The non-target prescription is zero. For this run, α_T = 60, α_N = 20, and λ = 0, so the fluence penalty is disabled. Nonnegativity is enforced after each update by projection (`clamp_min(0)`).
 
