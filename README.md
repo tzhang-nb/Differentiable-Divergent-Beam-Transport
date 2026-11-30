@@ -77,18 +77,7 @@ $T_h$ performs BEV/radial transport using density-dependent water-equivalent dep
 
 ### BEV sampling-rate research
 
-The project varied BEV transverse sampling while holding the patient grid, source geometry, TMR input, and other numerical choices fixed. Two different fluence inputs were studied: a smooth cone-shaped field and a radially modulated field. The metrics below compare the resampled model with direct evaluation of the **same surrogate**, not with independent physical dose.
-
-For whole-volume dose comparisons on the 256³ grid, the reported relative volume-weighted L2 differences were:
-
-| Fluence input | BEV grid | Transverse spacing | Relative L2 difference |
-|---|---:|---:|---:|
-| Cone | 16 × 16 | 20 mm | 8.14% |
-| Cone | 32 × 32 | 10 mm | 5.51% |
-| Cone | 64 × 64 | 5 mm | 3.87% |
-| Radially modulated | 16 × 16 | 20 mm | 73.47% |
-| Radially modulated | 32 × 32 | 10 mm | 43.17% |
-| Radially modulated | 64 × 64 | 5 mm | 15.95% |
+The project varied BEV transverse sampling while holding the patient grid, source geometry, TMR input, and other numerical choices fixed. Two different fluence inputs were studied: a smooth cone-shaped field and a radially modulated field.
 
 A second study sampled depth-dose and lateral profiles at 64², 128², and 256² BEV centers (5, 2.50, and 1.25 mm spacing). For the cone input, depth-profile relative L2 difference fell from 1.98% to 0.10%, while lateral-profile difference fell from 2.79% to 1.64%. For the radially modulated input, depth-profile difference fell from 26.76% to 0.54%, while lateral-profile difference fell from 17.80% to 6.42%. The profile results include the hard aperture edge and should not be confused with whole-volume errors. Detailed settings and data are in [`TRANSPORT_REPORT.md`](TMR%20Transport/results/lab_6x/TRANSPORT_REPORT.md) and the [profile-refinement report](TMR%20Transport/results/lab_6x/profile_BEV%20refinement/README.md).
 
@@ -98,7 +87,7 @@ On the full water phantom, the patient field has 16,777,216 samples and the BEV 
 
 ### Fluence fitting
 
-The current three-beam projected-FISTA example uses a uniform initial fluence amplitude of 2, a 4.50 relative-surrogate target prescription, α_T = 60, α_N = 20, and 250 iterations. The objective decreased from 108.66 to 1.50; target mean dose reached 4.49 and non-target RMS decreased from 3.22 to 0.37. Fluence is constrained to be nonnegative. These values describe an illustrative optimization on homogeneous water, not a calibrated clinical plan. Run details and figures are in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
+The current multiple-beam fitting example are performed using different optimizers in the water phantom. Run details and figures are illustrated in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
 
 ## Reproduction
 
