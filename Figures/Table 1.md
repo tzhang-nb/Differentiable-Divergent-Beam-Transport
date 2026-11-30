@@ -3,8 +3,8 @@
 <!-- Three-line table: top rule, header rule, and bottom rule. -->
 <table style="border-collapse: collapse; width: 100%; border: none; border-top: 2px solid #000; border-bottom: 2px solid #000; color: #000; background: #fff;">
   <colgroup>
-<col style="width: 27.5%;">
-<col style="width: 72.5%;">
+<col style="width: 27.50%;">
+<col style="width: 72.50%;">
 </colgroup>
   <thead>
     <tr>
@@ -41,7 +41,7 @@
     </tr>
     <tr>
       <td style="border: none; padding: 9px 12px; text-align: left; vertical-align: top; color: #000; background: #fff;">Density quadrature</td>
-      <td style="border: none; padding: 9px 12px; text-align: left; vertical-align: top; color: #000; background: #fff;">Forward transport depth integration: maximum 0.5 mm steps; direct reference uses analytic depth</td>
+      <td style="border: none; padding: 9px 12px; text-align: left; vertical-align: top; color: #000; background: #fff;">Forward transport depth integration: maximum 0.50 mm steps; direct reference uses analytic depth</td>
     </tr>
     <tr>
       <th colspan="2" scope="rowgroup" style="border: none; padding: 9px 12px; text-align: left; vertical-align: top; color: #000; background: #fff; font-weight: bold;">Interpolation and lab TMR</th>

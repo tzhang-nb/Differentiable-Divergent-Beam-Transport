@@ -5,7 +5,7 @@
 - Homogeneous-water phantom: fixed physical box of 256 mm per side.
 - The water density model and lab-provided 6X TMR table are held fixed.
 - SAD: 850 mm; fluence: the project-defined cone map.
-- 256³, 512³, and 1024³ denote patient-grid spacings of 1, 0.5, and 0.25 mm.
+- 256³, 512³, and 1024³ denote patient-grid spacings of 1, 0.50, and 0.25 mm.
 - Only the central-axis depth curve and the lateral curve at the isocenter plane are evaluated; no 3D dose volume is allocated.
 - Direct formula: geometric factor × TMR(water-equivalent depth) × cone fluence.
 - Dose values are relative surrogate outputs, not calibrated physical dose.
@@ -18,10 +18,10 @@ The lateral cone fluence is hard-truncated at the 20 cm square-field boundary. I
 
 | Curve | Grid vs. 1024³ | Max difference (% of 1024³ peak) | Relative L2 difference |
 |---|---:|---:|---:|
-| Central-axis depth-dose | 256³ | 4.52266% at 1.875 mm | 0.348095% |
-| Lateral at isocenter | 256³ | 11.1493% at -100.125 mm | 1.21001% |
-| Central-axis depth-dose | 512³ | 1.50593% at 1.875 mm | 0.109932% |
-| Lateral at isocenter | 512³ | 7.38865% at -100.125 mm | 0.765152% |
+| Central-axis depth-dose | 256³ | 4.52% at 1.88 mm | 0.35% |
+| Lateral at isocenter | 256³ | 11.15% at -100.13 mm | 1.21% |
+| Central-axis depth-dose | 512³ | 1.51% at 1.88 mm | 0.11% |
+| Lateral at isocenter | 512³ | 7.39% at -100.13 mm | 0.77% |
 
 ## Outputs
 

@@ -62,7 +62,7 @@ $$
 
 with zero depth before entry or for a missed ray. Density is dimensionless and the result is water-equivalent mm. The superscript tri identifies the declared trilinear reconstruction.
 
-Integration proceeds through consecutive radial target intervals. Each interval is clipped to entry/exit before midpoint subdivision. The first interval ends at the first sample center and includes the partial path from entry. Subinterval lengths do not exceed the specified maximum (0.5 mm by default). Interval contributions are cumulatively summed along radial distance.
+Integration proceeds through consecutive radial target intervals. Each interval is clipped to entry/exit before midpoint subdivision. The first interval ends at the first sample center and includes the partial path from entry. Subinterval lengths do not exceed the specified maximum (0.50 mm by default). Interval contributions are cumulatively summed along radial distance.
 
 For uniform water, the independent reference is the clipped geometric path. For the slab, reconstructing voxel centers creates ramps over $[-11.25,-8.75]$ and $[8.75,11.25]$ mm, rather than sharp jumps at +/-10 mm. At the unrotated upstream-entry fixture, let $z$ be the endpoint axial coordinate and $n_z$ the ray's axial unit-direction component:
 
@@ -78,7 +78,7 @@ where $(x)_+=\max(x,0)$. The ideal sharp slab instead has excess depth $\operato
 
 ## 4. Laboratory-provided 6X TMR response
 
-The original files are `data/TPRTable10x10_bg0.header` and `.img`. The user identifies them as 6X TMR data; the header itself does not specify beam quality. `transport.py` decodes the 1,200-byte payload as 300 little-endian float32 values and promotes them to CPU float64 without rescaling. It reads x spacing 0.2 and x start 0 with `LinearMeasureUnit=cm`, and assumes
+The original files are `data/TPRTable10x10_bg0.header` and `.img`. The user identifies them as 6X TMR data; the header itself does not specify beam quality. `transport.py` decodes the 1,200-byte payload as 300 little-endian float32 values and promotes them to CPU float64 without rescaling. It reads x spacing 0.20 and x start 0 with `LinearMeasureUnit=cm`, and assumes
 
 $$
 d_i=10(x_{\mathrm{start}}+i\,x_{\mathrm{pixdim}})\;\mathrm{mm},\quad i=0,\ldots,299.
@@ -86,7 +86,7 @@ $$
 
 Thus the depth nodes are 0–598 mm at 2-mm spacing. No half-cell shift is introduced. The transport model interprets this coordinate as water-equivalent depth. Lookup uses the **piecewise-linear interpolant of the original nodes**. There is no fitted analytic generator or known interpolation-error reference for this table. Out-of-range depths raise an error.
 
-The first stored value c(0)=0 is retained. For depths between 0 and 2 mm, the model therefore uses the line from that zero to the original next value. The sampled maximum is 1.036324024 at 18 mm; it is not divided out. No smoothing, zero replacement, extrapolation, or peak normalization is applied. Input metadata record SHA-256 hashes of both original files.
+The first stored value c(0)=0 is retained. For depths between 0 and 2 mm, the model therefore uses the line from that zero to the original next value. The sampled maximum is 1.04 at 18 mm; it is not divided out. No smoothing, zero replacement, extrapolation, or peak normalization is applied. Input metadata record SHA-256 hashes of both original files.
 
 Pending lab confirmation: normalization reference and response scale; whether the first zero is physical or a placeholder; exact node coordinate and byte-order conventions; TMR/TPR export interpretation; field size and measurement conditions. The filename hints at 10x10, but does not establish all those conditions. Reported sampled peak depth is conditional on the coordinate convention; it is not an independently established physical dmax. The output remains a relative-dose surrogate without Gy calibration.
 
@@ -188,7 +188,7 @@ Representative predeclared criteria:
 | Normalized coordinates | max absolute difference < 1e-14 | Explicit coordinate arithmetic in CPU float64 |
 | Affine patient sampling | < 1e-13 | Trilinear interpolation reproduces affine fields in the center interior |
 | Water path integration | max absolute difference < 2e-10 mm | Constant-density analytic path plus floating-point arithmetic |
-| Reconstructed slab integral check | < 0.002 mm at the test's 0.1-mm step | Midpoint quadrature against the declared ramp-profile oracle |
+| Reconstructed slab integral check | < 2.00e-3 mm at the test's 0.10-mm step | Midpoint quadrature against the declared ramp-profile oracle |
 | Table nodes | < 1e-15 | Reproduction of supplied knots |
 | Affine BEV resampling | < 2e-12 | Independent u/v/r affine function |
 | Forward superposition | max absolute difference < 2e-13 | Fixed linear operations and floating-point summation |
@@ -218,7 +218,7 @@ The main outer geometry is unchanged: 256 mm cube, 1 mm patient grid, SAD
 850 mm. From the entrance, the layer thicknesses in mm are
 15, 16, 16, 16, 96, 16, 16, 16, 16, 16, 17, in material order
 A, M, B, M, L, M, B, A, B, M, A. Their sum is 256 mm. Synthetic
-water-relative coefficients are A=0.95, M=1.0, B=1.6 and L=0.3. Only
+water-relative coefficients are A=0.95, M=1.00, B=1.60 and L=0.30. Only
 the material order and the choice to compare 2 cm and 10 cm circular fields
 are taken from FCBB Figs. 9–10. Layer thicknesses and coefficients are
 project choices. They are not claimed to be exact tissue properties or the
@@ -227,7 +227,7 @@ original paper's unpublished parameters.
 `run_transport.py` regenerates the cone and radially modulated water/layered
 cases under their existing filenames. `run_transport.py --experiment layered` separately runs
 unit-amplitude 2 cm / 10 cm circular fields at 5 mm BEV spacing and repeats
-the 2 cm field at 2.5 mm BEV spacing. These comparisons validate numerical
+the 2 cm field at 2.50 mm BEV spacing. These comparisons validate numerical
 sampling of the same no-convolution TMR surrogate, not physical lateral
 scatter or agreement with CCCS. `layers.csv` in each output directory is
 the machine-readable record of the chosen setup.

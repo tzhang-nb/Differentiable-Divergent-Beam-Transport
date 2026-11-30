@@ -10,26 +10,26 @@ This command now runs both radial-input and cone-input comparisons. The
 radial-input files remain in this folder; cone-input files are in `cone/`.
 
 The comparison changes only the transverse BEV sampling: 64, 128 and 256
-centers per axis over edges -160 to 160 mm, giving spacings of 5, 2.5 and
+centers per axis over edges -160 to 160 mm, giving spacings of 5, 2.50 and
 1.25 mm. Radial edges remain 700-1050 mm with 1 mm spacing. The water phantom
 has 256 centers per axis at 1 mm spacing; SAD is 850 mm. All calculations use
 the original laboratory 6X table and the existing interpolation/support rules.
-The maximum density midpoint step remains 0.5 mm. No dose normalization is
+The maximum density midpoint step remains 0.50 mm. No dose normalization is
 applied.
 
-The depth profile fixes x = y = 0.5 mm. The lateral profile fixes y = 0.5 mm
-and depth from entrance = 99.5 mm. Each profile contains 256 patient centers.
+The depth profile fixes x = y = 0.50 mm. The lateral profile fixes y = 0.50 mm
+and depth from entrance = 99.50 mm. Each profile contains 256 patient centers.
 The continuous forward model is evaluated directly at those same points.
 
 | BEV grid | Spacing (mm) | Depth profile relative L2 difference | Lateral profile relative L2 difference |
 | --- | ---: | ---: | ---: |
-| 64 x 64 | 5 | 26.7640% | 17.7964% |
-| 128 x 128 | 2.5 | 6.1912% | 8.7224% |
-| 256 x 256 | 1.25 | 0.5445% | 6.4186% |
+| 64 x 64 | 5 | 26.76% | 17.80% |
+| 128 x 128 | 2.50 | 6.19% | 8.72% |
+| 256 x 256 | 1.25 | 0.54% | 6.42% |
 
 These errors use each complete profile, including the square-aperture edges;
 they are not whole-volume errors. At all three resolutions the largest lateral
-absolute difference occurs at x = 96.5 mm, near the projected aperture edge.
+absolute difference occurs at x = 96.50 mm, near the projected aperture edge.
 The hard aperture truncation leaves localized differences even when interior
 oscillations are well resolved. This experiment verifies a discretization of
 the chosen surrogate, not physical dose accuracy or convergence in general.

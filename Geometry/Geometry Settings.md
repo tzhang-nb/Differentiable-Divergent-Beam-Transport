@@ -117,7 +117,7 @@ The source distance remains 1000 mm and the geometric path remains 50 mm. Only w
 The reference-plane point \((u,v)=(30,40)\) mm has:
 
 \[
-r_0=\sqrt{1000^2+30^2+40^2}=1001.249219725\ \mathrm{mm}.
+r_0=\sqrt{1000^2+30^2+40^2}=1001.25\ \mathrm{mm}.
 \]
 
 This ray enters through the upstream plane \(z=-50\). Its path from entry to the reference plane is:
@@ -125,10 +125,10 @@ This ray enters through the upstream plane \(z=-50\). Its path from entry to the
 \[
 \ell=\frac{50}{\cos\theta}
 =50\frac{r_0}{s}
-=50.062460986\ \mathrm{mm},\qquad \cos\theta=s/r_0.
+=50.06\ \mathrm{mm},\qquad \cos\theta=s/r_0.
 \]
 
-Thus axial depth 50 mm, ray path length 50.06246 mm, and source distance 1001.24922 mm are distinct quantities.
+Thus axial depth 50 mm, ray path length 50.06 mm, and source distance 1001.25 mm are distinct quantities.
 
 An oral explanation:
 
@@ -246,7 +246,7 @@ The geometry API's primary defaults follow the homogeneous-water commissioning d
 | Default beam | SAD 850 mm; source \((0,0,-850)\) mm at zero angle; reference plane \(z=0\) |
 | Default water phantom | \(256\times256\times256\) mm³, \(256^3\) voxels |
 | Default voxel spacing | 1 mm isotropic; values at voxel centers, array order `[z,y,x]` |
-| Lightweight numerical fixture | 100 mm cube; \(40^3\) voxels at 2.5 mm. Geometry-only depth runner: SAD 1000 mm; transport tests: production SAD 850 mm |
+| Lightweight numerical fixture | 100 mm cube; \(40^3\) voxels at 2.50 mm. Geometry-only depth runner: SAD 1000 mm; transport tests: production SAD 850 mm |
 | Fixture density | 1 inside water and 0 outside; optional synthetic density-2 slab at \(-10\le z<10\) mm |
 | Fixture target mask | Sphere centered at `(0,0,15)` mm, radius 15 mm |
 | Fixture avoidance mask | Sphere centered at `(25,0,5)` mm, radius 8 mm; a geometric label only |
@@ -260,9 +260,9 @@ The density slab and path integration are small diagnostics anticipating week 2,
 
 ### Literature-aligned divergence check
 
-The 256³, 1-mm phantom is the phantom factory default. Small analytic unit tests explicitly request a 100-mm, 2.5-mm fixture to avoid allocating and processing more than 16 million cells for each small check. Transport tests use that smaller phantom at the production SAD; the full transport runner and its 6X TMR forward calculation use the full default phantom and SAD. The literature parameters are a reproducible homogeneous-water example, not a clinical prescription, and should not be assumed for the paper's heterogeneous examples without checking their specific setup.
+The 256³, 1-mm phantom is the phantom factory default. Small analytic unit tests explicitly request a 100-mm, 2.50-mm fixture to avoid allocating and processing more than 16 million cells for each small check. Transport tests use that smaller phantom at the production SAD; the full transport runner and its 6X TMR forward calculation use the full default phantom and SAD. The literature parameters are a reproducible homogeneous-water example, not a clinical prescription, and should not be assumed for the paper's heterogeneous examples without checking their specific setup.
 
-For the divergence check, the source is at \((0,0,-850)\) mm and the reference plane is \(z=0\). Two rays pass through \(x=\pm100\) mm on that plane. Their transverse separation is 200.0 mm at the reference plane, 169.9 mm at the upstream face \(z=-128\) mm, and 230.1 mm at the downstream face \(z=128\) mm. Thus they share a finite source but are not parallel: beam width increases with source distance. This is a geometric check, not a dose or clinical validation. The reproducible plot is [divergence_literature_geometry.png](results/divergence_literature_geometry.png); exact measured coordinates and widths are saved by the experiment runner in [results.json](results/results.json).
+For the divergence check, the source is at \((0,0,-850)\) mm and the reference plane is \(z=0\). Two rays pass through \(x=\pm100\) mm on that plane. Their transverse separation is 200.00 mm at the reference plane, 169.90 mm at the upstream face \(z=-128\) mm, and 230.10 mm at the downstream face \(z=128\) mm. Thus they share a finite source but are not parallel: beam width increases with source distance. This is a geometric check, not a dose or clinical validation. The reproducible plot is [divergence_literature_geometry.png](results/divergence_literature_geometry.png); exact measured coordinates and widths are saved by the experiment runner in [results.json](results/results.json).
 
 ![Geometry slices and synthetic phantom](results/geometry_overview.png)
 
@@ -276,10 +276,10 @@ The runtime environment and raw values are recorded in `results/results.json`; t
 |---|---:|---|
 | Unit checks | 12/12 passed | The listed special cases and domain behavior passed |
 | Coordinate round trip: 1000 points, 3 beam angles | Maximum absolute error \(4.55\times10^{-13}\) mm | Forward/inverse maps agree on these samples |
-| Analytic Jacobian vs. Cartesian finite-difference determinant | Maximum relative difference \(6.78\times10^{-11}\) | Agreement with an independent determinant check at finite-difference step 0.001 mm |
+| Analytic Jacobian vs. Cartesian finite-difference determinant | Maximum relative difference \(6.78\times10^{-11}\) | Agreement with an independent determinant check at finite-difference step 1.00e-3 mm |
 | Uniform-water depth, on and off axis | Maximum absolute error \(4.26\times10^{-14}\) mm | Water-equivalent depth agrees with analytic ray path length |
 | BEV wedge volume, midpoint resolution 4→64 | Relative error about \(2.59\times10^{-5}\to1.01\times10^{-7}\) | Refinement improves volume integration of the smooth Jacobian |
-| Density slab, 4 fixed rays, radial step 16→0.01 mm | Maximum depth error about 5.72→0.00400 mm | Radial refinement improves depth calculation for this synthetic case |
+| Density slab, 4 fixed rays, radial step 16→0.01 mm | Maximum depth error about 5.72→4.00e-3 mm | Radial refinement improves depth calculation for this synthetic case |
 
 Interpretation limits:
 

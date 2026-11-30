@@ -106,8 +106,8 @@ $$
 y^{(1)}(x,y,z)=1,
 \qquad
 y^{(2)}(x,y,z)=\sin\!\left(\frac{2\pi x}{L_x}\right)
-+0.5\cos\!\left(\frac{2\pi y}{L_y}\right)
--0.3\sin\!\left(\frac{2\pi z}{L_z}\right).
+0.50\cos\!\left(\frac{2\pi y}{L_y}\right)
+-0.30\sin\!\left(\frac{2\pi z}{L_z}\right).
 $$
 
 The first is constant; the second is smooth, spatially varying, and signed.

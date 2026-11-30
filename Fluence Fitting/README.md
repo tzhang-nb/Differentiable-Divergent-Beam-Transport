@@ -14,7 +14,7 @@ Run the baseline calculation with:
 python "./Fluence Fitting/run_fluence_fitting.py" --beam-setup coplanar3 --initial-fluence uniform --fluence-amplitude 2 --optimizer none
 ```
 
-Results are saved under `results/coplanar3_uniform_fluence_amplitude2/`. The folder contains separate and summed dose distributions, the three input fluence maps, a beam-geometry diagram, and a settings/summary file. In the existing illustrative target-mask region, the individual beam mean doses were 1.3289, 1.3827, and 1.3827 relative surrogate units, summing to 4.0943.
+Results are saved under `results/coplanar3_uniform_fluence_amplitude2/`. The folder contains separate and summed dose distributions, the three input fluence maps, a beam-geometry diagram, and a settings/summary file. In the existing illustrative target-mask region, the individual beam mean doses were 1.33, 1.38, and 1.38 relative surrogate units, summing to 4.09.
 
 ## Three-beam fluence fitting
 
@@ -34,9 +34,9 @@ W_{ii}=\begin{cases}
 \end{cases}
 $$
 
-Here, `T` is the target voxel set and `N` is the non-target patient voxel set. The prescription vector `d_p` is 4.5 relative surrogate units in the target and zero elsewhere. For the reported run, α_T = 60, α_N = 20, and λ = 0, so the regularization term is inactive. The displayed gradient-regularization form documents the intended objective; the current script's optional nonzero fluence regularizer is an L2 penalty on `f`, so it would need to be changed before running with λ > 0 to match the displayed gradient penalty. Nonnegativity is enforced after each update by projection (`clamp_min(0)`).
+Here, `T` is the target voxel set and `N` is the non-target patient voxel set. The prescription vector `d_p` is 4.50 relative surrogate units in the target and zero elsewhere. For the reported run, α_T = 60, α_N = 20, and λ = 0, so the regularization term is inactive. The displayed gradient-regularization form documents the intended objective; the current script's optional nonzero fluence regularizer is an L2 penalty on `f`, so it would need to be changed before running with λ > 0 to match the displayed gradient penalty. Nonnegativity is enforced after each update by projection (`clamp_min(0)`).
 
-Starting from the three uniform BEV maps at amplitude 2, all maps were optimized jointly against summed dose on the full patient grid using projected FISTA with quadratic backtracking and restart, with a 250-iteration limit. The objective decreased from 108.6564 to 1.49644 and reached a near-flat plateau well before the iteration limit. The optimized target mean was 4.48891 (minimum 4.13790, 10th percentile 4.42914), compared with the initial target mean of 4.09431. Non-target RMS dose decreased from 3.22020 to 0.37371. The mean target dose is close to prescription, but the minimum target dose remains below it; the prescription is not a voxelwise constraint. Dose values are relative surrogate units and are not calibrated to Gy.
+Starting from the three uniform BEV maps at amplitude 2, all maps were optimized jointly against summed dose on the full patient grid using projected FISTA with quadratic backtracking and restart, with a 250-iteration limit. The objective decreased from 108.66 to 1.50 and reached a near-flat plateau well before the iteration limit. The optimized target mean was 4.49 (minimum 4.14, 10th percentile 4.43), compared with the initial target mean of 4.09. Non-target RMS dose decreased from 3.22 to 0.37. The mean target dose is close to prescription, but the minimum target dose remains below it; the prescription is not a voxelwise constraint. Dose values are relative surrogate units and are not calibrated to Gy.
 
 Run this case with:
 
@@ -46,7 +46,7 @@ python "./Fluence Fitting/run_fluence_fitting.py" --beam-setup coplanar3 --initi
 
 Results are saved in `results/coplanar3_uniform_alphaN_20_amplitude2_rx4p5_iter250_projected_fista/`, including the dose distribution, all three before/after fluence maps, objective convergence, iteration history, arrays, and run summary.
 
-The same three-beam case was also run with full-batch `torch.optim.SGD` without momentum, using learning rate 0.7 and 250 iterations. The initial fluence, prescription, and weights were unchanged. This learning rate is too large for stable progress in this setup: the objective rises from 108.656 at initialization, then alternates between roughly 465 and 756, while target mean dose alternates between roughly 0.70 and 9.10. The final saved iterate has objective 465.460, target mean 0.70081, and non-target RMS 0.51529. This is an oscillatory, non-converged run and is substantially worse than FISTA. Results are in `results/Constant Fluence Map_3 Beam/SGD lr0.7 iter250/`.
+The same three-beam case was also run with full-batch `torch.optim.SGD` without momentum, using learning rate 0.70 and 250 iterations. The initial fluence, prescription, and weights were unchanged. This learning rate is too large for stable progress in this setup: the objective rises from 108.66 at initialization, then alternates between roughly 465 and 756, while target mean dose alternates between roughly 0.70 and 9.10. The final saved iterate has objective 465.46, target mean 0.70, and non-target RMS 0.52. This is an oscillatory, non-converged run and is substantially worse than FISTA. Results are in `results/Constant Fluence Map_3 Beam/SGD lr0.7 iter250/`.
 
 ## Outputs
 

@@ -34,7 +34,7 @@ For the three-beam fitting demonstration, three synthetic coplanar beam axes are
 Both primary phantoms use the same 256 mm cube, 1 mm patient-grid spacing, and SAD = 850 mm:
 
 1. **Homogeneous water phantom:** relative density is 1 throughout the volume.
-2. **Layered slab phantom:** material layers are stacked along `z` and extend across the full transverse `x`–`y` cross-section. The sequence is A–M–B–M–L–M–B–A–B–M–A, with Codex-selected illustrative water-relative coefficients of 0.95 (adipose-like A), 1.0 (muscle-like M), 1.6 (bone-like B), and 0.3 (lung-like L). Layer thicknesses are recorded in [`layers.csv`](TMR%20Transport/results/lab_6x/layers.csv). These labels and coefficients are synthetic test settings, not calibrated tissue compositions or patient CT values. A smaller 100 mm water/slab fixture is retained for lightweight analytic checks.
+2. **Layered slab phantom:** material layers are stacked along `z` and extend across the full transverse `x`–`y` cross-section. The sequence is A–M–B–M–L–M–B–A–B–M–A, with Codex-selected illustrative water-relative coefficients of 0.95 (adipose-like A), 1.00 (muscle-like M), 1.60 (bone-like B), and 0.30 (lung-like L). Layer thicknesses are recorded in [`layers.csv`](TMR%20Transport/results/lab_6x/layers.csv). These labels and coefficients are synthetic test settings, not calibrated tissue compositions or patient CT values. A smaller 100 mm water/slab fixture is retained for lightweight analytic checks.
 
 ### Target and OAR-like masks
 
@@ -77,14 +77,14 @@ For whole-volume dose comparisons on the 256³ grid, the reported relative volum
 
 | Fluence input | BEV grid | Transverse spacing | Relative L2 difference |
 |---|---:|---:|---:|
-| Cone | 16 × 16 | 20 mm | 8.1422% |
-| Cone | 32 × 32 | 10 mm | 5.5110% |
-| Cone | 64 × 64 | 5 mm | 3.8697% |
-| Radially modulated | 16 × 16 | 20 mm | 73.4682% |
-| Radially modulated | 32 × 32 | 10 mm | 43.1705% |
-| Radially modulated | 64 × 64 | 5 mm | 15.9472% |
+| Cone | 16 × 16 | 20 mm | 8.14% |
+| Cone | 32 × 32 | 10 mm | 5.51% |
+| Cone | 64 × 64 | 5 mm | 3.87% |
+| Radially modulated | 16 × 16 | 20 mm | 73.47% |
+| Radially modulated | 32 × 32 | 10 mm | 43.17% |
+| Radially modulated | 64 × 64 | 5 mm | 15.95% |
 
-A second study sampled depth-dose and lateral profiles at 64², 128², and 256² BEV centers (5, 2.5, and 1.25 mm spacing). For the cone input, depth-profile relative L2 difference fell from 1.9751% to 0.0978%, while lateral-profile difference fell from 2.7919% to 1.6433%. For the radially modulated input, depth-profile difference fell from 26.7640% to 0.5445%, while lateral-profile difference fell from 17.7964% to 6.4186%. The profile results include the hard aperture edge and should not be confused with whole-volume errors. Detailed settings and data are in [`TRANSPORT_REPORT.md`](TMR%20Transport/results/lab_6x/TRANSPORT_REPORT.md) and the [profile-refinement report](TMR%20Transport/results/lab_6x/profile_BEV%20refinement/README.md).
+A second study sampled depth-dose and lateral profiles at 64², 128², and 256² BEV centers (5, 2.50, and 1.25 mm spacing). For the cone input, depth-profile relative L2 difference fell from 1.98% to 0.10%, while lateral-profile difference fell from 2.79% to 1.64%. For the radially modulated input, depth-profile difference fell from 26.76% to 0.54%, while lateral-profile difference fell from 17.80% to 6.42%. The profile results include the hard aperture edge and should not be confused with whole-volume errors. Detailed settings and data are in [`TRANSPORT_REPORT.md`](TMR%20Transport/results/lab_6x/TRANSPORT_REPORT.md) and the [profile-refinement report](TMR%20Transport/results/lab_6x/profile_BEV%20refinement/README.md).
 
 ### Discrete-transpose verification
 
@@ -92,7 +92,7 @@ On the full water phantom, the patient field has 16,777,216 samples and the BEV 
 
 ### Fluence fitting
 
-The current three-beam projected-FISTA example uses a uniform initial fluence amplitude of 2, a 4.5 relative-surrogate target prescription, α_T = 60, α_N = 20, and 250 iterations. The objective decreased from 108.6564 to 1.49644; target mean dose reached 4.4889 and non-target RMS decreased from 3.2202 to 0.3737. Fluence is constrained to be nonnegative. These values describe an illustrative optimization on homogeneous water, not a calibrated clinical plan. Run details and figures are in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
+The current three-beam projected-FISTA example uses a uniform initial fluence amplitude of 2, a 4.50 relative-surrogate target prescription, α_T = 60, α_N = 20, and 250 iterations. The objective decreased from 108.66 to 1.50; target mean dose reached 4.49 and non-target RMS decreased from 3.22 to 0.37. Fluence is constrained to be nonnegative. These values describe an illustrative optimization on homogeneous water, not a calibrated clinical plan. Run details and figures are in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
 
 ## Reproduction
 

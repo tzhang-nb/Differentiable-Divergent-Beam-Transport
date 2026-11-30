@@ -16,7 +16,7 @@ This is a manuscript plan based on the work currently in the project. Its defens
 4. **Results:** Report same-surrogate forward discretization errors, full-grid adjoint agreement, and the three-beam optimization metrics with exact configurations.
 5. **Conclusion:** The results support numerical consistency of the implemented discrete forward/adjoint pair and demonstrate feasibility of a prototype optimization loop; additional physical validation is required.
 
-**Abstract values to report only after final data review:** cone/water forward relative volume-weighted L2 difference 3.8697%; radial-map/water 15.9472%; full-grid adjoint method differences from the report; projected-FISTA objective and dose metrics below. Explicitly label outputs as relative-dose surrogate units.
+**Abstract values to report only after final data review:** cone/water forward relative volume-weighted L2 difference 3.87%; radial-map/water 15.95%; full-grid adjoint method differences from the report; projected-FISTA objective and dose metrics below. Explicitly label outputs as relative-dose surrogate units.
 
 ## Keywords
 
@@ -79,7 +79,7 @@ $$
 - Compare BEV/radial-resampled output against an independently evaluated direct patient-center formula for the same surrogate.
 - Define relative volume-weighted L2 error exactly as implemented; reproduce the equation from the script/report and state the volume weights and support mask.
 - Explain why this tests sampling/resampling approximation rather than physical dose accuracy.
-- Refinement studies vary one resolution at a time: BEV 16/32/64 and radial step 7/3.5/1 mm for selected maps.
+- Refinement studies vary one resolution at a time: BEV 16/32/64 and radial step 7/3.50/1 mm for selected maps.
 
 ### 2.4 Discrete adjoint
 
@@ -113,7 +113,7 @@ F(f)=\tfrac12(B_hf-d^*)^T W(B_hf-d^*)
 $$
 
 - Hard nonnegativity is imposed by projection/clamping after optimizer steps.
-- State the target and non-target voxel prescriptions, mask definitions, weights, and whether $\lambda=0$ in the reported run. Current 3-beam FISTA result lists $\alpha_T=60$, $\alpha_N=20$, $\lambda=0$, target prescription 4.5 relative units, and 250 iterations.
+- State the target and non-target voxel prescriptions, mask definitions, weights, and whether $\lambda=0$ in the reported run. Current 3-beam FISTA result lists $\alpha_T=60$, $\alpha_N=20$, $\lambda=0$, target prescription 4.50 relative units, and 250 iterations.
 - Initialization: uniform open-field fluence amplitude 2 on each 64×64 BEV map, within the ±100 mm aperture.
 - Method: projected FISTA with quadratic backtracking and restart; provide pseudocode and exact stopping rule / backtracking details from implementation.
 - Compare against full-batch SGD and momentum only as matched controls if the manuscript includes them; clearly report differing optimization runs and do not infer general optimizer superiority from one setup.
@@ -144,10 +144,10 @@ Report the current table of errors from `TMR Transport/results/lab_6x/TRANSPORT_
 
 | Case | Max absolute difference | Relative volume-weighted L2 difference |
 |---|---:|---:|
-| Cone, water | 0.206862 | 3.8697% |
-| Radially modulated, water | 1.00798 | 15.9472% |
-| Cone, layered slab | 0.20724 | 3.8797% |
-| Radially modulated, layered slab | 1.00366 | 15.9525% |
+| Cone, water | 0.21 | 3.87% |
+| Radially modulated, water | 1.01 | 15.95% |
+| Cone, layered slab | 0.21 | 3.88% |
+| Radially modulated, layered slab | 1.00 | 15.95% |
 
 Interpretation: these numbers compare two numerical paths for the same response-table surrogate. Avoid calling them dose errors against ground truth.
 
@@ -161,8 +161,8 @@ Use the full-grid report values:
 
 | Sensitivity field | Manual vs autograd relative L2 | Manual vs explicit matrix relative L2 |
 |---|---:|---:|
-| Constant | (1.344538\times10^{-16}) | (4.125485\times10^{-16}) |
-| Smooth signed nonuniform | (1.354583\times10^{-16}) | (4.250875\times10^{-16}) |
+| Constant | (1.34\times10^{-16}) | (4.13\times10^{-16}) |
+| Smooth signed nonuniform | (1.35\times10^{-16}) | (4.25\times10^{-16}) |
 
 Also report autograd/matrix errors, norm-scaled dot residuals, and forward matrix check from the same report. State tolerances and clarify that agreement verifies discrete implementation consistency.
 
@@ -170,12 +170,12 @@ Also report autograd/matrix errors, norm-scaled dot residuals, and forward matri
 
 For the baseline three-beam projected-FISTA run (250 iterations):
 
-- Objective: 108.6564 initially, 1.49644 finally.
-- Target mean: 4.09431 initially, 4.48891 finally; target minimum 4.13790; target 10th percentile 4.42914.
-- Non-target RMS: 3.22020 initially, 0.37371 finally.
-- Prescription: 4.5 relative surrogate units; fluence constrained $f\ge0$; no fluence regularization in this run.
+- Objective: 108.66 initially, 1.50 finally.
+- Target mean: 4.09 initially, 4.49 finally; target minimum 4.14; target 10th percentile 4.43.
+- Non-target RMS: 3.22 initially, 0.37 finally.
+- Prescription: 4.50 relative surrogate units; fluence constrained $f\ge0$; no fluence regularization in this run.
 
-Report these as optimization outcomes under the stated objective and surrogate. The prescribed mean is not a voxelwise or $D_{95}$ constraint; the current target minimum is below 4.5.
+Report these as optimization outcomes under the stated objective and surrogate. The prescribed mean is not a voxelwise or $D_{95}$ constraint; the current target minimum is below 4.50.
 
 ## 5. Discussion
 

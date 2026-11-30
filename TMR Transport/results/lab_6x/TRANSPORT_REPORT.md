@@ -6,7 +6,7 @@ All reported calculations use the lab-provided 6X TMR table. Results directory: 
 
 The laboratory supplied the 6X TMR table as a binary file with 300 float32 values. The header x coordinates are interpreted as depth, with d_i = 10*(x_start + i*x_pixdim) mm: 0–598 mm at 2-mm spacing. Little-endian float32 is the recorded decoding convention.
 
-All original values are retained, including c(0)=0 and the sampled maximum 1.036324024 at 18 mm. No peak normalization, smoothing, fitting, or replacement of the initial zero is performed. The piecewise-linear interpolant is the actual model input. Out-of-range depths raise an error.
+All original values are retained, including c(0)=0 and the sampled maximum 1.04 at 18 mm. No peak normalization, smoothing, fitting, or replacement of the initial zero is performed. The piecewise-linear interpolant is the actual model input. Out-of-range depths raise an error.
 
 The source filename says TPRTable10x10_bg0; the 6X TMR identification comes from the user. Normalization, the first zero, the exact coordinate/export convention, field size, and measurement conditions still require lab confirmation. Current calculations are numerical results under these declared assumptions; they do not establish absolute-dose or clinical accuracy.
 
@@ -18,7 +18,7 @@ The FCBB-inspired test fluence maps are sampled on the BEV grid, transported thr
 
 The cone-shaped map is a project-defined smooth radial approximation inspired by figure 6 because the paper does not publish its exact map formula. The figure-7 map uses the paper formula A=cos^2(pi R/20), R in mm, inside a 20×20 cm² square field. Both maps have unit peak and are zero outside that square aperture.
 
-The calculations use SAD=850 mm and 256×256×256 homogeneous-water/slab grids at 1-mm spacing. The project-selected BEV grid has 64×64 transverse centers over u,v edges ±160 mm (5-mm spacing) and radial edges 700–1050 mm (1-mm spacing). The literature specifies the source distance and homogeneous-water grid, not these BEV sampling choices; their adequacy is checked by the recorded resolution-refinement study. Density midpoint steps are at most 0.5 mm. Computation is CPU float64 with align_corners=False. Dose inputs are the two fluence maps above; outputs remain on a relative scale.
+The calculations use SAD=850 mm and 256×256×256 homogeneous-water/slab grids at 1-mm spacing. The project-selected BEV grid has 64×64 transverse centers over u,v edges ±160 mm (5-mm spacing) and radial edges 700–1050 mm (1-mm spacing). The literature specifies the source distance and homogeneous-water grid, not these BEV sampling choices; their adequacy is checked by the recorded resolution-refinement study. Density midpoint steps are at most 0.50 mm. Computation is CPU float64 with align_corners=False. Dose inputs are the two fluence maps above; outputs remain on a relative scale.
 
 Main slab: A–M–B–M–L–M–B–A–B–M–A, replacing the former single density-2 slab. All layers fill the full transverse phantom section. See layers.csv for project-selected thicknesses and water-relative density coefficients; these values are not reported FCBB material parameters. The direct reference integrates the matching reconstructed profile.
 
@@ -30,8 +30,8 @@ Automated checks: **60 passed**. Transport checks use SAD=850 mm with lightweigh
 |---|---:|---|
 | Water depth maximum absolute error | 0 mm | Independent clipped geometric path |
 | Selected table node maximum error | 0 | Original knots reproduced |
-| Slab quadrature error at finest irregular probes | 0.000330634 mm | Analytic integral of reconstructed density |
-| Reconstructed vs sharp slab depth difference | 0.0875 mm | Representation difference, not quadrature error |
+| Slab quadrature error at finest irregular probes | 3.31e-4 mm | Analytic integral of reconstructed density |
+| Reconstructed vs sharp slab depth difference | 0.09 mm | Representation difference, not quadrature error |
 
 Uniform-water zeros are the actual float64 outcomes for these constant-density samples. The aligned slab profile can agree near roundoff; irregular probes provide the more general quadrature check.
 
@@ -41,10 +41,10 @@ The reference evaluates the same selected table interpolant directly at common p
 
 | Fluence map / phantom | Maximum absolute difference | Relative volume-weighted L2 difference |
 |---|---:|---:|
-| cone_water | 0.206862 | 3.8697% |
-| radially_modulated_water | 1.00798 | 15.9472% |
-| cone_slab | 0.20724 | 3.8797% |
-| radially_modulated_slab | 1.00366 | 15.9525% |
+| cone_water | 0.21 | 3.87% |
+| radially_modulated_water | 1.01 | 15.95% |
+| cone_slab | 0.21 | 3.88% |
+| radially_modulated_slab | 1.00 | 15.95% |
 
 Paper-style comparison panels show the fluence map, central-axis depth-dose, and lateral profile at 100 mm depth. Solid curves denote transport plus BEV resampling; dashed curves denote the direct same-surrogate reference. See `fluence_dose_cone_water.png`, `fluence_dose_cone_slab.png`, `fluence_dose_radially_modulated_water.png`, and `fluence_dose_radially_modulated_slab.png` in the results directory.
 
@@ -53,24 +53,24 @@ Paper-style comparison panels show the fluence map, central-axis depth-dose, and
 
 | Fluence map | Varied sampling | BEV centers per axis | Radial step (mm) | Relative L2 difference |
 |---|---|---:|---:|---:|
-| cone | BEV | 16 | 1 | 8.1422% |
-| cone | BEV | 32 | 1 | 5.5110% |
-| cone | BEV | 64 | 1 | 3.8697% |
-| cone | radial | 64 | 7 | 5.5708% |
-| cone | radial | 64 | 3.5 | 4.4741% |
-| cone | radial | 64 | 1 | 3.8697% |
-| radially_modulated | BEV | 16 | 1 | 73.4682% |
-| radially_modulated | BEV | 32 | 1 | 43.1705% |
-| radially_modulated | BEV | 64 | 1 | 15.9472% |
-| radially_modulated | radial | 64 | 7 | 16.5132% |
-| radially_modulated | radial | 64 | 3.5 | 16.1270% |
-| radially_modulated | radial | 64 | 1 | 15.9472% |
+| cone | BEV | 16 | 1 | 8.14% |
+| cone | BEV | 32 | 1 | 5.51% |
+| cone | BEV | 64 | 1 | 3.87% |
+| cone | radial | 64 | 7 | 5.57% |
+| cone | radial | 64 | 3.50 | 4.47% |
+| cone | radial | 64 | 1 | 3.87% |
+| radially_modulated | BEV | 16 | 1 | 73.47% |
+| radially_modulated | BEV | 32 | 1 | 43.17% |
+| radially_modulated | BEV | 64 | 1 | 15.95% |
+| radially_modulated | radial | 64 | 7 | 16.51% |
+| radially_modulated | radial | 64 | 3.50 | 16.13% |
+| radially_modulated | radial | 64 | 1 | 15.95% |
 
 These six settings are evaluated on the full 256³ patient grid. Body support and interpolation near boundaries contribute to errors; convergence need not be monotone for every source or alignment. The BEV resolution is a project-selected numerical setting, not a value specified by the cited paper.
 
 ## Independently sampled continuous adjoint
 
-For y=1 in water, the independent ray integral is compared against the exact integral of the selected table interpolant. Maximum absolute error changes from 0.722709 at an 8-mm requested step to 1.31434e-05 at 0.1 mm. This is not an exact discrete-transpose comparison.
+For y=1 in water, the independent ray integral is compared against the exact integral of the selected table interpolant. Maximum absolute error changes from 0.72 at an 8-mm requested step to 1.31e-05 at 0.10 mm. This is not an exact discrete-transpose comparison.
 
 ## Figures
 
