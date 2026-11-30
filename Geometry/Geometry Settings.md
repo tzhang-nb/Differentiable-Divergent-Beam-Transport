@@ -1,4 +1,4 @@
-# Week-1 deliverables: geometry, synthetic phantoms, reading, and conceptual explanations
+Geometry, synthetic phantoms, reading, and conceptual explanations
 
 > Historical week-1 record. Its small-fixture, piecewise-constant phantom results are not the current project results. Use the updated 256³ water/slab phantom results in [the current transport report](../Lab%20TMR%20Transport/results/lab_6x/TRANSPORT_REPORT.md) and [results.json](../Lab%20TMR%20Transport/results/lab_6x/results.json) for current findings.
 
