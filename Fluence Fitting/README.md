@@ -2,7 +2,7 @@
 
 This folder documents the three-beam water-phantom fluence-fitting example. The optimization updates three independent BEV fluence maps using full-grid dose evaluations on the 256³ patient grid. The illustrative OAR mask is not assigned a separate objective term.
 
-## Three coplanar beams: baseline with constant input fluence 2
+## Three coplanar beams: constant input fluence 2
 
 The three-beam setup uses three independent BEV fluence maps and sums their patient-grid doses. The patient-axis convention is `+x` = patient left (LR), `+y` = posterior (AP), and `+z` = superior (SI). All central axes lie in the LR–SI (`x`–`z`) plane, with directions toward isocenter at 0°, 120°, and 240° about the AP (`y`) axis. Each source is 850 mm from isocenter. This is a synthetic coplanar geometry, not a clinical AP/PA/LR four-beam arrangement or a gantry-angle prescription.
 
