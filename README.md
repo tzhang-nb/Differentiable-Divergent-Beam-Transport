@@ -1,17 +1,17 @@
 # Differentiable Divergent-Beam Transport and Fluence Fitting
 
-This repository contains a research prototype for divergent-beam transport on a patient grid, discrete-adjoint verification, and constrained fluence fitting. It is **not** a commissioned treatment-planning system: the dose-like outputs are relative surrogate values, are not calibrated in Gy, and have not been validated against independent measured dose.
+This repository contains a research prototype for mapping beam-eye-view (BEV) coordinates into a patient-volume coordinate system (PVCS), investigating the forward model and its discrete adjoint, and performing constrained fluence fitting. It is **not** a commissioned dose engine or treatment-planning system: the dose-like outputs are relative surrogate values, are not calibrated in Gy, and have not been validated against independent measured dose.
 
 ## Project map
 
 - [`Geometry/`](Geometry/Geometry%20Settings.md): patient/BEV coordinate maps, phantom and mask definitions, geometry checks, and figures.
 - [`TMR Transport/`](TMR%20Transport/Methods.md): TMR-table-driven forward model, water and layered-slab calculations, and BEV/radial sampling studies.
 - [`Discrete Adjoint/`](Discrete%20Adjoint/Methods.md): manual transpose of the discrete forward operator, compared with PyTorch autograd and an explicit sparse matrix.
-- [`Fluence Fitting/`](Fluence%20Fitting/README.md): full-grid nonnegative fluence fitting, including full-batch SGD and projected-FISTA experiments.
-- [`Figures/`](Figures): selected figures and captions.
+- [`Fluence Fitting/`](Fluence%20Fitting/README.md): full-grid nonnegative fluence fitting, including full-batch SGD with or without momentum and projected-FISTA experiments.
+- [`Figures/`](Figures): geometry diagrams, verification results, and dose distributions.
 - [`Manuscript_Outline.md`](Manuscript_Outline.md): manuscript structure, recorded evidence, limitations, and remaining citation checks.
 
-## Main geometry and setup
+## Main geometry setup
 
 ### Patient coordinate system and beam geometry
 
@@ -34,7 +34,7 @@ For the three-beam fitting demonstration, three synthetic coplanar beam axes are
 Both primary phantoms use the same 256 mm cube, 1 mm patient-grid spacing, and SAD = 850 mm:
 
 1. **Homogeneous water phantom:** relative density is 1 throughout the volume.
-2. **Layered slab phantom:** material layers are stacked along $z$ and extend across the full transverse $x$–$y$ cross-section. The sequence is A–M–B–M–L–M–B–A–B–M–A, with project-defined water-relative coefficients of 0.95 (adipose-like A), 1.0 (muscle-like M), 1.6 (bone-like B), and 0.3 (lung-like L). Layer thicknesses are recorded in [`layers.csv`](TMR%20Transport/results/lab_6x/layers.csv). These labels and coefficients are synthetic test settings, not calibrated tissue compositions or patient CT values. A smaller 100 mm water/slab fixture is retained for lightweight analytic checks.
+2. **Layered slab phantom:** material layers are stacked along $z$ and extend across the full transverse $x$–$y$ cross-section. The sequence is A–M–B–M–L–M–B–A–B–M–A, with Codex-selected illustrative water-relative coefficients of 0.95 (adipose-like A), 1.0 (muscle-like M), 1.6 (bone-like B), and 0.3 (lung-like L). Layer thicknesses are recorded in [`layers.csv`](TMR%20Transport/results/lab_6x/layers.csv). These labels and coefficients are synthetic test settings, not calibrated tissue compositions or patient CT values. A smaller 100 mm water/slab fixture is retained for lightweight analytic checks.
 
 ### Target and OAR-like masks
 
