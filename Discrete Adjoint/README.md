@@ -10,12 +10,12 @@ result. Small matrix fixtures remain supplementary checks.
 
 | File | Purpose |
 |---|---|
-| [adjoint.py](adjoint.py) | Manual R_h^T scatter-add, T_h^T radial reduction, weighted adjoint, tiny dense matrix, and full-grid sparse matrix blocks |
+| [adjoint.py](adjoint.py) | Manual $R_h^T$ scatter-add, $T_h^T$ radial reduction, weighted adjoint, tiny dense matrix, and full-grid sparse matrix blocks |
 | [run_adjoint.py](run_adjoint.py) | Compare full-grid cone gradients and supplementary tiny matrix fixtures |
 | [test_adjoint.py](test_adjoint.py) | Local backward tests, including checks that sparse assembly matches the tiny dense matrix |
 | [Methods.md](Methods.md) | Discrete-transpose derivation, weighted measures, objective gradient, and conventions |
 | [results/REPORT.md](results/REPORT.md) | Overview of the aligned full-grid results |
-| [results/cone_water_bev64/REPORT.md](results/cone_water_bev64/REPORT.md) | Primary 256^3 water, 64 x 64 BEV, cone-input three-way comparison |
+| [results/cone_water_bev64/REPORT.md](results/cone_water_bev64/REPORT.md) | Primary $256^3$ water, 64 x 64 BEV, cone-input three-way comparison |
 | [results/cone_water_bev64/verification.csv](results/cone_water_bev64/verification.csv) | Full-grid gradient differences and checks |
 | [results/cone_water_bev64/gradient_comparison_constant_y.png](results/cone_water_bev64/gradient_comparison_constant_y.png) | Three gradient maps and absolute differences for constant y=1 |
 | [results/cone_water_bev64/gradient_comparison_nonuniform_y.png](results/cone_water_bev64/gradient_comparison_nonuniform_y.png) | Three gradient maps and absolute differences for signed nonuniform y |
@@ -65,7 +65,7 @@ its absolute script path; it resolves shared files relative to itself.
 
 ## Scope of the result
 
-The aligned full-grid case compares (B_h^T y) using manual scatter-add,
+The aligned full-grid case compares ($B_h^T y$) using manual scatter-add,
 autograd, and an explicitly assembled sparse matrix for two prescribed
 patient-grid fields: constant (y=1) and a smooth signed nonuniform field.
 Neither y is constructed from a dose target or fitting objective. Here (f) is
