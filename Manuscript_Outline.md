@@ -1,42 +1,40 @@
 # Manuscript Outline
 
-## Working title
 
 **A Discretized Divergent-Beam Transport Model with a Verified Adjoint for Full-Grid Fluence Fitting**
 
-## Manuscript status and central claim
+## Central claim
 
-This is a manuscript plan based on the work currently in the project. Its defensible contribution is an implementation and numerical verification study: a BEV-to-patient-grid divergent-beam dose surrogate, its discrete transpose, and a first constrained fluence-fitting demonstration. The present evidence does **not** establish clinical dose accuracy or clinical treatment-plan quality.
+This is a manuscript based on the work currently in the project. Its defensible contribution is an implementation and numerical verification study: a BEV-to-patient-grid divergent-beam dose surrogate, its discrete transpose, and a constrained fluence-fitting demonstration.
 
 ## Abstract (draft structure)
 
 1. **Background:** Fluence optimization requires repeated forward dose calculations and reliable gradients with respect to beamlet fluence.
 2. **Objective:** Implement a discretized divergent-beam transport surrogate and verify its discrete adjoint before using it in fluence fitting.
 3. **Methods:** Describe finite-SAD BEV geometry, density-dependent water-equivalent depth, response-table lookup, BEV transport/resampling, $B_h=R_hT_h$, and $B_h^T=T_h^TR_h^T$. Compare a manual transpose with automatic differentiation and an explicitly assembled sparse operator. Then fit three nonnegative beam fluence maps on a synthetic water phantom using a weighted dose objective and projected FISTA.
-4. **Results:** Report same-surrogate forward discretization errors, full-grid adjoint agreement, and the three-beam optimization metrics with exact configurations.
+4. **Results:** Report surrogate forward discretization errors, full-grid adjoint agreement, and the multi-beam optimization with exact configurations.
 5. **Conclusion:** The results support numerical consistency of the implemented discrete forward/adjoint pair and demonstrate feasibility of a prototype optimization loop; additional physical validation is required.
 
-**Abstract values to report only after final data review:** cone/water forward relative volume-weighted L2 difference 3.87%; radial-map/water 15.95%; full-grid adjoint method differences from the report; projected-FISTA objective and dose metrics below. Explicitly label outputs as relative-dose surrogate units.
 
 ## Keywords
 
-Divergent-beam transport; BEV discretization; discrete adjoint; automatic differentiation; fluence map optimization; projected FISTA; radiotherapy dose surrogate.
+Divergent-beam transport; BEV discretization; discrete adjoint; automatic differentiation; fluence map optimization.
 
 ## 1. Introduction
 
 ### 1.1 Motivation
 
 - Fluence fitting repeatedly evaluates a forward map from beamlet amplitudes to patient-grid dose.
-- The gradient must correspond to the **discretized implementation** used in the forward calculation.
+- The gradient must correspond to the discretized implementation used in the forward calculation.
 - A separable transport-and-resampling structure can make the forward and adjoint operators easier to inspect and verify.
 
 ### 1.2 Scope
 
-- Focus on finite-source divergent-beam geometry, discrete sampling, transpose correctness, and a prototype optimization example.
+- Focus on divergent-beam geometry, discrete sampling, transpose correctness, and a prototype optimization example.
 - Position the model as a research surrogate, distinct from a complete clinical dose engine.
-- Explain relation to FCBB-style pencil-beam transport and NVBB-style divergent-beam geometry only after citations and exact terminology are checked against the source papers.
+- Explain relation to FCBB-style pencil-beam transport and NVBB-style divergent-beam geometry.
 
-### 1.3 Contributions (proposed wording)
+### 1.3 Contributions
 
 1. A documented BEV-to-patient-grid forward transport implementation with explicit sampling conventions.
 2. A manual discrete adjoint $B_h^T=T_h^TR_h^T$, verified independently against autograd and an explicit sparse matrix.
@@ -50,8 +48,8 @@ Divergent-beam transport; BEV discretization; discrete adjoint; automatic differ
 - Patient coordinates: $+x$ toward patient left, $+y$ posterior, $+z$ superior; confirm whether the dataset/plot convention is LPS, RAS, or a project-local Cartesian convention before publication.
 - BEV coordinates $(u,v)$, finite SAD $s$, source $S$, and central-axis basis.
 - Ray parameterization and inverse map; distinguish source distance, geometric path length, and water-equivalent depth.
-- Current fitting geometry: homogeneous 256³ water phantom, 1 mm spacing, SAD 850 mm; three synthetic coplanar beam rotations about $y$ at 0°, 120°, 240°.
-- State explicitly that this angular arrangement is an algorithmic demonstration and not a standard clinical AP/LR beam prescription.
+- Current fitting geometry: homogeneous 256³ water phantom, 1 mm spacing, SAD 850 mm; multiple synthetic coplanar beam.
+- State explicitly that this angular arrangement is an algorithmic demonstration and not a standard clinical beam prescription.
 
 ### 2.2 Forward transport surrogate
 
@@ -124,7 +122,7 @@ $$
 
 ### 3.1 Implementation and reproducibility
 
-- Record OS, Python, NumPy, SciPy, PyTorch versions, CPU/GPU, precision, random seeds, runtime, and memory after environment is frozen.
+- Record NumPy, SciPy, PyTorch versions, CPU/GPU, precision, random seeds, runtime, and memory after environment is frozen.
 - Link scripts and give commands from the repository root.
 - Identify lab input source, checksum, license/redistribution permissions, metadata, and preprocessing. Do not publish the binary table until its redistribution status is confirmed.
 
@@ -136,7 +134,7 @@ $$
 4. Full-grid discrete-adjoint verification with constant and signed nonuniform $y$.
 5. Three-beam water-phantom fluence fit and selected optimizer controls.
 
-## 4. Results (draft outline)
+## 4. Results
 
 ### 4.1 Forward approximation
 
@@ -206,7 +204,7 @@ Report these as optimization outcomes under the stated objective and surrogate. 
 
 The implemented divergent-beam surrogate has a numerically verified discrete transpose and supports a first full-grid constrained fluence-fitting demonstration. Current results show internal numerical consistency and optimization feasibility under synthetic assumptions. Physical and clinical validity remain open and require independent calibration and validation.
 
-## Figures and tables to prepare
+## Figures and tables
 
 1. **Figure 1:** Coordinate systems, finite-SAD rays, phantom and BEV aperture; use updated anatomical-axis figure and state schematic dimensions.
 2. **Figure 2:** Forward pipeline and operators $T_h$, $R_h$, $B_h$.
@@ -219,13 +217,4 @@ The implemented divergent-beam surrogate has a numerically verified discrete tra
 9. **Table 3:** Adjoint verification errors and dot residuals.
 10. **Table 4:** Optimization settings and initial/final dose/objective metrics.
 
-## References and citation audit
-
-Add complete citations/DOIs for the FCBB and NVBB papers and the source of the laboratory response table. Verify that every paper-specific statement and formula is supported by the cited source. Cite PyTorch/autograd and FISTA sources only where needed. The project repository currently contains incomplete bibliographic metadata; do not finalize the manuscript bibliography until those sources are checked.
-
-## Author decisions before submission
-
-- Confirm authorship, affiliations, target journal/conference, and preferred spelling of model terminology.
-- Confirm permission and citation requirements for the laboratory table.
-- Freeze reproducible software versions and decide a license for code and figures.
-- Decide whether the paper's main contribution is adjoint verification, forward discretization, or optimization, then adjust the title and abstract emphasis.
+## References
