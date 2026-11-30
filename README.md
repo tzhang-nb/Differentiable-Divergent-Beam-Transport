@@ -119,5 +119,3 @@ The TMR transport run requires the lab-supplied binary response-table files in `
 7. PyTorch contributors. [`torch.nn.functional.grid_sample`](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.grid_sample.html). Official documentation.
 8. PyTorch contributors. [Gradcheck mechanics](https://docs.pytorch.org/docs/stable/notes/gradcheck.html). Official documentation.
 9. Lu W, Chen M. Fluence-convolution broad-beam (FCBB) dose calculation. *Physics in Medicine & Biology*. 2010;55(23):7211–7229. [https://doi.org/10.1088/0031-9155/55/23/003](https://doi.org/10.1088/0031-9155/55/23/003)
-
-These references are the sources listed in the project brief. NVBB and FCBB provide methodological background; the project implements a narrower TMR-based surrogate and does not claim to reproduce the full clinical algorithms or their published accuracy.
