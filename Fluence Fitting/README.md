@@ -21,7 +21,7 @@ Results are saved under `results/coplanar3_uniform_fluence_amplitude2/`. The fol
 For the three-beam setup, `f` denotes the concatenation of all three BEV fluence maps, and `B_h` denotes the corresponding combined discrete dose operator. The objective is written in the requested form:
 
 $$
-\underset{f}{\min}\quad F(f)=\frac{1}{2}(B_hf-d_p)^T W(B_hf-d_p)+\frac{\lambda}{2}\|\nabla f\|_2^2,\\
+\underset{f}{\min}\quad F(f)=\frac{1}{2}(B_hf-d_p)^T W(B_hf-d_p)+\frac{\lambda}{2}\||\nabla f\||_2^2,\\
 \text{s.t.}\quad f\ge 0.
 $$
 
