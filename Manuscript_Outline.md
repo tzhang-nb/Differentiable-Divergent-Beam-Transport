@@ -4,7 +4,7 @@
 **A Discretized Divergent-Beam Transport Model with a Verified Adjoint for Full-Grid Fluence Fitting**
 
 
-## Abstract 
+## Abstract
 
 1. **Background:** Fluence optimization requires repeated forward dose calculations and reliable gradients with respect to beamlet fluence.
 2. **Objective:** Implement a discretized divergent-beam transport surrogate and verify its discrete adjoint before using it in fluence fitting.
