@@ -2,6 +2,12 @@
 
 This repository contains a research prototype for mapping beam-eye-view (BEV) coordinates into a patient-volume coordinate system (PVCS), investigating the forward model and its discrete adjoint, and performing constrained fluence fitting. It is **not** a commissioned dose engine or treatment-planning system: the dose-like outputs are relative surrogate values, are not calibrated in Gy, and have not been validated against independent measured dose.
 
+## Research background
+
+Intensity-modulated radiotherapy (IMRT) planning adjusts the fluence delivered by each beam so that the resulting three-dimensional dose better matches a prescription in the target while limiting dose elsewhere. This creates a repeated forward-modeling problem: for a candidate set of beam fluences, calculate the patient dose, measure its mismatch with the planning objective, and update the fluences. Gradient-based optimization can make these updates efficiently, but it depends on computing derivatives of the discrete dose calculation with respect to the BEV fluence coefficients. IMRT optimization and broad-beam dose-calculation methods provide the broader context for this work ([Bortfeld, 2006](https://doi.org/10.1088/0031-9155/51/13/R21); [Lu, 2010](https://doi.org/10.1088/0031-9155/55/23/002)).
+
+For a divergent beam, BEV coordinates and patient coordinates are related by finite-source geometry, so transport and resampling must account for how rays spread through the patient grid. A backward operation used to compute fluence sensitivities should be the exact discrete transpose of the implemented forward operator; a separately approximated continuous backprojection need not produce the same gradient. This repository therefore builds a TMR-based BEV-to-patient-grid dose surrogate, checks its manual discrete transpose against automatic differentiation and an explicitly assembled matrix, and then uses the verified operator in an initial constrained multi-beam fluence-fitting study. The current studies emphasize numerical consistency and optimization behavior on synthetic phantoms, rather than clinical dose accuracy.
+
 ## Project map
 
 - [`Geometry/`](Geometry/Geometry%20Settings.md): patient/BEV coordinate maps, phantom and mask definitions, geometry checks, and figures.
