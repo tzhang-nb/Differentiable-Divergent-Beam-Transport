@@ -1,12 +1,8 @@
-Geometry, synthetic phantoms, reading, and conceptual explanations
-
-> Historical week-1 record. Its small-fixture, piecewise-constant phantom results are not the current project results. Use the updated 256³ water/slab phantom results in [the current transport report](../Lab%20TMR%20Transport/results/lab_6x/TRANSPORT_REPORT.md) and [results.json](../Lab%20TMR%20Transport/results/lab_6x/results.json) for current findings.
-
-This package addresses the week-1 plan in §8 of the project brief and the three discussion questions at the end of that brief. The stated work is **geometry, synthetic phantom, and focused literature review**; the meeting evidence is **analytic checks, a related-work table, and a manuscript outline**.
+# Geometry, synthetic phantoms, reading, and conceptual explanations
 
 The delivered work includes a runnable PyTorch geometry prototype, synthetic data, analytic checks, figures, an initial literature comparison, and a manuscript outline. The geometry API defaults to a **literature-aligned verification configuration**, not machine or patient parameters mandated by the brief. Lightweight numerical unit checks explicitly select a smaller fixture. A lab-table-driven forward dose surrogate has since been implemented; exact discrete-adjoint verification and fluence optimization remain future work. The results do not establish clinical dose accuracy.
 
-## 1. Week-1 requirements and delivered work
+## 1. Requirements and delivered work
 
 | Requirement | Deliverable | Status |
 |---|---|---|
@@ -281,26 +277,8 @@ The runtime environment and raw values are recorded in `results/results.json`; t
 | BEV wedge volume, midpoint resolution 4→64 | Relative error about \(2.59\times10^{-5}\to1.01\times10^{-7}\) | Refinement improves volume integration of the smooth Jacobian |
 | Density slab, 4 fixed rays, radial step 16→0.01 mm | Maximum depth error about 5.72→4.00e-3 mm | Radial refinement improves depth calculation for this synthetic case |
 
-Interpretation limits:
 
-- The wedge-volume check uses an independent rectangular-solid-angle formula. Its domain is a curved BEV wedge, not the patient cube.
-- Water errors approach roundoff because the integrand is constant along each ray. This does not imply comparable accuracy for complex density, interpolation, or dose.
-- With piecewise density, midpoint error depends on how samples align with interfaces. The 8 mm and 4 mm steps give equal errors in this experiment; strict improvement at every refinement should not be assumed.
-- These results do not include TMR lookup, patient-dose resampling, or the complete forward/backward operator. They are not dose-engine validation or a completed adjoint study.
-
-The historical simple-slab refinement figure has been removed. The numerical checks above are retained as historical test records.
-
-## 8. Using the literature table and manuscript outline
-
-[Related Work.md](<Related Work.md>) compares Bortfeld, IAEA, NVBB, FCBB, the AD survey, and unmatched-backprojector work. It states the reading scope, relevance, and limits of inference for each source.
-
-Week 1 prioritizes IMRT background, TMR definitions, and NVBB geometry. AD and unmatched-operator papers provide context now; detailed derivations can proceed in weeks 2–3 as planned.
-
-[Manuscript outline](../Manuscript_Outline.md) supplies an English structure for continued writing. At this stage, Results can contain only the geometry verification already performed. Discrete-derivative comparisons, sampling studies, and optimization results remain pending.
-
-One source discrepancy needs follow-up: the project/NVBB factor \(a=r_0^3/(sr^2)\) differs from the expression printed in the supplied FCBB text. The literature table records the locations and check. This implementation follows the consistent project/NVBB convention and lists the discrepancy as a question for the professor.
-
-## 9. Reproduction
+## 8. Reproduction
 
 Run the experiments from the relocated folder:
 
@@ -320,19 +298,3 @@ The recorded run used the existing Python 3.11.6, PyTorch 2.14.1, NumPy 1.26.4, 
 
 `Geometry test results.py` generates phantom and fluence `.npz` files, JSON/CSV results, a test log, and three PNG figures. The `.npz` files store axis-center coordinates, spacing, and array ordering for later transport integration.
 
-## 10. Five answers to understand before the meeting
-
-1. **What do the three BEV coordinates mean?** \(u,v\) identify the reference-plane intersection; \(r\) is distance from the source along that ray.
-2. **How is a point located inside the patient?** Travel distance \(r\) from the source along unit direction \(n\): \(P=S+rn\).
-3. **Why is the Jacobian needed?** Uniform BEV coordinate increments do not represent equal patient-space volumes; use \(dV=Jdu\,dv\,dr\).
-4. **What was checked this week?** Geometry and path lengths in simple density fields were checked; dose physics and the full adjoint were not verified.
-5. **What comes next?** Obtain measured TMR and its measurement/normalization metadata, establish density and interpolation conventions, implement transport and the continuous adjoint, and then compare the three discrete-transpose implementations.
-
-Review the code, figures, and derivations personally so that these answers reflect your own understanding. Current transport meeting notes are indexed in the project README.
-
-## References
-
-- Original project brief (maintained outside this repository), Background and §§2–4, 8, 10.
-- Lu, 2010, NVBB paper, §3.1 and Appendix A; complete bibliographic information should be added in the manuscript reference list.
-- [IAEA handbook](https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1196_web.pdf), §§6.7.1, 6.8.5–6.8.6.
-- Additional background sources and reading locations are listed in the [related-work comparison](<Related Work.md>).
