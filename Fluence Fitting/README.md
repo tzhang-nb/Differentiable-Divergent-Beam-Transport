@@ -18,15 +18,23 @@ Results are saved under `results/coplanar3_uniform_fluence_amplitude2/`. The fol
 
 ## Three-beam fluence fitting
 
-For the three-beam setup, `f` denotes the concatenation of all three BEV fluence maps, and `B_h` denotes the corresponding combined discrete dose operator. The fitting objective penalizes target dose error and non-target dose, with an optional quadratic fluence penalty:
+For the three-beam setup, `f` denotes the concatenation of all three BEV fluence maps, and `B_h` denotes the corresponding combined discrete dose operator. The objective is written in the requested form:
 
 $$
-F(f)=\frac{1}{2}(B_hf-d^*)^T W(B_hf-d^*)+\frac{\lambda}{2}\|f\|_2^2,
-\qquad f\geq 0.
+\underset{f}{\min}\quad F(f)=\frac{1}{2}(B_hf-d_p)^T W(B_hf-d_p)+\frac{\lambda}{2}\|\nabla f\|_2^2,\\
+\text{s.t.}\quad f\ge 0.
 $$
 
+The diagonal weights are defined by target and non-target membership:
 
-Here, `T` is the target voxel set, `N` is the non-target patient voxel set, and the prescription `d*` is 4.5 relative surrogate units in the reported run. The non-target prescription is zero. For this run, $α_T = 60$, $α_N = 20$, and $λ$ = 0, so the fluence penalty is disabled. Nonnegativity is enforced after each update by projection (`clamp_min(0)`).
+$$
+W_{ii}=\begin{cases}
+\alpha_T/|T|,&i\in T,\\
+\alpha_N/|N|,&i\in N.
+\end{cases}
+$$
+
+Here, `T` is the target voxel set and `N` is the non-target patient voxel set. The prescription vector `d_p` is 4.5 relative surrogate units in the target and zero elsewhere. For the reported run, α_T = 60, α_N = 20, and λ = 0, so the regularization term is inactive. The displayed gradient-regularization form documents the intended objective; the current script's optional nonzero fluence regularizer is an L2 penalty on `f`, so it would need to be changed before running with λ > 0 to match the displayed gradient penalty. Nonnegativity is enforced after each update by projection (`clamp_min(0)`).
 
 Starting from the three uniform BEV maps at amplitude 2, all maps were optimized jointly against summed dose on the full patient grid using projected FISTA with quadratic backtracking and restart, with a 250-iteration limit. The objective decreased from 108.6564 to 1.49644 and reached a near-flat plateau well before the iteration limit. The optimized target mean was 4.48891 (minimum 4.13790, 10th percentile 4.42914), compared with the initial target mean of 4.09431. Non-target RMS dose decreased from 3.22020 to 0.37371. The mean target dose is close to prescription, but the minimum target dose remains below it; the prescription is not a voxelwise constraint. Dose values are relative surrogate units and are not calibrated to Gy.
 
