@@ -19,29 +19,29 @@ The project uses a Cartesian patient-volume coordinate system (PVCS) with isocen
 
 | Patient direction | Project axis | Positive direction |
 |---|---|---|
-| Left–right (LR) | $x$ | Patient left |
-| Anterior–posterior (AP) | $y$ | Posterior |
-| Superior–inferior (SI) | $z$ | Superior, toward the head |
+| Left–right (LR) | `x` | Patient left |
+| Anterior–posterior (AP) | `y` | Posterior |
+| Superior–inferior (SI) | `z` | Superior, toward the head |
 
-Thus, the AP axis is the $y$ axis, the LR axis is $x$, and the SI axis is $z$. These are the project's anatomical axis conventions; they do not by themselves specify clinical gantry angles. Patient arrays are stored in `[z, y, x]` order, while coordinate vectors are expressed as `(x, y, z)`.
+Thus, the AP axis is `y`, LR axis is `x`, and SI axis is `z`. These are the project's anatomical axis conventions; they do not by themselves specify clinical gantry angles. Patient arrays are stored in `[z, y, x]` order, while coordinate vectors are expressed as `(x, y, z)`.
 
-The main patient volume is a 256 mm cube with 1 mm isotropic spacing: $256^3$ voxel centers spanning physical edges $[-128,128)$ mm. The standard single-beam reference setup uses SAD = 850 mm and a reference plane at isocenter. The primary BEV sampling has 64 × 64 transverse cell centers over $u,v\in[-160,160]$ mm (5 mm spacing), and 350 radial centers over 700–1050 mm (1 mm spacing). The transverse/radial sampling values are numerical choices for this study, not clinical prescriptions.
+The main patient volume is a 256 mm cube with 1 mm isotropic spacing: 256³ voxel centers spanning physical edges [-128, 128) mm. The standard single-beam reference setup uses SAD = 850 mm and a reference plane at isocenter. The primary BEV sampling has 64 × 64 transverse cell centers over `u, v ∈ [-160, 160] mm` (5 mm spacing), and 350 radial centers over 700–1050 mm (1 mm spacing). The transverse/radial sampling values are numerical choices for this study, not clinical prescriptions.
 
-For the three-beam fitting demonstration, three synthetic coplanar beam axes are rotated about the AP ($y$) axis at 0°, 120°, and 240°, so the axes lie in the LR–SI ($x$–$z$) plane. This equal-angle geometry is an algorithmic example, not a standard clinical beam arrangement.
+For the three-beam fitting demonstration, three synthetic coplanar beam axes are rotated about the AP (`y`) axis at 0°, 120°, and 240°, so the axes lie in the LR–SI (`x`–`z`) plane. This equal-angle geometry is an algorithmic example, not a standard clinical beam arrangement.
 
 ### Two primary phantom configurations
 
 Both primary phantoms use the same 256 mm cube, 1 mm patient-grid spacing, and SAD = 850 mm:
 
 1. **Homogeneous water phantom:** relative density is 1 throughout the volume.
-2. **Layered slab phantom:** material layers are stacked along $z$ and extend across the full transverse $x$–$y$ cross-section. The sequence is A–M–B–M–L–M–B–A–B–M–A, with Codex-selected illustrative water-relative coefficients of 0.95 (adipose-like A), 1.0 (muscle-like M), 1.6 (bone-like B), and 0.3 (lung-like L). Layer thicknesses are recorded in [`layers.csv`](TMR%20Transport/results/lab_6x/layers.csv). These labels and coefficients are synthetic test settings, not calibrated tissue compositions or patient CT values. A smaller 100 mm water/slab fixture is retained for lightweight analytic checks.
+2. **Layered slab phantom:** material layers are stacked along `z` and extend across the full transverse `x`–`y` cross-section. The sequence is A–M–B–M–L–M–B–A–B–M–A, with Codex-selected illustrative water-relative coefficients of 0.95 (adipose-like A), 1.0 (muscle-like M), 1.6 (bone-like B), and 0.3 (lung-like L). Layer thicknesses are recorded in [`layers.csv`](TMR%20Transport/results/lab_6x/layers.csv). These labels and coefficients are synthetic test settings, not calibrated tissue compositions or patient CT values. A smaller 100 mm water/slab fixture is retained for lightweight analytic checks.
 
 ### Target and OAR-like masks
 
-The geometry module defines 3D spherical Boolean masks by testing voxel-center coordinates $(x,y,z)$ in the PVCS:
+The geometry module defines 3D spherical Boolean masks by testing voxel-center coordinates `(x, y, z)` in the PVCS:
 
-- **Illustrative target:** $x^2+y^2+(z-15)^2\le15^2$ mm$^2$ (center $(0,0,15)$ mm, radius 15 mm).
-- **Illustrative avoidance/OAR-like region:** $(x-25)^2+y^2+(z-5)^2\le8^2$ mm$^2$ (center $(25,0,5)$ mm, radius 8 mm).
+- **Illustrative target:** $x^2+y^2+(z-15)^2\le15^2$ mm² (center (0, 0, 15) mm, radius 15 mm).
+- **Illustrative avoidance/OAR-like region:** $(x-25)^2+y^2+(z-5)^2\le8^2$ mm² (center (25, 0, 5) mm, radius 8 mm).
 
 These masks are geometric labels only. They do not change phantom density and are not clinical contours. The present fluence-fitting objective assigns the target its target prescription and treats all voxels outside the target—including the avoidance sphere—as non-target voxels; the avoidance mask does **not** yet have its own separate OAR weight or dose constraint.
 
@@ -51,7 +51,7 @@ These masks are geometric labels only. They do not change phantom density and ar
 |---|---|---|
 | Forward transport | Both homogeneous water and layered slab | TMR-based dose surrogate, compared with a direct evaluation of the same surrogate |
 | BEV sampling study | Water phantom; cone and radially modulated fluence inputs | Effect of transverse BEV resolution on dose/profile differences |
-| Primary discrete-transpose verification | Full 256³ homogeneous water; cone input; BEV 64² | Manual $B_h^T y$ versus autograd and explicit sparse-matrix transpose, for constant and smooth signed sensitivity fields $y$ |
+| Primary discrete-transpose verification | Full 256³ homogeneous water; cone input; BEV 64² | Manual `B_h^T y` versus autograd and explicit sparse-matrix transpose, for constant and smooth signed sensitivity fields `y` |
 | Supplementary transpose checks | Small water and slab fixtures | Matrix assembly and derivative checks |
 | Fluence fitting | Full 256³ homogeneous water; three synthetic coplanar beams | Joint nonnegative optimization of three BEV fluence maps against the summed dose |
 
@@ -67,7 +67,7 @@ D_h = B_h f = R_hT_hf,
 B_h^T=T_h^TR_h^T.
 $$
 
-$T_h$ performs BEV/radial transport using density-dependent water-equivalent depth and a piecewise-linear lookup in the supplied 6X response table. $R_h$ resamples the transported field to patient-grid centers. The hand-coded transpose reverses these discrete operations: scatter-add through $R_h^T$, then accumulate radial contributions through $T_h^T$.
+`T_h` performs BEV/radial transport using density-dependent water-equivalent depth and a piecewise-linear lookup in the supplied 6X response table. `R_h` resamples the transported field to patient-grid centers. The hand-coded transpose reverses these discrete operations: scatter-add through `R_h^T`, then accumulate radial contributions through `T_h^T`.
 
 ### BEV sampling-rate research
 
@@ -88,11 +88,11 @@ A second study sampled depth-dose and lateral profiles at 64², 128², and 256²
 
 ### Discrete-transpose verification
 
-On the full water phantom, the patient field has 16,777,216 samples and the BEV fluence map has 4,096 coefficients; the explicit operator therefore has shape $16{,}777{,}216\times4{,}096$. For both a constant field and a smooth signed nonuniform field $y$, the manual transpose agrees with PyTorch autograd and explicit sparse-matrix multiplication to floating-point precision (relative L2 differences around $10^{-16}$). This verifies numerical consistency of the discrete transpose for the tested cases; it is not a physical-dose validation.
+On the full water phantom, the patient field has 16,777,216 samples and the BEV fluence map has 4,096 coefficients; the explicit operator therefore has shape 16,777,216 × 4,096. For both a constant field and a smooth signed nonuniform field `y`, the manual transpose agrees with PyTorch autograd and explicit sparse-matrix multiplication to floating-point precision (relative L2 differences around 10⁻¹⁶). This verifies numerical consistency of the discrete transpose for the tested cases; it is not a physical-dose validation.
 
 ### Fluence fitting
 
-The current three-beam projected-FISTA example uses a uniform initial fluence amplitude of 2, a 4.5 relative-surrogate target prescription, $\alpha_T=60$, $\alpha_N=20$, and 250 iterations. The objective decreased from 108.6564 to 1.49644; target mean dose reached 4.4889 and non-target RMS decreased from 3.2202 to 0.3737. Fluence is constrained to be nonnegative. These values describe an illustrative optimization on homogeneous water, not a calibrated clinical plan. Run details and figures are in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
+The current three-beam projected-FISTA example uses a uniform initial fluence amplitude of 2, a 4.5 relative-surrogate target prescription, α_T = 60, α_N = 20, and 250 iterations. The objective decreased from 108.6564 to 1.49644; target mean dose reached 4.4889 and non-target RMS decreased from 3.2202 to 0.3737. Fluence is constrained to be nonnegative. These values describe an illustrative optimization on homogeneous water, not a calibrated clinical plan. Run details and figures are in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
 
 ## Reproduction
 
