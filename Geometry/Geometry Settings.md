@@ -35,17 +35,14 @@ Absorbed dose is energy absorbed per unit mass, measured in Gy, or J/kg. It is a
 
 The project relationship is:
 
-\[
+$
 \text{Fluence input }f
 \quad\xrightarrow{\text{geometry, density, depth response, interpolation}}\quad
 \text{Dose-surrogate output }D=Bf.
-\]
+$
 
 Here \(D\) is the surrogate output. Numerical consistency alone does not establish how closely it approximates actual absorbed dose; that requires separate physical evidence.
 
-An oral explanation:
-
-> A fluence map describes how much radiation enters at each lateral beam position. A dose distribution describes how much energy is absorbed per unit mass at each location inside tissue. The same fluence map can produce different dose distributions when the geometry or density changes.
 
 Given \(f\), predicting \(D\) is the forward calculation. Finding \(f\) from a dose objective is an optimization problem. The adjoint maps objective sensitivities back to the input; it does not directly invert dose to recover fluence.
 
