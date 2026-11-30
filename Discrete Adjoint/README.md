@@ -71,5 +71,4 @@ patient-grid fields: constant (y=1) and a smooth signed nonuniform field.
 Neither y is constructed from a dose target or fitting objective. Here (f) is
 the existing cone map. The small water/slab cases check matrix assembly
 independently. All depth responses use the original laboratory 6X table.
-Weighted discrete versus continuous-adjoint comparison and nonnegative
-fluence fitting remain future work.
+

@@ -3,15 +3,12 @@
 
 **A Discretized Divergent-Beam Transport Model with a Verified Adjoint for Full-Grid Fluence Fitting**
 
-## Central claim
 
-This is a manuscript based on the work currently in the project. Its defensible contribution is an implementation and numerical verification study: a BEV-to-patient-grid divergent-beam dose surrogate, its discrete transpose, and a constrained fluence-fitting demonstration.
-
-## Abstract (draft structure)
+## Abstract 
 
 1. **Background:** Fluence optimization requires repeated forward dose calculations and reliable gradients with respect to beamlet fluence.
 2. **Objective:** Implement a discretized divergent-beam transport surrogate and verify its discrete adjoint before using it in fluence fitting.
-3. **Methods:** Describe finite-SAD BEV geometry, density-dependent water-equivalent depth, response-table lookup, BEV transport/resampling, $B_h=R_hT_h$, and $B_h^T=T_h^TR_h^T$. Compare a manual transpose with automatic differentiation and an explicitly assembled sparse operator. Then fit three nonnegative beam fluence maps on a synthetic water phantom using a weighted dose objective and projected FISTA.
+3. **Methods:** Describe finite-SAD BEV geometry, density-dependent water-equivalent depth, response-table lookup, BEV transport/resampling, $B_h=R_hT_h$, and $B_h^T=T_h^TR_h^T$. Compare a manual transpose with automatic differentiation and an explicitly assembled sparse operator. Then fit nonnegative beam fluence maps on a synthetic water phantom using a weighted dose objective and different optimizers.
 4. **Results:** Report surrogate forward discretization errors, full-grid adjoint agreement, and the multi-beam optimization with exact configurations.
 5. **Conclusion:** The results support numerical consistency of the implemented discrete forward/adjoint pair and demonstrate feasibility of a prototype optimization loop; additional physical validation is required.
 
