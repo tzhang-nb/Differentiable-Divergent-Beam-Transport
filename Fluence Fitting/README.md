@@ -23,7 +23,7 @@ For beam `b`, let `f_b` be its BEV fluence map and `B_h^(b)` its discrete dose o
 ![Original objective function and nonnegativity constraint](results/objective_function.png)
 
 
-Here, `T` is the target voxel set, `N` is the non-target patient voxel set, and the prescription `d*` is 4.5 relative surrogate units in the reported run. The non-target prescription is zero. For this run, α_T = 60, α_N = 20, and λ = 0, so the fluence penalty is disabled. Nonnegativity is enforced after each update by projection (`clamp_min(0)`).
+Here, `T` is the target voxel set, `N` is the non-target patient voxel set, and the prescription `d*` is 4.5 relative surrogate units in the reported run. The non-target prescription is zero. For this run, $α_T = 60$, $α_N = 20$, and $λ$ = 0, so the fluence penalty is disabled. Nonnegativity is enforced after each update by projection (`clamp_min(0)`).
 
 Starting from the three uniform BEV maps at amplitude 2, all maps were optimized jointly against summed dose on the full patient grid using projected FISTA with quadratic backtracking and restart, with a 250-iteration limit. The objective decreased from 108.6564 to 1.49644 and reached a near-flat plateau well before the iteration limit. The optimized target mean was 4.48891 (minimum 4.13790, 10th percentile 4.42914), compared with the initial target mean of 4.09431. Non-target RMS dose decreased from 3.22020 to 0.37371. The mean target dose is close to prescription, but the minimum target dose remains below it; the prescription is not a voxelwise constraint. Dose values are relative surrogate units and are not calibrated to Gy.
 
