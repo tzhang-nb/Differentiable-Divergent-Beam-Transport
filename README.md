@@ -25,13 +25,13 @@ The project uses a Cartesian patient-volume coordinate system (PVCS) with isocen
 
 Thus, the AP axis is the $y$ axis, the LR axis is $x$, and the SI axis is $z$. These are the project's anatomical axis conventions; they do not by themselves specify clinical gantry angles. Patient arrays are stored in `[z, y, x]` order, while coordinate vectors are expressed as `(x, y, z)`.
 
-The main patient volume is a 256 mm cube with 1 mm isotropic spacing: $256^3$ voxel centers spanning physical edges $[-128,128)$ mm. The standard single-beam reference setup uses SAD = 850 mm and a reference plane at isocenter. The primary BEV sampling has 64 × 64 transverse cell centers over $u,v\in[-160,160]$ mm (5 mm spacing), and 350 radial centers over 700–1050 mm (1 mm spacing). The transverse/radial sampling values are numerical choices for this study, not clinical prescriptions.
+The main patient volume is a $256 mm$ cube with $1 mm$ isotropic spacing: $256^3$ voxel centers spanning physical edges $[-128,128)$ mm. The standard single-beam reference setup uses $SAD = 850 mm$ and a reference plane at isocenter. The primary BEV sampling has 64 × 64 transverse cell centers over $u,v\in[-160,160]$ mm ($5 mm$ spacing), and 350 radial centers over $700–1050 mm$ ($1 mm$ spacing). The transverse/radial sampling values are numerical choices for this study, not clinical prescriptions.
 
-For the three-beam fitting demonstration, three synthetic coplanar beam axes are rotated about the AP ($y$) axis at 0°, 120°, and 240°, so the axes lie in the LR–SI ($x$–$z$) plane. This equal-angle geometry is an algorithmic example, not a standard clinical beam arrangement.
+For the three-beam fitting demonstration, three synthetic coplanar beam axes are rotated about the AP ($y$) axis at $0°, 120°, and 240°$, so the axes lie in the LR–SI ($x-z$) plane. This equal-angle geometry is an algorithmic example, not a standard clinical beam arrangement.
 
 ### Two primary phantom configurations
 
-Both primary phantoms use the same 256 mm cube, 1 mm patient-grid spacing, and SAD = 850 mm:
+Both primary phantoms use the same $256 mm$ cube, $1 mm$ patient-grid spacing, and $SAD = 850$ mm:
 
 1. **Homogeneous water phantom:** relative density is 1 throughout the volume.
 2. **Layered slab phantom:** material layers are stacked along $z$ and extend across the full transverse $x$–$y$ cross-section. The sequence is A–M–B–M–L–M–B–A–B–M–A, with Codex-selected illustrative water-relative coefficients of 0.95 (adipose-like A), 1.0 (muscle-like M), 1.6 (bone-like B), and 0.3 (lung-like L). Layer thicknesses are recorded in [`layers.csv`](TMR%20Transport/results/lab_6x/layers.csv). These labels and coefficients are synthetic test settings, not calibrated tissue compositions or patient CT values. A smaller 100 mm water/slab fixture is retained for lightweight analytic checks.
