@@ -67,7 +67,7 @@ D_h = B_h f = R_hT_hf,
 B_h^T=T_h^TR_h^T.
 $$
 
-`T_h` performs BEV/radial transport using density-dependent water-equivalent depth and a piecewise-linear lookup in the supplied 6X response table. `R_h` resamples the transported field to patient-grid centers. The hand-coded transpose reverses these discrete operations: scatter-add through `R_h^T`, then accumulate radial contributions through `T_h^T`.
+$T_h$ performs BEV/radial transport using density-dependent water-equivalent depth and a piecewise-linear lookup in the supplied 6X response table. $R_h$ resamples the transported field to patient-grid centers. The hand-coded transpose reverses these discrete operations: scatter-add through $R_h^T$, then accumulate radial contributions through $T_h^T$.
 
 ### BEV sampling-rate research
 
