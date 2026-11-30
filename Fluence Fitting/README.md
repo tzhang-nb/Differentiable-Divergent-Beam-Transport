@@ -18,16 +18,11 @@ Results are saved under `results/coplanar3_uniform_fluence_amplitude2/`. The fol
 
 ## Three-beam fluence fitting
 
-For beam `b`, let `f_b` be its BEV fluence map and `B_h^(b)` its discrete dose operator. The total dose is the sum over the three beams. The fitting objective penalizes target dose error and non-target dose, with an optional quadratic fluence penalty:
+For the three-beam setup, `f` denotes the concatenation of all three BEV fluence maps, and `B_h` denotes the corresponding combined discrete dose operator. The fitting objective penalizes target dose error and non-target dose, with an optional quadratic fluence penalty:
 
 $$
-\begin{aligned}
-\min_{f_1,f_2,f_3}\quad
-F &= \frac{\alpha_T}{2|T|}\sum_{i\in T}(D_i-d^*)^2
- + \frac{\alpha_N}{2|N|}\sum_{i\in N}D_i^2
- + \frac{\lambda}{2}\sum_{b=1}^{3}\|f_b\|_2^2,\\
-D &= \sum_{b=1}^{3} B_h^{(b)}f_b,\qquad f_b\ge 0.
-\end{aligned}
+F(f)=\frac{1}{2}(B_hf-d^*)^T W(B_hf-d^*)+\frac{\lambda}{2}\|f\|_2^2,
+\qquad f\geq 0.
 $$
 
 
