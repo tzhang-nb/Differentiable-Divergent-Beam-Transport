@@ -104,7 +104,7 @@ Use the documented weighted objective; verify exact regularization term and para
 $$
 \min_{f\geq 0} F(f),\qquad
 F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast})
-+\frac{\lambda}{2}\lVert Gf\rVert_{2}^{2}.
++\frac{\lambda}{2}\lVert \delat f\rVert_{2}^{2}.
 $$
 
 - Hard nonnegativity is imposed by projection/clamping after optimizer steps.
