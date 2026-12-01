@@ -53,13 +53,13 @@ These masks are geometric labels only. They do not change phantom density. The p
 
 ### Which phantom is used in each study?
 
-| Study | Phantom/input | What is evaluated |
+| Study | Phantom/Fluence input | What is evaluated |
 |---|---|---|
-| Forward transport | Both homogeneous water and layered slab | TMR-based dose surrogate, compared with a direct evaluation of the same surrogate |
+| Forward transport | Water phantom and layered slab phantom | TMR-based dose surrogate, compared with a direct evaluation of the same surrogate |
 | BEV sampling study | Water phantom; cone and radially modulated fluence inputs | Effect of transverse BEV resolution on dose/profile differences |
-| Primary discrete-transpose verification | Full 256³ homogeneous water; cone input; BEV 64² | Manual `B_h^T y` versus autograd and explicit sparse-matrix transpose, for constant and smooth signed sensitivity fields `y` |
+| Primary discrete-transpose verification | Water phantom; cone input; BEV 64² | Manual `B_h^T y` versus autograd and explicit sparse-matrix transpose, for constant and smooth signed sensitivity fields `y` |
 | Supplementary transpose checks | Small water and slab fixtures | Matrix assembly and derivative checks |
-| Fluence fitting | Full 256³ homogeneous water; three synthetic coplanar beams | Joint nonnegative optimization of three BEV fluence maps against the summed dose |
+| Fluence fitting | Water phantom; multiple coplanar beams | Joint optimization of BEV fluence maps against the summed dose |
 
 The optimization and primary full-grid transpose verification are therefore water-phantom experiments. The layered phantom is used in forward-transport tests, not in those two main experiments.
 
@@ -83,7 +83,7 @@ A second study sampled depth-dose and lateral profiles at 64², 128², and 256²
 
 ### Discrete-transpose verification
 
-On the full water phantom, the patient field has 16,777,216 samples and the BEV fluence map has 4,096 coefficients; the explicit operator therefore has shape 16,777,216 × 4,096. For both a constant field and a smooth signed nonuniform field `y`, the manual transpose agrees with PyTorch autograd and explicit sparse-matrix multiplication to floating-point precision (relative L2 differences around 10⁻¹⁶). This verifies numerical consistency of the discrete transpose for the tested cases; it is not a physical-dose validation.
+On the full water phantom, the patient field has 16,777,216 samples and the BEV fluence map has 4,096 coefficients; the explicit operator therefore has shape 16,777,216 × 4,096. For both a constant field and a smooth signed nonuniform field `y`, the manual transpose agrees with PyTorch autograd and explicit sparse-matrix multiplication to floating-point precision (relative L2 differences around 10⁻¹⁶). This verifies numerical consistency of the discrete transpose for the tested cases.
 
 ### Fluence fitting
 
@@ -91,7 +91,7 @@ The current multiple-beam fitting example are performed using different optimize
 
 ## Reproduction
 
-Use Python with NumPy, SciPy, Matplotlib, and PyTorch installed. The exact environment/version record is not yet frozen.
+Use Python with NumPy, SciPy, Matplotlib, and PyTorch installed. The exact environment record is not yet frozen.
 
 ```bash
 cd "TMR Transport"
@@ -106,7 +106,7 @@ python run_fluence_fitting.py --beam-setup coplanar3 --initial-fluence uniform \
   --iterations 250 --optimizer fista
 ```
 
-The TMR transport run uses the included response-table files in [`TMR Transport/data/`](TMR%20Transport/data/README.md). Their binary values are preserved as received; the table interpretation and calibration limitations are documented there. Generated `.npz` arrays are excluded because of their size; reports, selected figures, and CSV/JSON summaries are included where available.
+The TMR transport run uses the included response-table files in [`TMR Transport/data/`](TMR%20Transport/data/README.md). The table interpretation and calibration limitations are documented there. Generated `.npz` arrays are excluded because of their size; reports, selected figures, and CSV/JSON summaries are included where available.
 
 ## References
 
