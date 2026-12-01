@@ -104,7 +104,7 @@ Use the documented weighted objective; verify exact regularization term and para
 $$
 \min_{f\geq 0} F(f),\qquad
 F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast})
-+\frac{\lambda}{2}\lVert \delat f\rVert_{2}^{2}.
++\frac{\lambda}{2}\lVert \delta f\rVert_{2}^{2}.
 $$
 
 - Hard nonnegativity is imposed by projection/clamping after optimizer steps.
@@ -121,7 +121,7 @@ $$
 
 - Record NumPy, SciPy, PyTorch versions, CPU/GPU, precision, random seeds, runtime, and memory after environment is frozen.
 - Link scripts and give commands from the repository root.
-- Identify lab input source, checksum, license/redistribution permissions, metadata, and preprocessing. Do not publish the binary table until its redistribution status is confirmed.
+- Identify lab input source, checksum, license/redistribution permissions, metadata, and preprocessing.
 
 ### 3.2 Experiments
 
@@ -144,7 +144,7 @@ Report the current table of errors from `TMR Transport/results/lab_6x/TRANSPORT_
 | Cone, layered slab | 0.21 | 3.88% |
 | Radially modulated, layered slab | 1.00 | 15.95% |
 
-Interpretation: these numbers compare two numerical paths for the same response-table surrogate. Avoid calling them dose errors against ground truth.
+Interpretation: these numbers compare two numerical paths for the same response-table surrogate. 
 
 ### 4.2 Sampling refinement
 
@@ -156,8 +156,8 @@ Use the full-grid report values:
 
 | Sensitivity field | Manual vs autograd relative L2 | Manual vs explicit matrix relative L2 |
 |---|---:|---:|
-| Constant | (1.34\times10^{-16}) | (4.13\times10^{-16}) |
-| Smooth signed nonuniform | (1.35\times10^{-16}) | (4.25\times10^{-16}) |
+| Constant | $1.34\times10^{-16}$ | $4.13\times10^{-16}$ |
+| Smooth signed nonuniform | $1.35\times10^{-16}$ | $4.25\times10^{-16}$ |
 
 Also report autograd/matrix errors, norm-scaled dot residuals, and forward matrix check from the same report. State tolerances and clarify that agreement verifies discrete implementation consistency.
 
@@ -197,7 +197,7 @@ Report these as optimization outcomes under the stated objective and surrogate. 
 - Include fluence smoothness regularization only with a specified discrete gradient $G$, units, and a scale-selection study for $\lambda$.
 - Compare optimizers and step sizes using matched objectives, identical initialization, stopping criteria, and resource accounting.
 
-## 6. Conclusion (proposed)
+## 6. Conclusion (
 
 The implemented divergent-beam surrogate has a numerically verified discrete transpose and supports a first full-grid constrained fluence-fitting demonstration. Current results show internal numerical consistency and optimization feasibility under synthetic assumptions. Physical and clinical validity remain open and require independent calibration and validation.
 
