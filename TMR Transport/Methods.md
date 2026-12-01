@@ -1,8 +1,8 @@
-# Table-driven transport: Methods and proposed comparison protocol
+# TMR transport: Methods and proposed comparison protocol
 
 Implementation reading order: `transport.py` contains laboratory data loading, table arithmetic, grid sampling, forward operators, and the layered phantom; `run_transport.py` runs experiments and plotting; `test_transport.py` verifies the implementation. The established geometry is imported from `../Geometry/geometry.py`. Run `python run_transport.py` for the main study, `--experiment layered` for circular fields, `--experiment all` for both forward studies, `--experiment profiles` for BEV refinement, `--test-only` for the 60 forward/geometry checks, or `--plot-only` for the laboratory curve alone. `compare_direct_resolution.py` separately studies direct-model output sampling.
 
-## 1. Scope and assumptions
+## 1. Scope 
 
 All response curves, forward fields, numerical comparisons, and research conclusions use the laboratory-provided 6X TMR table. The water and slab density phantoms remain controlled numerical test cases for the lab-table model.
 
@@ -16,14 +16,14 @@ The existing `../Geometry/geometry.py` supplies the beam coordinate maps and pha
 
 For the primary transport calculation, the source is $S=-s e_s$, with $s=850$ mm and isocenter at the origin. For the zero-angle beam,
 
-$$
+$
 r_0=\sqrt{s^2+u^2+v^2},\qquad
 P(u,v,r)=S+r\frac{s e_s+u e_u+v e_v}{r_0},
 
 
 
 J=\frac{s r^2}{r_0^3},\qquad a=\frac1J.
-$$
+$
 
 The primary patient box is $[-128,128)^3$ mm, with $256^3$ center samples at 1-mm spacing, stored as `[z,y,x]`. The BEV array is `[radial,v,u]`, with 64 u centers and 64 v centers between edges -160 and 160 mm (5-mm spacing); radial edges are 700 and 1050 mm with 1-mm cells. These BEV bounds/resolutions are project-selected numerical settings, not paper parameters. Fluence is `[v,u]`. Radiological integration excludes all upstream vacuum. Analytic unit tests may request the separate 100-mm, 40³ fixture.
 
@@ -54,11 +54,11 @@ profiles are compared separately.
 
 For each ray, the slab intersection algorithm determines exact entry and exit distances. At every radial sample,
 
-$$
+$
 \widehat r(u,v,r)=
 \int_{r_{\mathrm{entry}}}^{\min(r,r_{\mathrm{exit}})}
 \rho_{\mathrm{rel}}^{\mathrm{tri}}(P(u,v,t))\,dt,
-$$
+$
 
 with zero depth before entry or for a missed ray. Density is dimensionless and the result is water-equivalent mm. The superscript tri identifies the declared trilinear reconstruction.
 
@@ -66,13 +66,13 @@ Integration proceeds through consecutive radial target intervals. Each interval 
 
 For uniform water, the independent reference is the clipped geometric path. For the slab, reconstructing voxel centers creates ramps over $[-11.25,-8.75]$ and $[8.75,11.25]$ mm, rather than sharp jumps at +/-10 mm. At the unrotated upstream-entry fixture, let $z$ be the endpoint axial coordinate and $n_z$ the ray's axial unit-direction component:
 
-$$
+$
 \widehat r_{\mathrm{tri}}=\frac{z+50+E(z)}{n_z},
 
 
 
 E(z)=\frac{(z+11.25)_+^2-(z+8.75)_+^2-(z-8.75)_+^2+(z-11.25)_+^2}{5},
-$$
+$
 
 where $(x)_+=\max(x,0)$. The ideal sharp slab instead has excess depth $\operatorname{clip}(z+10,0,20)/n_z$. Comparisons with both references distinguish density-representation error from quadrature error. The slab oracle is restricted to zero-angle rays entering through the upstream z face.
 
@@ -94,16 +94,16 @@ Pending lab confirmation: normalization reference and response scale; whether th
 
 For ray j and radial center k,
 
-$$
+$
 q_{kj}=\mathbf1_\Omega(P_{kj})a_{kj}c_{\mathrm{tab}}(\widehat r_{kj}),
 \qquad (T_hf)_{kj}=q_{kj}f_j.
-$$
+$
 
 Patient-grid coordinates are mapped to BEV coordinates with the existing inverse map, normalized relative to the BEV input grid, and sampled by trilinear gather:
 
-$$
+$
 d_h=R_h(T_hf_h)=B_hf_h.
-$$
+$
 
 q is precomputed and independent of fluence. Its construction does not need gradients with respect to fixed geometry/density. The f-to-output chain retains ordinary PyTorch autograd. No output-maximum normalization or additive correction is used. Signed f arrays are permitted for algebraic tests; future physically constrained fitting will enforce nonnegative fluence.
 
