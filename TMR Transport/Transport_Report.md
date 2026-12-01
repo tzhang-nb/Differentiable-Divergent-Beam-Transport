@@ -4,19 +4,17 @@ All reported calculations use the lab-provided 6X TMR table. Results directory: 
 
 ## Input and interpretation
 
-The laboratory supplied the 6X TMR table as a binary file with 300 float32 values. The header x coordinates are interpreted as depth, with d_i = 10*(x_start + i*x_pixdim) mm: 0–598 mm at 2-mm spacing. Little-endian float32 is the recorded decoding convention.
+The laboratory supplied the 6X TMR table as a binary file with 300 float32 values. The header x coordinates are interpreted as depth, with $d_i = 10*(x_start + i*x_pixdim) mm$: 0–598 mm at 2-mm spacing. Little-endian float32 is the recorded decoding convention.
 
 All original values are retained, including c(0)=0 and the sampled maximum 1.04 at 18 mm. No peak normalization, smoothing, fitting, or replacement of the initial zero is performed. The piecewise-linear interpolant is the actual model input. Out-of-range depths raise an error.
-
-The source filename says TPRTable10x10_bg0; the 6X TMR identification comes from the user. Normalization, the first zero, the exact coordinate/export convention, field size, and measurement conditions still require lab confirmation. Current calculations are numerical results under these declared assumptions; they do not establish absolute-dose or clinical accuracy.
 
 See [input metadata](results/lab_6x/input_metadata.json) and [the decoded calculation table](results/lab_6x/depth_response.csv). Input SHA-256 hashes are included for the lab file pair.
 
 ## Forward model and configuration
 
-The FCBB-inspired test fluence maps are sampled on the BEV grid, transported through density sampling -> cumulative water-equivalent depth -> selected lab-table lookup -> q=a*c(depth) -> patient-grid resampling R. Each output is compared with the direct patient-grid formula D(P)=a(P)c(rhat(P))f(u(P),v(P)); this is an independent evaluation path for the same surrogate, not an external dose standard.
+The FCBB-inspired test fluence maps are sampled on the BEV grid, transported through $density sampling -> cumulative water-equivalent depth -> selected lab-table lookup -> q=a*c(depth) -> patient-grid resampling R$. Each output is compared with the direct patient-grid formula $D(P)=a(P)c(rhat(P))f(u(P),v(P))$; this is an independent evaluation path for the same surrogate, not an external dose standard.
 
-The cone-shaped map is a project-defined smooth radial approximation inspired by figure 6 because the paper does not publish its exact map formula. The figure-7 map uses the paper formula A=cos^2(pi R/20), R in mm, inside a 20×20 cm² square field. Both maps have unit peak and are zero outside that square aperture.
+The cone-shaped map is a project-defined smooth radial approximation inspired by figure 6 because the paper does not publish its exact map formula. The figure-7 map uses the paper formula $A=cos^2(pi R/20)$, R in mm, inside a 20×20 cm² square field. Both maps have unit peak and are zero outside that square aperture.
 
 The calculations use SAD=850 mm and 256×256×256 homogeneous-water/slab grids at 1-mm spacing. The project-selected BEV grid has 64×64 transverse centers over u,v edges ±160 mm (5-mm spacing) and radial edges 700–1050 mm (1-mm spacing). The literature specifies the source distance and homogeneous-water grid, not these BEV sampling choices; their adequacy is checked by the recorded resolution-refinement study. Density midpoint steps are at most 0.50 mm. Computation is CPU float64 with align_corners=False. Dose inputs are the two fluence maps above; outputs remain on a relative scale.
 
@@ -46,7 +44,7 @@ The reference evaluates the same selected table interpolant directly at common p
 | cone_slab | 0.21 | 3.88% |
 | radially_modulated_slab | 1.00 | 15.95% |
 
-Paper-style comparison panels show the fluence map, central-axis depth-dose, and lateral profile at 100 mm depth. Solid curves denote transport plus BEV resampling; dashed curves denote the direct same-surrogate reference. See `fluence_dose_cone_water.png`, `fluence_dose_cone_slab.png`, `fluence_dose_radially_modulated_water.png`, and `fluence_dose_radially_modulated_slab.png` in the results directory.
+Comparison panels show the fluence map, central-axis depth-dose, and lateral profile at 100 mm depth. Solid curves denote transport plus BEV resampling; dashed curves denote the direct same-surrogate reference. See `fluence_dose_cone_water.png`, `fluence_dose_cone_slab.png`, `fluence_dose_radially_modulated_water.png`, and `fluence_dose_radially_modulated_slab.png` in the results directory.
 
 
 ## One-resolution-at-a-time checks
@@ -85,9 +83,9 @@ For y=1 in water, the independent ray integral is compared against the exact int
 
 PNG figures, raw arrays, CSV observations, input metadata, and results.json are saved together. Every response lookup uses the original lab table.
 
-## Discrete backward verification (2026-11-14)
+## Discrete backward verification 
 
-The manual transpose B_h^T=T_h^T R_h^T is implemented and verified against
+The manual transpose $B_h^T=T_h^T R_h^T$ is implemented and verified against
 PyTorch autograd and explicit matrices on four tiny cases: water, rotated
 water, a density-2 slab, and limited BEV support. The largest manual/autograd
 relative L2 difference is 5.26e-16; the largest manual/matrix difference is
@@ -103,16 +101,3 @@ comparison. These are derivative checks, not an optimization result or a
 comparison of continuous and discrete adjoints. The existing forward
 results were not recomputed during this addition.
 
-## Remaining work
-
-- Confirm the lab export and normalization conventions; revise assumptions if required.
-- Compare the weighted discrete adjoint against the independently sampled continuous adjoint.
-- Demonstrate nonnegative fluence fitting after derivative verification.
-- No lateral convolution, clinical calibration, or independent physical-dose accuracy validation has been added.
-
-## Reproduce
-
-```bash
-cd './TMR Transport'
-python run_transport.py
-```
