@@ -14,11 +14,8 @@ For the primary transport calculation, the source is $S=-s e_s$, with $s=850$ mm
 
 $$
 r_0=\sqrt{s^2+u^2+v^2},\qquad
-P(u,v,r)=S+r\frac{s e_s+u e_u+v e_v}{r_0},
-
-
-
-J=\frac{s r^2}{r_0^3},\qquad a=\frac1J.
+P(u,v,r)=S+r\frac{s e_s+u e_u+v e_v}{r_0},\qquad
+J=\frac{s r^2}{r_0^3},\qquad a=\frac{1}{J}.
 $$
 
 The primary patient box is $[-128,128)^3$ mm, with $256^3$ center samples at 1-mm spacing, stored as `[z,y,x]`. The BEV array is `[radial,v,u]`, with 64 u centers and 64 v centers between edges -160 and 160 mm (5-mm spacing); radial edges are 700 and 1050 mm with 1-mm cells. These BEV bounds/resolutions are project-selected numerical settings, not paper parameters. Fluence is `[v,u]`. Radiological integration excludes all upstream vacuum. Analytic unit tests may request the separate 100-mm, 40³ fixture.
@@ -62,15 +59,12 @@ Integration proceeds through consecutive radial target intervals. Each interval 
 
 For uniform water, the independent reference is the clipped geometric path. For the slab, reconstructing voxel centers creates ramps over $[-11.25,-8.75]$ and $[8.75,11.25]$ mm, rather than sharp jumps at +/-10 mm. At the unrotated upstream-entry fixture, let $z$ be the endpoint axial coordinate and $n_z$ the ray's axial unit-direction component:
 
-$
-\widehat r_{\mathrm{tri}}=\frac{z+50+E(z)}{n_z},
+$$
+\widehat r_{\mathrm{tri}}=\frac{z+50+E(z)}{n_z},\qquad
+E(z)=\frac{(z+11.25)_+^2-(z+8.75)_+^2-(z-8.75)_+^2+(z-11.25)_+^2}{5}.
+$$
 
-
-
-E(z)=\frac{(z+11.25)_+^2-(z+8.75)_+^2-(z-8.75)_+^2+(z-11.25)_+^2}{5},
-$
-
-where $(x)_+=\max(x,0)$. The ideal sharp slab instead has excess depth $\operatorname{clip}(z+10,0,20)/n_z$. Comparisons with both references distinguish density-representation error from quadrature error. The slab oracle is restricted to zero-angle rays entering through the upstream z face.
+where $(x)_+=\max(x,0)$. The ideal sharp slab instead has excess depth $\mathrm{clip}(z+10,0,20)/n_z$. Comparisons with both references distinguish density-representation error from quadrature error. The slab oracle is restricted to zero-angle rays entering through the upstream z face.
 
 ## 4. Laboratory-provided 6X TMR response
 
@@ -125,7 +119,13 @@ $$
 
 Comparing the discrete BEV transport/resampling result against this expression measures numerical discretization of the same dose surrogate. It does not compare against an independent CCCS engine or measured dose.
 
-### 5.1 Separate discrete backward stage
+### 5.1 Forward approximation and sampling-accuracy study
+
+The direct reference is evaluated at patient-grid centers from the analytic fluence, geometric factor, and water-equivalent depth. The transport calculation instead samples fluence on the BEV grid, accumulates along radial samples, and resamples onto the patient grid. Their difference estimates numerical approximation from BEV/radial discretization and patient-grid resampling under the **same surrogate model**; it is not physical dose error.
+
+The whole-volume study varies BEV resolution (16², 32², and 64²) for cone and radially modulated inputs on the 256³ water grid, and separately varies radial step size. A profile-refinement study compares 64², 128², and 256² BEV sampling for depth-dose and lateral profiles. The comparison definitions, numerical results, tables, and figures are in the [transport results report](results/lab_6x/TRANSPORT_REPORT.md) and [profile-refinement report](results/lab_6x/profile_BEV%20refinement/README.md). The corresponding scripts are [`run_transport.py`](run_transport.py) and [`compare_direct_resolution.py`](compare_direct_resolution.py).
+
+### 5.2 Separate discrete backward stage
 
 The exact discrete transpose, weighted adjoint, explicit-matrix check,
 objective gradient derivation, and 10 dedicated tests are now maintained in
