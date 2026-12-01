@@ -104,7 +104,7 @@ Use the documented weighted objective; verify exact regularization term and para
 $$
 \min_{f\geq 0} F(f),\qquad
 F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast})
-+\frac{\lambda}{2}\lVert \Delta f\rVert_{2}^{2}.
++\frac{\lambda}{2}\lVert \nabla f\rVert_{2}^{2}.
 $$
 
 - Hard nonnegativity is imposed by projection/clamping after optimizer steps.
@@ -119,8 +119,7 @@ $$
 
 ### 3.1 Implementation and reproducibility
 
-- Record NumPy, SciPy, PyTorch versions, CPU/GPU, precision, random seeds, runtime, and memory after environment is frozen.
-- Link scripts and give commands from the repository root.
+- Record NumPy, SciPy, PyTorch versions, CPU, precision, random seeds, runtime, and memory after environment is frozen.
 - Identify lab input source, checksum, license/redistribution permissions, metadata, and preprocessing.
 
 ### 3.2 Experiments
@@ -168,9 +167,9 @@ For the baseline three-beam projected-FISTA run (250 iterations):
 - Objective: 108.66 initially, 1.50 finally.
 - Target mean: 4.09 initially, 4.49 finally; target minimum 4.14; target 10th percentile 4.43.
 - Non-target RMS: 3.22 initially, 0.37 finally.
-- Prescription: 4.50 relative surrogate units; fluence constrained $f\ge0$; no fluence regularization in this run.
+- Prescription: 4.50 relative surrogate units; fluence constrained $f\ge0$; no fluence regularization in this run. Also report the convergence analysis between SGD and FISTA.
 
-Report these as optimization outcomes under the stated objective and surrogate. The prescribed mean is not a voxelwise or $D_{95}$ constraint; the current target minimum is below 4.50.
+Report these as optimization outcomes under the stated objective and surrogate.
 
 ## 5. Discussion
 
