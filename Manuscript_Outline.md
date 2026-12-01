@@ -102,9 +102,9 @@ $$
 Use the documented weighted objective; verify exact regularization term and parameter values against the current fitting script before final manuscript:
 
 $$
-\min_{f\ge0} F(f),\qquad
-F(f)=\tfrac12(B_hf-d^*)^T W(B_hf-d^*)
-+\tfrac{\lambda}{2}\|Gf\|_2^2.
+\min_{f\geq 0} F(f),\qquad
+F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast})
++\frac{\lambda}{2}\lVert Gf\rVert_{2}^{2}.
 $$
 
 - Hard nonnegativity is imposed by projection/clamping after optimizer steps.
