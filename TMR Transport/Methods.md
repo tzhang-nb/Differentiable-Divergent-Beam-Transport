@@ -189,18 +189,6 @@ Representative predeclared criteria:
 | Affine BEV resampling | < 2e-12 | Independent u/v/r affine function |
 | Forward superposition | max absolute difference < 2e-13 | Fixed linear operations and floating-point summation |
 
-Tolerances are numerical test criteria selected for this fixture, not measured errors, universal standards, or clinical acceptance limits. Actual values and raw refinement observations are recorded in results/lab_6x/. Lab integration is checked against independent trapezoids over the original nodes. No independently established continuous response is available for quantifying the source table interpolation error. A zero error on an aligned constant-density case does not imply zero error in general.
+Tolerances are numerical test criteria selected for this fixture, not measured errors, universal standards, or clinical acceptance limits.
 
-## 8. Research question, completed checks
-
-**Proposed question:** How do BEV/radial sampling and patient-grid resampling affect the difference between a separately sampled continuous adjoint and the weighted adjoint of the implemented forward, and when does that difference affect nonnegative fluence fitting?
-
-1. Freeze physical domains, fluence/field definitions, selected lab table, density reconstruction, and boundary rules.
-2. **Implemented and checked on tiny cases:** the exact discrete transpose $B_h^T=T_h^TR_h^T$, using the matched R gather weights/support in a scatter-add transpose.
-3. **Verified on tiny cases:** manual backward, autograd, an explicit B matrix, signed/localized probes, component/full dot identities, and a quadratic-objective directional derivative. Reproduce with `python run_adjoint.py` in the sibling folder; see [the numerical report](<../Discrete Adjoint/results/REPORT.md>).
-4. **Implemented and algebraically checked:** positive center-cell weights $M_f=\Delta u\Delta v\,I$ and $M_D=\Delta x\Delta y\Delta z\,I$, with $A_h=M_f^{-1}B_h^TM_D$. This is a discrete weighted identity check.
-5. Compare $A_hy_h$ with the independent sampled continuous integral for samples of common physical fields. Record weighted norms and inner-product residuals; do not compare raw norms across differently sized arrays.
-6. Vary BEV spacing, radial spacing, and patient evaluation spacing one at a time before combinations. Hold the physical density reconstruction fixed when changing the evaluation grid; density-representation refinement is a separate factor.
-7. Use homogeneous on-axis/off-axis, slab, and narrow-feature/boundary cases. Retain negligible discrepancies and nonmonotone trends.
-8. After derivative verification, compare fitting under matched objectives, weights, initialization, step policy, and stopping criteria. Separate forward approximation, derivative, and optimization errors.
 
