@@ -2,13 +2,13 @@
 
 This repository contains a research prototype which formulates dose and parameter derivatives using continuous fields and beam's-eye-view (BEV) coordinates, then samples those fields into a patient-volume coordinate system (PVCS) for computation, investigating the forward model and its discrete adjoint, and performing constrained fluence fitting. It is **not** a commissioned dose engine or treatment-planning system: the dose-like outputs are relative surrogate values, are not calibrated in Gy, and have not been validated against independent measured dose.
 
-## Research background
+## Background 
 
 Intensity-modulated radiotherapy (IMRT) planning adjusts the fluence delivered by each beam so that the resulting three-dimensional dose better matches a prescription in the target while limiting dose elsewhere. This creates a repeated forward-modeling problem: for a candidate set of beam fluences, calculate the patient dose, measure its mismatch with the planning objective, and update the fluences. Gradient-based optimization can make these updates efficiently, but it depends on computing derivatives of the discrete dose calculation with respect to the BEV fluence coefficients. IMRT optimization and broad-beam dose-calculation methods provide the broader context for this work ([Bortfeld, 2006](https://doi.org/10.1088/0031-9155/51/13/R21); [Lu, 2010](https://doi.org/10.1088/0031-9155/55/23/002)).
 
 For a divergent beam, BEV coordinates and patient coordinates are related by finite-source geometry, so transport and resampling must account for how rays spread through the patient grid. A backward operation used to compute fluence sensitivities should be the exact discrete transpose of the implemented forward operator; a separately approximated continuous backprojection need not produce the same gradient. This repository therefore builds a TMR-based BEV-to-patient-grid dose surrogate, checks its manual discrete transpose against automatic differentiation and an explicitly assembled matrix, and then uses the verified operator in an initial constrained multi-beam fluence-fitting study. The current studies emphasize numerical consistency and optimization behavior on synthetic phantoms, rather than clinical dose accuracy.
 
-## Project map
+## Project outline
 
 - [`Geometry/`](Geometry/Geometry%20Settings.md): patient/BEV coordinate maps, phantom and mask definitions, geometry checks, and figures.
 - [`TMR Transport/`](TMR%20Transport/Methods.md): TMR-table-driven forward model, water and layered-slab calculations, and BEV/radial sampling studies.
@@ -29,11 +29,11 @@ The project uses a Cartesian patient-volume coordinate system (PVCS) with isocen
 | Anterior–posterior (AP) | `y` | Posterior |
 | Superior–inferior (SI) | `z` | Superior, toward the head |
 
-Thus, the AP axis is `y`, LR axis is `x`, and SI axis is `z`. These are the project's anatomical axis conventions; they do not by themselves specify clinical gantry angles. Patient arrays are stored in `[z, y, x]` order, while coordinate vectors are expressed as `(x, y, z)`.
+Thus, the AP axis is `y`, LR axis is `x`, and SI axis is `z`. These are the project's anatomical axis conventions referenced by definition of Patient-based coordinate system in Eclipse. Patient arrays are stored in `[z, y, x]` order, while coordinate vectors are expressed as `(x, y, z)`.
 
 The main patient volume is a 256 mm cube with 1 mm isotropic spacing: 256³ voxel centers spanning physical edges [-128, 128) mm. The standard single-beam reference setup uses SAD = 850 mm and a reference plane at isocenter. The primary BEV sampling has 64 × 64 transverse cell centers over `u, v ∈ [-160, 160] mm` (5 mm spacing), and 350 radial centers over 700–1050 mm (1 mm spacing). The transverse/radial sampling values are numerical choices for this study, not clinical prescriptions.
 
-For the three-beam fitting demonstration, three synthetic coplanar beam axes are rotated about the AP (`y`) axis at 0°, 120°, and 240°, so the axes lie in the LR–SI (`x`–`z`) plane. This equal-angle geometry is an algorithmic example, not a standard clinical beam arrangement.
+For the three-beam fitting demonstration, three synthetic coplanar beam axes are rotated about the AP (`y`) axis at 0°, 120°, and 240°, so the axes lie in the LR–SI (`x`–`z`) plane. 
 
 ### Two primary phantom configurations
 
@@ -42,14 +42,14 @@ Both primary phantoms use the same 256 mm cube, 1 mm patient-grid spacing, and S
 1. **Homogeneous water phantom:** relative density is 1 throughout the volume.
 2. **Layered slab phantom:** material layers are stacked along `z` and extend across the full transverse `x`–`y` cross-section. The sequence is A–M–B–M–L–M–B–A–B–M–A, with Codex-selected illustrative water-relative coefficients of 0.95 (adipose-like A), 1.00 (muscle-like M), 1.60 (bone-like B), and 0.30 (lung-like L). Layer thicknesses are recorded in [`layers.csv`](TMR%20Transport/results/lab_6x/layers.csv). These labels and coefficients are synthetic test settings, not calibrated tissue compositions or patient CT values. A smaller 100 mm water/slab fixture is retained for lightweight analytic checks.
 
-### Target and OAR-like masks
+### Target and OAR masks
 
 The geometry module defines 3D spherical Boolean masks by testing voxel-center coordinates `(x, y, z)` in the PVCS:
 
 - **Illustrative target:** $x^2+y^2+(z-15)^2\le15^2$ mm² (center (0, 0, 15) mm, radius 15 mm).
-- **Illustrative avoidance/OAR-like region:** $(x-25)^2+y^2+(z-5)^2\le8^2$ mm² (center (25, 0, 5) mm, radius 8 mm).
+- **Illustrative avoidance/OAR region:** $(x-25)^2+y^2+(z-5)^2\le8^2$ mm² (center (25, 0, 5) mm, radius 8 mm).
 
-These masks are geometric labels only. They do not change phantom density and are not clinical contours. The present fluence-fitting objective assigns the target its target prescription and treats all voxels outside the target—including the avoidance sphere—as non-target voxels; the avoidance mask does **not** yet have its own separate OAR weight or dose constraint.
+These masks are geometric labels only. They do not change phantom density. The present fluence-fitting objective assigns the target its target prescription and treats all voxels outside the target—including the avoidance sphere—as non-target voxels; the avoidance mask does **not** yet have its own separate OAR weight or dose constraint in current test.
 
 ### Which phantom is used in each study?
 
@@ -87,7 +87,7 @@ On the full water phantom, the patient field has 16,777,216 samples and the BEV 
 
 ### Fluence fitting
 
-The current multiple-beam fitting example are performed using different optimizers in the water phantom. Run details and figures are illustrated in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
+The current multiple-beam fitting example are performed using different optimizers in the water phantom. Objective function definition, optimization results and convergence analysis are illustrated in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
 
 ## Reproduction
 
