@@ -106,7 +106,7 @@ python run_fluence_fitting.py --beam-setup coplanar3 --initial-fluence uniform \
   --iterations 250 --optimizer fista
 ```
 
-The TMR transport run requires the lab-supplied binary response-table files in `TMR Transport/data/`. They are excluded from this public repository pending confirmation that redistribution is permitted; see [`TMR Transport/data/README.md`](TMR%20Transport/data/README.md). Generated `.npz` arrays are excluded because of their size; reports, selected figures, and CSV/JSON summaries are included where available.
+The TMR transport run uses the included response-table files in [`TMR Transport/data/`](TMR%20Transport/data/README.md). Their binary values are preserved as received; the table interpretation and calibration limitations are documented there. Generated `.npz` arrays are excluded because of their size; reports, selected figures, and CSV/JSON summaries are included where available.
 
 ## References
 

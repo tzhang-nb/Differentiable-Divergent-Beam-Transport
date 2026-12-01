@@ -21,7 +21,3 @@ RELOCATION_CHECK.json
 
 # Large generated numerical arrays; summaries/figures remain versioned
 *.npz
-
-# Laboratory-supplied binary response input pending redistribution clearance
-/TMR Transport/data/*.img
-/TMR Transport/data/*.header
