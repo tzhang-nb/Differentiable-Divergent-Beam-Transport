@@ -4,11 +4,7 @@ Implementation reading order: `transport.py` contains laboratory data loading, t
 
 ## 1. Scope 
 
-All response curves, forward fields, numerical comparisons, and research conclusions use the laboratory-provided 6X TMR table. The water and slab density phantoms remain controlled numerical test cases for the lab-table model.
-
-The same lab response is used in forward transport, direct same-model references, and the separately sampled continuous adjoint. All outputs use relative units. Patient density, beam geometry, and the table are fixed; fluence amplitudes are the variable input. No lateral convolution or full physical dose engine is implemented.
-
-The raw lab data are used under explicit coordinate, decoding, and zero-value assumptions detailed below. The lab's normalization and measurement/export conventions remain unconfirmed. These open metadata questions do not prevent numerical implementation under the recorded convention, but limit its physical interpretation.
+All response curves, forward fields, numerical comparisons, and research conclusions use the laboratory-provided 6X TMR table. The water and slab density phantoms remain controlled numerical test cases for the lab-table model. The same lab response is used in forward transport, direct same-model references, and the separately sampled continuous adjoint. All outputs use relative units. Patient density, beam geometry, and the table are fixed; fluence amplitudes are the variable input. No lateral convolution or full physical dose engine is implemented.
 
 The existing `../Geometry/geometry.py` supplies the beam coordinate maps and phantom factory. The production defaults and full transport runner use SAD=850 mm and a 256³, 1-mm phantom, aligned with the cited commissioning/homogeneous-water setup. Individual analytic unit checks use an explicitly smaller 100-mm, 40³ phantom to remain fast; they retain the production SAD. The piecewise-constant density sampler remains available; the transport implementation introduces an explicitly different trilinear reconstruction.
 
@@ -16,14 +12,14 @@ The existing `../Geometry/geometry.py` supplies the beam coordinate maps and pha
 
 For the primary transport calculation, the source is $S=-s e_s$, with $s=850$ mm and isocenter at the origin. For the zero-angle beam,
 
-$
+$$
 r_0=\sqrt{s^2+u^2+v^2},\qquad
 P(u,v,r)=S+r\frac{s e_s+u e_u+v e_v}{r_0},
 
 
 
 J=\frac{s r^2}{r_0^3},\qquad a=\frac1J.
-$
+$$
 
 The primary patient box is $[-128,128)^3$ mm, with $256^3$ center samples at 1-mm spacing, stored as `[z,y,x]`. The BEV array is `[radial,v,u]`, with 64 u centers and 64 v centers between edges -160 and 160 mm (5-mm spacing); radial edges are 700 and 1050 mm with 1-mm cells. These BEV bounds/resolutions are project-selected numerical settings, not paper parameters. Fluence is `[v,u]`. Radiological integration excludes all upstream vacuum. Analytic unit tests may request the separate 100-mm, 40³ fixture.
 
