@@ -47,11 +47,11 @@ profiles are compared separately.
 
 For each ray, the slab intersection algorithm determines exact entry and exit distances. At every radial sample,
 
-$
+$$
 \widehat r(u,v,r)=
 \int_{r_{\mathrm{entry}}}^{\min(r,r_{\mathrm{exit}})}
 \rho_{\mathrm{rel}}^{\mathrm{tri}}(P(u,v,t))\,dt,
-$
+$$
 
 with zero depth before entry or for a missed ray. Density is dimensionless and the result is water-equivalent mm. The superscript tri identifies the declared trilinear reconstruction.
 
