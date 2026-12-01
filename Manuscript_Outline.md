@@ -179,15 +179,8 @@ Report these as optimization outcomes under the stated objective and surrogate.
 - Forward resampling accuracy depends on BEV map smoothness and sampling resolution.
 - The optimization example demonstrates that the differentiable discrete model can support full-grid fluence updates.
 
-### 5.2 What it does not establish
 
-- Does not establish clinical dose accuracy, absolute dose in Gy, deliverability, robustness, or patient-specific safety.
-- The direct reference is not independent physical ground truth.
-- The TMR data conventions and provenance require confirmation.
-- Synthetic water/layered phantoms and illustrative masks are not patient data or a clinical plan.
-- The toy beam arrangement is not a standard clinical beam selection.
-
-### 5.3 Limitations and next studies
+### 5.2 Limitations and next studies
 
 - Independently validate against measured data or a validated dose engine.
 - Confirm TMR/TPR export metadata, normalization and measurement geometry.
@@ -196,11 +189,11 @@ Report these as optimization outcomes under the stated objective and surrogate.
 - Include fluence smoothness regularization only with a specified discrete gradient $G$, units, and a scale-selection study for $\lambda$.
 - Compare optimizers and step sizes using matched objectives, identical initialization, stopping criteria, and resource accounting.
 
-## 6. Conclusion (
+## 6. Conclusion 
 
 The implemented divergent-beam surrogate has a numerically verified discrete transpose and supports a first full-grid constrained fluence-fitting demonstration. Current results show internal numerical consistency and optimization feasibility under synthetic assumptions. Physical and clinical validity remain open and require independent calibration and validation.
 
-## Figures and tables
+## Figures 
 
 1. **Figure 1:** Coordinate systems, finite-SAD rays, phantom and BEV aperture; use updated anatomical-axis figure and state schematic dimensions.
 2. **Figure 2:** Forward pipeline and operators $T_h$, $R_h$, $B_h$.
