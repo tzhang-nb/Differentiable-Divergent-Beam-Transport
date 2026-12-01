@@ -1,4 +1,4 @@
-# Transport report: Lab-provided 6X TMR table
+
 
 All reported calculations use the lab-provided 6X TMR table. Results directory: `results/lab_6x/`.
 
@@ -6,9 +6,7 @@ All reported calculations use the lab-provided 6X TMR table. Results directory: 
 
 The laboratory supplied the 6X TMR table as a binary file with 300 float32 values. The header x coordinates are interpreted as depth, with $d_i = 10*(x_start + i*x_pixdim) mm$: 0–598 mm at 2-mm spacing. Little-endian float32 is the recorded decoding convention.
 
-All original values are retained, including c(0)=0 and the sampled maximum 1.04 at 18 mm. No peak normalization, smoothing, fitting, or replacement of the initial zero is performed. The piecewise-linear interpolant is the actual model input. Out-of-range depths raise an error.
-
-See [input metadata](results/lab_6x/input_metadata.json) and [the decoded calculation table](results/lab_6x/depth_response.csv). Input SHA-256 hashes are included for the lab file pair.
+All original values are retained, including c(0)=0 and the sampled maximum 1.04 at 18 mm. No peak normalization, smoothing, fitting, or replacement of the initial zero is performed. The piecewise-linear interpolant is the actual model input. Out-of-range depths raise an error. See [input metadata](results/lab_6x/input_metadata.json) and [the decoded calculation table](results/lab_6x/depth_response.csv). Input SHA-256 hashes are included for the lab file pair.
 
 ## Forward model and configuration
 
