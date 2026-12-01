@@ -84,16 +84,16 @@ Pending lab confirmation: normalization reference and response scale; whether th
 
 For ray j and radial center k,
 
-$
+$$
 q_{kj}=\mathbf1_\Omega(P_{kj})a_{kj}c_{\mathrm{tab}}(\widehat r_{kj}),
 \qquad (T_hf)_{kj}=q_{kj}f_j.
-$
+$$
 
 Patient-grid coordinates are mapped to BEV coordinates with the existing inverse map, normalized relative to the BEV input grid, and sampled by trilinear gather:
 
-$
+$$
 d_h=R_h(T_hf_h)=B_hf_h.
-$
+$$
 
 q is precomputed and independent of fluence. Its construction does not need gradients with respect to fixed geometry/density. The f-to-output chain retains ordinary PyTorch autograd. No output-maximum normalization or additive correction is used. Signed f arrays are permitted for algebraic tests; future physically constrained fitting will enforce nonnegative fluence.
 
