@@ -1,6 +1,6 @@
 # Differentiable Divergent-Beam Transport and Fluence Fitting
 
-This repository contains a research prototype for mapping beam-eye-view (BEV) coordinates into a patient-volume coordinate system (PVCS), investigating the forward model and its discrete adjoint, and performing constrained fluence fitting. It is **not** a commissioned dose engine or treatment-planning system: the dose-like outputs are relative surrogate values, are not calibrated in Gy, and have not been validated against independent measured dose.
+This repository contains a research prototype which formulates dose and parameter derivatives using continuous fields and beam's-eye-view (BEV) coordinates, then samples those fields into a patient-volume coordinate system (PVCS) for computation, investigating the forward model and its discrete adjoint, and performing constrained fluence fitting. It is **not** a commissioned dose engine or treatment-planning system: the dose-like outputs are relative surrogate values, are not calibrated in Gy, and have not been validated against independent measured dose.
 
 ## Research background
 
