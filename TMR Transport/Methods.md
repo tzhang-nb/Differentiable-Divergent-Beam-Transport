@@ -1,4 +1,4 @@
-# TMR transport: Methods and proposed comparison protocol
+# TMR transport: 
 
 Implementation reading order: `transport.py` contains laboratory data loading, table arithmetic, grid sampling, forward operators, and the layered phantom; `run_transport.py` runs experiments and plotting; `test_transport.py` verifies the implementation. The established geometry is imported from `../Geometry/geometry.py`. Run `python run_transport.py` for the main study, `--experiment layered` for circular fields, `--experiment all` for both forward studies, `--experiment profiles` for BEV refinement, `--test-only` for the 60 forward/geometry checks, or `--plot-only` for the laboratory curve alone. `compare_direct_resolution.py` separately studies direct-model output sampling.
 
