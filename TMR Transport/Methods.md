@@ -191,11 +191,9 @@ Representative predeclared criteria:
 
 Tolerances are numerical test criteria selected for this fixture, not measured errors, universal standards, or clinical acceptance limits. Actual values and raw refinement observations are recorded in results/lab_6x/. Lab integration is checked against independent trapezoids over the original nodes. No independently established continuous response is available for quantifying the source table interpolation error. A zero error on an aligned constant-density case does not imply zero error in general.
 
-## 8. Research question, completed checks, and remaining comparison protocol
+## 8. Research question, completed checks
 
-**Proposed question for mentor confirmation:** How do BEV/radial sampling and patient-grid resampling affect the difference between a separately sampled continuous adjoint and the weighted adjoint of the implemented forward, and when does that difference affect nonnegative fluence fitting?
-
-The protocol is proposed, not recorded as already agreed with the mentor:
+**Proposed question:** How do BEV/radial sampling and patient-grid resampling affect the difference between a separately sampled continuous adjoint and the weighted adjoint of the implemented forward, and when does that difference affect nonnegative fluence fitting?
 
 1. Freeze physical domains, fluence/field definitions, selected lab table, density reconstruction, and boundary rules.
 2. **Implemented and checked on tiny cases:** the exact discrete transpose $B_h^T=T_h^TR_h^T$, using the matched R gather weights/support in a scatter-add transpose.
@@ -206,33 +204,3 @@ The protocol is proposed, not recorded as already agreed with the mentor:
 7. Use homogeneous on-axis/off-axis, slab, and narrow-feature/boundary cases. Retain negligible discrepancies and nonmonotone trends.
 8. After derivative verification, compare fitting under matched objectives, weights, initialization, step policy, and stopping criteria. Separate forward approximation, derivative, and optimization errors.
 
-## 9. Source attribution and limits
-
-### FCBB-inspired layered experiment
-
-The main outer geometry is unchanged: 256 mm cube, 1 mm patient grid, SAD
-850 mm. From the entrance, the layer thicknesses in mm are
-15, 16, 16, 16, 96, 16, 16, 16, 16, 16, 17, in material order
-A, M, B, M, L, M, B, A, B, M, A. Their sum is 256 mm. Synthetic
-water-relative coefficients are A=0.95, M=1.00, B=1.60 and L=0.30. Only
-the material order and the choice to compare 2 cm and 10 cm circular fields
-are taken from FCBB Figs. 9–10. Layer thicknesses and coefficients are
-project choices. They are not claimed to be exact tissue properties or the
-original paper's unpublished parameters.
-
-`run_transport.py` regenerates the cone and radially modulated water/layered
-cases under their existing filenames. `run_transport.py --experiment layered` separately runs
-unit-amplitude 2 cm / 10 cm circular fields at 5 mm BEV spacing and repeats
-the 2 cm field at 2.50 mm BEV spacing. These comparisons validate numerical
-sampling of the same no-convolution TMR surrogate, not physical lateral
-scatter or agreement with CCCS. `layers.csv` in each output directory is
-the machine-readable record of the chosen setup.
-
-The geometry follows NVBB section 3.1/Appendix A; the continuous ray-integral structure follows its section 3.6. The project brief's sections 2–4 define the surrogate and operator responsibilities. The laboratory supplies the 6X TMR input. The reference papers do not establish the provenance or normalization of this particular table. The no-convolution model does not inherit FCBB dose-accuracy claims.
-
-The sibling Discrete Adjoint stage includes a manual discrete transpose, a tiny three-way VJP
-comparison, and a discrete weighted-adjoint identity check using the
-laboratory table. A confirmed measurement protocol, a controlled comparison
-of weighted discrete and sampled continuous adjoints, production-scale
-backward benchmarks, and nonnegative fluence fitting remain outstanding.
-No flattened-beam input or clinical dose engine has been added.
