@@ -125,3 +125,4 @@ Feedback from Dr. Lu:\
 (2) Consider using AP, LR direction, totally 4 beam for fluence fitting.(To be done)\
 (3) Adjust the fluence map size, should be related to tumor size. In realistic scenario, it's for optimization efficiency.(To be done)\
 (4) Adjust the fluence input value(current is 2)? Also the prescription value for tumor?(Don't get it)
+input fluence=1 dp=100
