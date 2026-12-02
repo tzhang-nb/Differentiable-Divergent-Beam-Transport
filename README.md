@@ -123,4 +123,4 @@ The TMR transport run uses the included response-table files in [`TMR Transport/
 Feedback from Dr. Lu:\
 (1) Consider using AP, LR direction, totally 4 beam for fluence fitting.(To be done)\
 (2) Adjust the fluence input value(current is 2)? Also the prescription value for tumor?(You could set input fluence=1 dp=100, to make it simplier like toy example, otherwise it needs to have a real meaning)\
-(3）**Adjust the fluence map, it should be projected from tumor to BEV plane to decide the shape of fluence map, also the definition of tumor is not general,you should know how to represent tumor in phantom.**
+(3）**Adjust the fluence map, it should be projected from tumor to BEV plane to decide the shape of fluence map, also the definition of tumor is not general,you should know how to represent tumor in phantom. Basically U need to use a mask, using different bytes to represent different organ or target, cuz if using a binary mask u r gonna use a. lot of masks.**
