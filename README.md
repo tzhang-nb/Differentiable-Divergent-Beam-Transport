@@ -121,8 +121,6 @@ The TMR transport run uses the included response-table files in [`TMR Transport/
 9. Lu W, Chen M. Fluence-convolution broad-beam (FCBB) dose calculation. *Physics in Medicine & Biology*. 2010;55(23):7211–7229. [https://doi.org/10.1088/0031-9155/55/23/003](https://doi.org/10.1088/0031-9155/55/23/003)
 
 Feedback from Dr. Lu:\
-(1) Define the AP, LR, SI direction in current coordinate system.(Done)\
-(2) Consider using AP, LR direction, totally 4 beam for fluence fitting.(To be done)\
-(3) Adjust the fluence map size, should be related to tumor size. In realistic scenario, it's for optimization efficiency.(To be done)\
-(4) Adjust the fluence input value(current is 2)? Also the prescription value for tumor?(Don't get it)
-input fluence=1 dp=100
+(1) Consider using AP, LR direction, totally 4 beam for fluence fitting.(To be done)\
+(2) Adjust the fluence input value(current is 2)? Also the prescription value for tumor?(You could set input fluence=1 dp=100, to make it simplier like toy example, otherwise it needs to have a real meaning)\
+(3）** Adjust the fluence map, it should be projected from tumor to BEV plane to decide the shape of fluence map, also the definition of tumor is not general,you should know how to represent tumor in phantom.**
