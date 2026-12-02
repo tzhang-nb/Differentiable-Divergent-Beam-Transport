@@ -1,6 +1,6 @@
 # Geometry Model
 
-This section defines the patient and beam geometry used in the transport and fluence-fitting studies. The geometry follows the finite-source BEV mapping used in the NVBB framework; all phantoms and masks here are synthetic.
+This section defines the patient and beam geometry used in the transport and fluence-fitting studies. The geometry follows the finite-source BEV mapping used in the NVBB framework.
 
 ## Patient and BEV coordinates
 
