@@ -21,7 +21,7 @@ For a divergent beam, BEV coordinates and patient coordinates are related by fin
 
 ### Patient coordinate system and beam geometry
 
-The project uses a Cartesian patient-volume coordinate system (PVCS) with isocenter at the origin:
+The project uses a Cartesian PVCS with isocenter at the origin:
 
 | Patient direction | Project axis | Positive direction |
 |---|---|---|
