@@ -49,7 +49,7 @@ PATIENT_SIDE_MM = DEFAULT_PHANTOM_SIDE_MM
 PATIENT_SPACING_MM = DEFAULT_VOXEL_SPACING_MM
 SAD_MM = DEFAULT_SAD_MM
 BEV_EDGE_MM = 160.0
-BEV_SAMPLES_PER_AXIS = 64
+BEV_SAMPLES_PER_AXIS = 128
 RADIAL_EDGES_MM = (700.0, 1050.0)
 RADIAL_STEP_MM = 1.0
 DENSITY_STEP_MM = 0.5
@@ -69,13 +69,15 @@ TEAL = '#087F83'
 ORANGE = '#B75B23'
 
 
-def make_bev_grid(radial_edges_mm=RADIAL_EDGES_MM):
-    """Match the main transport run's 64 x 64 transverse and 1 mm radial grid."""
+def make_bev_grid(radial_edges_mm=RADIAL_EDGES_MM, bev_samples_per_axis=None):
+    """Build a cell-centered BEV grid with the selected transverse resolution."""
+    if bev_samples_per_axis is None:
+        bev_samples_per_axis = BEV_SAMPLES_PER_AXIS
     radial_count = round((radial_edges_mm[1] - radial_edges_mm[0]) / RADIAL_STEP_MM)
     return UniformGrid.cell_centered(
         [-BEV_EDGE_MM, -BEV_EDGE_MM, radial_edges_mm[0]],
         [BEV_EDGE_MM, BEV_EDGE_MM, radial_edges_mm[1]],
-        (radial_count, BEV_SAMPLES_PER_AXIS, BEV_SAMPLES_PER_AXIS),
+        (radial_count, bev_samples_per_axis, bev_samples_per_axis),
     )
 
 
@@ -132,7 +134,7 @@ def write_history(rows):
     """Save per-iteration objective components for checking and reuse."""
     path = OUTPUT_DIR / 'optimization_history.csv'
     with path.open('w', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
 
@@ -567,7 +569,7 @@ def run_projected_fista(models, initial_fluence, support_masks, target_mask, tar
 
 def main():
     """Run full-grid, full-batch projected SGD and save the two main figures."""
-    global OUTPUT_DIR, INITIAL_FLUENCE_NAME, ALPHA_NON_TARGET, ITERATIONS, LEARNING_RATE, TARGET_DOSE
+    global OUTPUT_DIR, INITIAL_FLUENCE_NAME, ALPHA_NON_TARGET, ITERATIONS, LEARNING_RATE, TARGET_DOSE, BEV_SAMPLES_PER_AXIS
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         '--initial-fluence', choices=('cone', 'uniform', 'target_projection'), default='cone',
@@ -576,6 +578,8 @@ def main():
     parser.add_argument('--beam-setup', choices=('single', 'orthogonal3', 'coplanar3', 'four_field_box'), default='single')
     parser.add_argument('--target-shape', choices=('sphere', 'random_lobulated'), default='sphere')
     parser.add_argument('--target-seed', type=int, default=20261204)
+    parser.add_argument('--bev-samples-per-axis', type=int, default=128,
+                        help='number of BEV bixels along each transverse axis')
     parser.add_argument('--output-dir', type=Path, default=None)
     parser.add_argument('--fluence-amplitude', type=float, default=1.0,
                         help='constant level used for uniform initial fluence')
@@ -603,6 +607,9 @@ def main():
         ITERATIONS = args.iterations
     if args.learning_rate is not None:
         LEARNING_RATE = args.learning_rate
+    if args.bev_samples_per_axis < 1:
+        parser.error('--bev-samples-per-axis must be a positive integer')
+    BEV_SAMPLES_PER_AXIS = args.bev_samples_per_axis
     if args.alpha_non_target is not None:
         ALPHA_NON_TARGET = args.alpha_non_target
         weight_label = f'{ALPHA_NON_TARGET:g}'.replace('.', 'p')
@@ -674,7 +681,7 @@ def main():
     # Oblique coplanar beams can intersect the phantom near its corners at
     # shorter source distances than the original central-axis setup.
     run_radial_edges_mm = (600.0, 1150.0) if args.beam_setup in ('orthogonal3', 'coplanar3', 'four_field_box') else RADIAL_EDGES_MM
-    bev = make_bev_grid(run_radial_edges_mm)
+    bev = make_bev_grid(run_radial_edges_mm, BEV_SAMPLES_PER_AXIS)
     print(f'Precomputing {len(beam_specs)} fixed 256^3 forward model(s)...', flush=True)
     models = [ForwardModel(Beam(sad_mm=SAD_MM, rotation_deg=angle, rotation_axis=axis),
                            phantom, table, bev, DENSITY_STEP_MM)
@@ -830,7 +837,7 @@ def main():
         'dampening': None if args.optimizer != 'sgd' else 0.0,
         'fluence_constraint': ('initial fluence is nonnegative by construction; no optimization'
                                if args.optimizer == 'none' else 'f >= 0 and zero outside projected target support; projected after every update'),
-        'initial_fluence': f'{INITIAL_FLUENCE_NAME} fluence on the 64 x 64 BEV grid, restricted to projected target support',
+        'initial_fluence': f'{INITIAL_FLUENCE_NAME} fluence on the {BEV_SAMPLES_PER_AXIS} x {BEV_SAMPLES_PER_AXIS} BEV grid, restricted to projected target support',
         'initial_fluence_amplitude': args.fluence_amplitude,
         'uniform_fluence_amplitude': args.fluence_amplitude if INITIAL_FLUENCE_NAME == 'uniform' else None,
         'uniform_open_field_aperture_uv_mm': [-100.0, 100.0] if INITIAL_FLUENCE_NAME == 'uniform' else None,
@@ -842,6 +849,7 @@ def main():
         'patient_grid_shape_zyx': list(phantom.rho_rel.shape),
         'patient_spacing_mm': PATIENT_SPACING_MM,
         'fluence_shape_beam_vu': list(fluence.shape),
+        'bev_samples_per_axis': BEV_SAMPLES_PER_AXIS,
         'bev_edges_uv_mm': [-BEV_EDGE_MM, BEV_EDGE_MM],
         'radial_edges_mm': list(run_radial_edges_mm),
         'radial_step_mm': RADIAL_STEP_MM,

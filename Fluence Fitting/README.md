@@ -6,7 +6,7 @@ This study fits four beam-specific BEV fluence maps on the full 256³ homogeneou
 
 The phantom stores anatomy in one `uint8` structure-label volume with the same `[z,y,x]` shape as its density volume: 0 denotes normal tissue, 1 the target, and 2 the illustrative avoidance region. Boolean target and avoidance masks are derived from those label values. The optimization example uses a reproducible randomly lobulated synthetic target (`target_shape=random_lobulated`, seed `20261204`) to demonstrate that the target need not be a sphere. The target is an input mask; the fitting method does not assume a fixed tumor location or shape.
 
-For each beam, the 3D target voxel centers are transformed into that beam's BEV coordinates. The occupied BEV bixels form that beam's fluence support. Each initial fluence map is 1 inside its projected support and 0 outside; optimization is constrained to the same support and enforces nonnegative fluence by projection. This couples aperture shape to the supplied target mask. It is a simple geometric demonstration, not a clinical aperture-design method.
+For each beam, the 3D target voxel centers are transformed into that beam's BEV coordinates. The occupied BEV bixels form that beam's fluence support. Each initial 128 × 128 fluence map is 1 inside its projected support and 0 outside; optimization is constrained to the same support and enforces nonnegative fluence by projection. This couples aperture shape to the supplied target mask. The synthetic target mask is shown in `../Geometry/results/target_mask_visualization.png`. This is a simple geometric demonstration, not a clinical aperture-design method.
 
 The prescription is 10 relative surrogate units in the target and 0 elsewhere. It is not Gy and is not a clinical prescription. For the four concatenated maps `f`, the script minimizes
 
@@ -18,38 +18,41 @@ with additional zero support outside each beam's target projection. `W` assigns 
 
 ## Reproduce the three optimizer runs
 
-All three primary runs use 250 iterations: projected FISTA with backtracking; full-batch SGD without momentum at learning rate 0.10; and full-batch SGD with momentum 0.90 at learning rate 0.10.
+All three primary runs use a 128 × 128 BEV fluence grid and 150 full-batch iterations: projected FISTA with backtracking; SGD without momentum at learning rate 0.10; and SGD with momentum 0.90 at learning rate 0.10. The patient dose grid remains 256³.
 
 ```bash
 python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
   --initial-fluence target_projection --fluence-amplitude 1 \
   --target-shape random_lobulated --target-seed 20261204 \
-  --target-dose 10 --alpha-non-target 20 --iterations 250 --optimizer fista \
+  --target-dose 10 --alpha-non-target 20 --iterations 150 \
+  --bev-samples-per-axis 128 --optimizer fista \
   --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/FISTA"
 
 python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
   --initial-fluence target_projection --fluence-amplitude 1 \
   --target-shape random_lobulated --target-seed 20261204 \
-  --target-dose 10 --alpha-non-target 20 --iterations 250 \
+  --target-dose 10 --alpha-non-target 20 --iterations 150 \
+  --bev-samples-per-axis 128 \
   --learning-rate 0.1 --optimizer sgd \
-  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD no momentum lr0.1 iter250"
+  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD no momentum lr0.1 iter150 bev128"
 
 python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
   --initial-fluence target_projection --fluence-amplitude 1 \
   --target-shape random_lobulated --target-seed 20261204 \
-  --target-dose 10 --alpha-non-target 20 --iterations 250 \
+  --target-dose 10 --alpha-non-target 20 --iterations 150 \
+  --bev-samples-per-axis 128 \
   --learning-rate 0.1 --momentum 0.9 --optimizer sgd \
-  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD momentum0.9 lr0.1 iter250"
+  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD momentum0.9 lr0.1 iter150 bev128"
 ```
 
 The new four-beam outputs are stored under `results/Constant Fluence Map_4 Beam/`; the old three-beam runs remain in their correctly labeled folder. Each optimizer folder contains an axial dose-distribution figure, objective convergence plot, four-beam geometry, initial/final BEV fluence maps, iteration CSV, settings JSON, and a local compressed array file. Large `.npz` arrays remain local and are excluded from Git; the tracked CSV, JSON, and figures provide the reproducible settings and reported results.
 
-| Optimizer | Learning rate | Objective, initial → final | Final target mean | Final target minimum |
-|---|---:|---:|---:|---:|
-| Projected FISTA | Backtracking | 1528.97 → 13.01 | 9.96 | 6.57 |
-| SGD, no momentum | 0.10 | 1528.97 → 13.04 | 9.96 | 6.58 |
-| SGD, momentum 0.90 | 0.10 | 1528.97 → 13.01 | 9.96 | 6.57 |
+| Optimizer | BEV map | Iterations | Learning rate | Objective, initial → final | Final target mean | Final target minimum |
+|---|---:|---:|---:|---:|---:|---:|
+| Projected FISTA | 128 × 128 | 150 | Backtracking | 1515.57 → 3.79 | 9.99 | 8.76 |
+| SGD, no momentum | 128 × 128 | 150 | 0.10 | 1515.57 → 5.13 | 9.97 | 8.22 |
+| SGD, momentum 0.90 | 128 × 128 | 150 | 0.10 | 1515.57 → 3.87 | 9.99 | 8.57 |
 
-The mean approaches the prescription, but the minimum remains below 10 because the objective penalizes average squared error rather than imposing a voxelwise coverage constraint. The no-momentum run at learning rate 0.50 was also evaluated separately and oscillated between the zero-fluence projection and an oversized update; its failed result is in `SGD no momentum lr0.5 iter250/` as a learning-rate control.
+The mean approaches the prescription, but the minimum remains below 10 because the objective penalizes average squared error rather than imposing a voxelwise coverage constraint. The no-momentum run at learning rate 0.50 was evaluated separately as an earlier 64 × 64, 250-iteration learning-rate control; it oscillated between the zero-fluence projection and an oversized update. Its results are in `SGD no momentum lr0.5 iter250/`.
 
 The forward model remains the repository's TMR-based discrete BEV-to-patient-grid transport operator. Outputs are relative surrogate dose, not calibrated dose or a clinical treatment plan. The avoidance label is not yet used as a separate OAR objective.
