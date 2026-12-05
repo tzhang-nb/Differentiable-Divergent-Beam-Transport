@@ -1,60 +1,55 @@
-# Full-grid fluence fitting
+# Fluence fitting
 
-This folder documents the three-beam water-phantom fluence-fitting example. The optimization updates three independent BEV fluence maps using full-grid dose evaluations on the 256³ patient grid. The illustrative OAR mask is not assigned a separate objective term.
+This study fits four beam-specific BEV fluence maps on the full 256³ homogeneous-water phantom. The four source directions are AP, PA, left lateral, and right lateral, with a common SAD of 850 mm. In the project coordinate frame, +x is patient left, +y is posterior, and +z is superior. The labels describe synthetic anatomical directions; they are not clinical machine gantry-angle instructions.
 
-## Three coplanar beams: constant input fluence 2
+## General target and beam-specific aperture
 
-The three-beam setup uses three independent BEV fluence maps and sums their patient-grid doses. The patient-axis convention is `+x` = patient left (LR), `+y` = posterior (AP), and `+z` = superior (SI). All central axes lie in the LR–SI (`x`–`z`) plane, with directions toward isocenter at 0°, 120°, and 240° about the AP (`y`) axis. Each source is 850 mm from isocenter. This is a synthetic coplanar geometry, not a clinical AP/PA/LR four-beam arrangement or a gantry-angle prescription.
+The phantom stores anatomy in one `uint8` structure-label volume with the same `[z,y,x]` shape as its density volume: 0 denotes normal tissue, 1 the target, and 2 the illustrative avoidance region. Boolean target and avoidance masks are derived from those label values. The optimization example uses a reproducible randomly lobulated synthetic target (`target_shape=random_lobulated`, seed `20261204`) to demonstrate that the target need not be a sphere. The target is an input mask; the fitting method does not assume a fixed tumor location or shape.
 
-Each BEV map is a top-hat open field: fluence is 2 for BEV bixel centers with `|u|, |v| ≤ 100 mm` and 0 outside. The radial support is extended to 600–1150 mm so it covers all three beams' intersections with the phantom.
+For each beam, the 3D target voxel centers are transformed into that beam's BEV coordinates. The occupied BEV bixels form that beam's fluence support. Each initial fluence map is 1 inside its projected support and 0 outside; optimization is constrained to the same support and enforces nonnegative fluence by projection. This couples aperture shape to the supplied target mask. It is a simple geometric demonstration, not a clinical aperture-design method.
 
-Run the baseline calculation with:
+The prescription is 10 relative surrogate units in the target and 0 elsewhere. It is not Gy and is not a clinical prescription. For the four concatenated maps `f`, the script minimizes
+
+$$
+F(f)=\frac{1}{2}(B_hf-d_p)^T W(B_hf-d_p),\qquad f\geq0,
+$$
+
+with additional zero support outside each beam's target projection. `W` assigns total region weights `alpha_T=60` and `alpha_N=20`, each divided by the corresponding voxel count. The regularization coefficient is `lambda=0`, so the regularizer is inactive. The OAR label remains illustrative and has no separate penalty term in this experiment.
+
+## Reproduce the three optimizer runs
+
+All three primary runs use 250 iterations: projected FISTA with backtracking; full-batch SGD without momentum at learning rate 0.10; and full-batch SGD with momentum 0.90 at learning rate 0.10.
 
 ```bash
-python "./Fluence Fitting/run_fluence_fitting.py" --beam-setup coplanar3 --initial-fluence uniform --fluence-amplitude 2 --optimizer none
+python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
+  --initial-fluence target_projection --fluence-amplitude 1 \
+  --target-shape random_lobulated --target-seed 20261204 \
+  --target-dose 10 --alpha-non-target 20 --iterations 250 --optimizer fista \
+  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/FISTA"
+
+python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
+  --initial-fluence target_projection --fluence-amplitude 1 \
+  --target-shape random_lobulated --target-seed 20261204 \
+  --target-dose 10 --alpha-non-target 20 --iterations 250 \
+  --learning-rate 0.1 --optimizer sgd \
+  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD no momentum lr0.1 iter250"
+
+python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
+  --initial-fluence target_projection --fluence-amplitude 1 \
+  --target-shape random_lobulated --target-seed 20261204 \
+  --target-dose 10 --alpha-non-target 20 --iterations 250 \
+  --learning-rate 0.1 --momentum 0.9 --optimizer sgd \
+  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD momentum0.9 lr0.1 iter250"
 ```
 
-Results are saved under `results/coplanar3_uniform_fluence_amplitude2/`. The folder contains separate and summed dose distributions, the three input fluence maps, a beam-geometry diagram, and a settings/summary file. In the existing illustrative target-mask region, the individual beam mean doses were 1.33, 1.38, and 1.38 relative surrogate units, summing to 4.09.
+The new four-beam outputs are stored under `results/Constant Fluence Map_4 Beam/`; the old three-beam runs remain in their correctly labeled folder. Each optimizer folder contains an axial dose-distribution figure, objective convergence plot, four-beam geometry, initial/final BEV fluence maps, iteration CSV, settings JSON, and a local compressed array file. Large `.npz` arrays remain local and are excluded from Git; the tracked CSV, JSON, and figures provide the reproducible settings and reported results.
 
-## Three-beam fluence fitting
+| Optimizer | Learning rate | Objective, initial → final | Final target mean | Final target minimum |
+|---|---:|---:|---:|---:|
+| Projected FISTA | Backtracking | 1528.97 → 13.01 | 9.96 | 6.57 |
+| SGD, no momentum | 0.10 | 1528.97 → 13.04 | 9.96 | 6.58 |
+| SGD, momentum 0.90 | 0.10 | 1528.97 → 13.01 | 9.96 | 6.57 |
 
-For the three-beam setup, `f` denotes the concatenation of all three BEV fluence maps, and `B_h` denotes the corresponding combined discrete dose operator. The objective is written in the requested form:
+The mean approaches the prescription, but the minimum remains below 10 because the objective penalizes average squared error rather than imposing a voxelwise coverage constraint. The no-momentum run at learning rate 0.50 was also evaluated separately and oscillated between the zero-fluence projection and an oversized update; its failed result is in `SGD no momentum lr0.5 iter250/` as a learning-rate control.
 
-$$
-\underset{f}{\min}\quad F(f)=\frac{1}{2}(B_hf-d_p)^T W(B_hf-d_p)+\frac{\lambda}{2}\||\nabla f\||_2^2,\\
-\text{s.t.}\quad f\ge 0.
-$$
-
-The diagonal weights are defined by target and non-target membership:
-
-$$
-W_{ii}=\begin{cases}
-\alpha_T/|T|,&i\in T,\\
-\alpha_N/|N|,&i\in N.
-\end{cases}
-$$
-
-Here, `T` is the target voxel set and `N` is the non-target patient voxel set. The prescription vector `d_p` is 4.50 relative surrogate units in the target and zero elsewhere. For the reported run, α_T = 60, α_N = 20, and λ = 0, so the regularization term is inactive. The displayed gradient-regularization form documents the intended objective; the current script's optional nonzero fluence regularizer is an L2 penalty on `f`, so it would need to be changed before running with λ > 0 to match the displayed gradient penalty. Nonnegativity is enforced after each update by projection (`clamp_min(0)`).
-
-Starting from the three uniform BEV maps at amplitude 2, all maps were optimized jointly against summed dose on the full patient grid using projected FISTA with quadratic backtracking and restart, with a 250-iteration limit. The objective decreased from 108.66 to 1.50 and reached a near-flat plateau well before the iteration limit. The optimized target mean was 4.49 (minimum 4.14, 10th percentile 4.43), compared with the initial target mean of 4.09. Non-target RMS dose decreased from 3.22 to 0.37. The mean target dose is close to prescription, but the minimum target dose remains below it; the prescription is not a voxelwise constraint. Dose values are relative surrogate units and are not calibrated to Gy.
-
-Run this case with:
-
-```bash
-python "./Fluence Fitting/run_fluence_fitting.py" --beam-setup coplanar3 --initial-fluence uniform --fluence-amplitude 2 --target-dose 4.5 --alpha-non-target 20 --iterations 250 --optimizer fista
-```
-
-Results are saved in `results/coplanar3_uniform_alphaN_20_amplitude2_rx4p5_iter250_projected_fista/`, including the dose distribution, all three before/after fluence maps, objective convergence, iteration history, arrays, and run summary.
-
-The same three-beam case was also run with full-batch `torch.optim.SGD` without momentum, using learning rate 0.70 and 250 iterations. The initial fluence, prescription, and weights were unchanged. This learning rate is too large for stable progress in this setup: the objective rises from 108.66 at initialization, then alternates between roughly 465 and 756, while target mean dose alternates between roughly 0.70 and 9.10. The final saved iterate has objective 465.46, target mean 0.70, and non-target RMS 0.52. This is an oscillatory, non-converged run and is substantially worse than FISTA. Results are in `results/Constant Fluence Map_3 Beam/SGD lr0.7 iter250/`.
-
-## Outputs
-
-- `results/dose_distribution.png`: initial and optimized dose on the near-central x–z slice, with the target boundary.
-- `results/objective_convergence.png`: unnormalized total objective for optimization runs.
-- `results/optimization_history.csv`: per-iteration loss and target dose summary for optimization runs.
-- `results/fluence_fitting_arrays.npz`: initial/final fluence and full dose arrays, target mask, and coordinate axes.
-- `results/settings_and_summary.json`: run configuration and dose summaries.
-- `results/coplanar3_uniform_fluence_amplitude2/beam_geometry.png`: source locations, 120° coplanar spacing, central axes, and field-edge rays for the three-beam baseline.
-
-The target and OAR are illustrative geometric masks from the existing geometry module. The dose output retains the lab-table model's relative scale; it is not calibrated to Gy. A zero prescription outside the target is a penalty target.
+The forward model remains the repository's TMR-based discrete BEV-to-patient-grid transport operator. Outputs are relative surrogate dose, not calibrated dose or a clinical treatment plan. The avoidance label is not yet used as a separate OAR objective.

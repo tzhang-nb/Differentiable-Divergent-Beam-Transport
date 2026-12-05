@@ -43,8 +43,8 @@ The reciprocal `1/J` is the corresponding geometric factor. It accounts for the 
 - **Patient grid:** 256 mm cubic volume, 1 mm isotropic spacing (`256³` voxel centers), with edges `[-128,128)` mm; reference SAD is 850 mm.
 - **Water phantom:** uniform relative density 1.
 - **Layered slab phantom:** layers extend across the transverse section and vary along `z`; sequence and synthetic coefficients are listed in [`layers.csv`](../TMR%20Transport/results/lab_6x/layers.csv). These are not CT-derived or calibrated tissue densities.
-- **Illustrative masks:** target sphere centered at `(0,0,15)` mm, radius 15 mm; avoidance sphere centered at `(25,0,5)` mm, radius 8 mm. They are voxel-center masks and do not alter density.
-- **Three-beam fitting setup:** beam axes at 0°, 120°, and 240° about `y`, in the LR–SI plane. This equal-spacing arrangement is a synthetic algorithm study, not a clinical gantry prescription.
+- **Structure representation:** one `uint8` label volume, with 0 for normal tissue, 1 for target, and 2 for illustrative avoidance/OAR. Target and avoidance masks are derived by testing these label values; the label volume has the same `[z,y,x]` shape as density and does not alter density. The geometry default target is a sphere centered at `(0,0,15)` mm, radius 15 mm; the default avoidance sphere is centered at `(25,0,5)` mm, radius 8 mm. Fluence fitting can instead use a reproducible synthetic irregular target generated from a seed.
+- **Four-field fitting setup:** AP, PA, left-lateral, and right-lateral source directions. These synthetic directions follow the project anatomical axes and are not clinical machine gantry instructions. For each beam, target voxel centers are mapped through the inverse BEV transform; the occupied BEV bixels define the fluence-map support.
 
 Transport, discrete-transpose verification, and fluence fitting use the water phantom; the layered phantom is used for transport studies. The geometry and sampling details for each study are summarized in the [repository README](../README.md).
 

@@ -1,0 +1,114 @@
+{
+  "optimizer": "torch.optim.SGD; full batch; momentum=0; dampening=0",
+  "beam_setup": "four_field_box",
+  "beam_count": 4,
+  "beam_rotations_deg_axis": [
+    [
+      -90.0,
+      "x"
+    ],
+    [
+      90.0,
+      "x"
+    ],
+    [
+      -90.0,
+      "y"
+    ],
+    [
+      90.0,
+      "y"
+    ]
+  ],
+  "beam_axis_directions_xyz": [
+    [
+      0.0,
+      1.0,
+      6.123233995736766e-17
+    ],
+    [
+      0.0,
+      -1.0,
+      6.123233995736766e-17
+    ],
+    [
+      -1.0,
+      0.0,
+      6.123233995736766e-17
+    ],
+    [
+      1.0,
+      0.0,
+      6.123233995736766e-17
+    ]
+  ],
+  "iterations": 250,
+  "learning_rate": 0.5,
+  "momentum": 0.0,
+  "dampening": 0.0,
+  "fluence_constraint": "f >= 0 and zero outside projected target support; projected after every update",
+  "initial_fluence": "target_projection fluence on the 64 x 64 BEV grid, restricted to projected target support",
+  "uniform_fluence_amplitude": null,
+  "uniform_open_field_aperture_uv_mm": null,
+  "target_prescription_relative_surrogate": 10.0,
+  "non_target_prescription_relative_surrogate": 0.0,
+  "alpha_target": 60.0,
+  "alpha_non_target": 20.0,
+  "fluence_l2_regularization": 0.0,
+  "patient_grid_shape_zyx": [
+    256,
+    256,
+    256
+  ],
+  "patient_spacing_mm": 1.0,
+  "fluence_shape_beam_vu": [
+    4,
+    64,
+    64
+  ],
+  "bev_edges_uv_mm": [
+    -160.0,
+    160.0
+  ],
+  "radial_edges_mm": [
+    600.0,
+    1150.0
+  ],
+  "radial_step_mm": 1.0,
+  "density_integration_step_mm": 0.5,
+  "sad_mm": 850.0,
+  "phantom": "homogeneous water with uint8 structure labels (0 normal, 1 target, 2 avoidance)",
+  "target_shape": "random_lobulated",
+  "target_seed": 20261204,
+  "fluence_aperture_definition": "BEV bixels hit by projecting target voxel centers through each beam inverse geometry",
+  "fluence_support_bixel_count_per_beam": [
+    24,
+    24,
+    20,
+    20
+  ],
+  "target_voxel_count": 5984,
+  "non_target_voxel_count": 16771232,
+  "illustrative_mask_dose_baseline": {
+    "mean": 2.8639990923835508,
+    "minimum": 1.743942674194864,
+    "maximum": 2.9149909890165464,
+    "p10": 2.8769709928144507,
+    "p90": 2.912937107021134
+  },
+  "target_dose_optimized": {
+    "mean": 0.0,
+    "minimum": 0.0,
+    "maximum": 0.0,
+    "p10": 0.0,
+    "p90": 0.0
+  },
+  "non_target_rms_initial": 0.17841538257430517,
+  "non_target_rms_optimized": 0.0,
+  "per_beam_dose_mean_in_illustrative_mask": null,
+  "initial_objective": 1528.969602008532,
+  "final_objective": 3000.0,
+  "dose_scale": "relative surrogate output; no Gy calibration established",
+  "warning": "Relative dose surrogate; not calibrated to Gy and not clinical treatment planning.",
+  "initial_fluence_amplitude": 1.0
+}

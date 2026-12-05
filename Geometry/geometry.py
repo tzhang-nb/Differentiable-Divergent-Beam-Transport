@@ -15,12 +15,16 @@ It computes geometry and path lengths, not measured-TMR dose or its adjoint.
 """
 from dataclasses import dataclass
 import math
+import random
 import torch
 
 DTYPE = torch.float64
 DEFAULT_SAD_MM = 850.0
 DEFAULT_PHANTOM_SIDE_MM = 256.0
 DEFAULT_VOXEL_SPACING_MM = 1.0
+LABEL_NORMAL = 0
+LABEL_TARGET = 1
+LABEL_AVOIDANCE = 2
 
 
 def tensor(value):
@@ -159,14 +163,24 @@ class Phantom:
     """Voxelized synthetic density and region labels, with isotropic spacing.
 
     rho_rel contains dimensionless relative density, not CT numbers.
-    target/avoidance are Boolean [z, y, x] masks for illustration only.
+    structure_labels is a uint8 [z,y,x] label map: 0 normal tissue,
+    1 target, and 2 illustrative avoidance region.
     lower_xyz is the lower cell boundary, not the first cell center.
     """
     rho_rel: torch.Tensor  # [z,y,x], piecewise-constant cell values
     lower_xyz: torch.Tensor
     spacing_mm: float
-    target: torch.Tensor
-    avoidance: torch.Tensor
+    structure_labels: torch.Tensor  # [z,y,x], uint8
+
+    @property
+    def target(self):
+        """Boolean target mask derived from the shared multi-label volume."""
+        return self.structure_labels == LABEL_TARGET
+
+    @property
+    def avoidance(self):
+        """Boolean avoidance mask derived from the shared multi-label volume."""
+        return self.structure_labels == LABEL_AVOIDANCE
 
     @property
     def upper_xyz(self):
@@ -194,11 +208,14 @@ class Phantom:
 
 
 def make_phantom(with_slab=False, side_mm=DEFAULT_PHANTOM_SIDE_MM,
-                 spacing_mm=DEFAULT_VOXEL_SPACING_MM):
+                 spacing_mm=DEFAULT_VOXEL_SPACING_MM, target_shape='sphere',
+                 target_seed=20261204):
     """Create the 256 mm literature-aligned grid with 1 mm voxels by default.
 
     These are test coefficients, not a patient CT-to-density calibration.
-    Target/avoidance masks are illustrative and do not specify a clinical plan.
+    Structure labels are illustrative and do not specify a clinical plan.
+    target_shape may be 'sphere' (the geometry-study default) or
+    'random_lobulated' (a reproducible synthetic optimization target).
     The default dimensions match the homogeneous-water grid reported for
     commissioning and homogeneous-media tests in Lu and Chen (2010). Smaller
     verification fixtures should pass side_mm and spacing_mm explicitly.
@@ -206,6 +223,8 @@ def make_phantom(with_slab=False, side_mm=DEFAULT_PHANTOM_SIDE_MM,
     if (not math.isfinite(side_mm) or side_mm <= 0
             or not math.isfinite(spacing_mm) or spacing_mm <= 0):
         raise ValueError("Phantom side and voxel spacing must be finite and positive.")
+    if target_shape not in {'sphere', 'random_lobulated'}:
+        raise ValueError("target_shape must be 'sphere' or 'random_lobulated'.")
     count = round(side_mm / spacing_mm)
     if count < 1 or not math.isclose(count * spacing_mm, side_mm, rel_tol=0, abs_tol=1e-10):
         raise ValueError("Phantom side must be an integer multiple of voxel spacing.")
@@ -219,10 +238,31 @@ def make_phantom(with_slab=False, side_mm=DEFAULT_PHANTOM_SIDE_MM,
     if with_slab:
         slab_layers = (axis >= -10) & (axis < 10)
         rho[slab_layers] = 2.0
-    # Spherical region labels do not alter density or prescribe a dose.
-    target = x**2 + y**2 + (z - 15)**2 <= 15**2
+    # A single uint8 label volume represents multiple mutually exclusive
+    # regions; masks are derived from its label values when needed.
+    labels = torch.zeros((count, count, count), dtype=torch.uint8)
+    if target_shape == 'sphere':
+        target = x**2 + y**2 + (z - 15)**2 <= 15**2
+    else:
+        # Synthetic irregular target: an ellipsoidal core plus overlapping
+        # random lobes. A local RNG and recorded seed make the shape repeatable.
+        target = (x / 13.0)**2 + (y / 11.0)**2 + ((z - 15.0) / 10.0)**2 <= 1.0
+        rng = random.Random(int(target_seed))
+        for _ in range(6):
+            cx = rng.uniform(-5.0, 5.0)
+            cy = rng.uniform(-4.5, 4.5)
+            cz = 15.0 + rng.uniform(-4.0, 4.0)
+            rx = rng.uniform(3.5, 5.5)
+            ry = rng.uniform(3.0, 5.0)
+            rz = rng.uniform(3.0, 4.5)
+            lobe = ((x - cx) / rx)**2 + ((y - cy) / ry)**2 + ((z - cz) / rz)**2 <= 1.0
+            target |= lobe
     avoidance = (x - 25)**2 + y**2 + (z - 5)**2 <= 8**2
-    return Phantom(rho, tensor([lower] * 3), spacing, target, avoidance)
+    labels[target] = LABEL_TARGET
+    # The current illustrative regions are disjoint; preserve target labels
+    # if future test contours overlap.
+    labels[avoidance & ~target] = LABEL_AVOIDANCE
+    return Phantom(rho, tensor([lower] * 3), spacing, labels)
 
 
 def radiological_depth(beam, u, v, r_end, phantom, max_step_mm=1.0):

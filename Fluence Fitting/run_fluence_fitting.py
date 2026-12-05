@@ -4,9 +4,9 @@ Run from any directory:
     python ".../Fluence Fitting/run_fluence_fitting.py"
 
 The unknown is one 64 x 64 BEV fluence map per beam. Every optimization step
-evaluates the summed forward dose on the full 256^3 patient grid. The target is the spherical
-illustration defined in Geometry/geometry.py; all other patient voxels have a
-zero dose prescription. Dose values remain relative surrogate units, not Gy.
+evaluates the summed forward dose on the full 256^3 patient grid. Target masks
+are represented in a shared label volume; BEV support is projected from the
+three-dimensional target for each beam. Dose values remain relative surrogate units, not Gy.
 """
 from pathlib import Path
 import argparse
@@ -155,16 +155,17 @@ def plot_convergence(history):
 
 
 def plot_dose_distribution(initial_dose, optimized_dose, phantom):
-    """Compare initial and optimized dose on the near-central x-z slice."""
-    y_index = len(phantom.target[:, :, 0]) // 2
-    y_mm = -PATIENT_SIDE_MM / 2 + (y_index + 0.5) * PATIENT_SPACING_MM
-    target_slice = phantom.target[:, y_index, :].numpy()
+    """Compare dose on the axial plane through the target centroid."""
+    target_mask = phantom.target
+    target_indices = torch.nonzero(target_mask, as_tuple=False)
+    z_index = int(target_indices[:, 0].float().mean().round())
+    target_slice = target_mask[z_index, :, :].numpy()
     x = -PATIENT_SIDE_MM / 2 + (np.arange(phantom.target.shape[2]) + 0.5) * PATIENT_SPACING_MM
-    z = -PATIENT_SIDE_MM / 2 + (np.arange(phantom.target.shape[0]) + 0.5) * PATIENT_SPACING_MM
+    y = -PATIENT_SIDE_MM / 2 + (np.arange(phantom.target.shape[1]) + 0.5) * PATIENT_SPACING_MM
     extent = [x[0] - PATIENT_SPACING_MM / 2, x[-1] + PATIENT_SPACING_MM / 2,
-              z[0] - PATIENT_SPACING_MM / 2, z[-1] + PATIENT_SPACING_MM / 2]
-    initial_slice = initial_dose[:, y_index, :].numpy()
-    optimized_slice = optimized_dose[:, y_index, :].numpy()
+              y[0] - PATIENT_SPACING_MM / 2, y[-1] + PATIENT_SPACING_MM / 2]
+    initial_slice = initial_dose[z_index, :, :].numpy()
+    optimized_slice = optimized_dose[z_index, :, :].numpy()
     color_max = max(float(initial_slice.max()), float(optimized_slice.max()))
 
     fig, axes = plt.subplots(1, 2, figsize=(12.4, 5.2), constrained_layout=True)
@@ -176,10 +177,10 @@ def plot_dose_distribution(initial_dose, optimized_dose, phantom):
     ):
         image = ax.imshow(field, origin='lower', extent=extent, aspect='equal',
                           cmap='inferno', vmin=0.0, vmax=color_max, interpolation='nearest')
-        ax.contour(x, z, target_slice, levels=[0.5], colors=[TEAL], linewidths=1.8)
+        ax.contour(x, y, target_slice, levels=[0.5], colors=[TEAL], linewidths=1.8)
         ax.set_title(title)
         ax.set_xlabel('Patient x (mm)')
-        ax.set_ylabel('Patient z (mm)')
+        ax.set_ylabel('Patient y / AP (mm; + = posterior)')
         ax.set_xlim(-128, 128)
         ax.set_ylim(-128, 128)
         images.append(image)
@@ -360,9 +361,64 @@ def plot_three_beam_geometry(beams, phantom):
     plt.close(fig)
 
 
-def run_projected_fista(models, initial_fluence, target_mask, target_count, non_target_count):
+def plot_four_field_geometry(beams, phantom, beam_labels):
+    """Draw the AP/PA and opposed lateral source arrangement in axial view."""
+    from matplotlib.patches import Rectangle
+
+    lower, upper = float(phantom.lower_xyz[0]), float(phantom.upper_xyz[0])
+    side = upper - lower
+    z_index = int(torch.nonzero(phantom.target, as_tuple=False)[:, 0].float().mean().round())
+    target_slice = phantom.target[z_index].numpy()
+    avoidance_slice = phantom.avoidance[z_index].numpy()
+    x = -side / 2 + (np.arange(target_slice.shape[1]) + 0.5) * phantom.spacing_mm
+    y = -side / 2 + (np.arange(target_slice.shape[0]) + 0.5) * phantom.spacing_mm
+    fig, axes = plt.subplots(1, 2, figsize=(13.0, 6.2),
+                             gridspec_kw={'width_ratios': [1.0, 1.15]})
+    overview, zoom = axes
+    for ax in axes:
+        ax.add_patch(Rectangle((lower, lower), side, side, facecolor='#F3F6F8',
+                               edgecolor='#536574', linewidth=1.5, zorder=0))
+        ax.contour(x, y, target_slice, levels=[0.5], colors=[TEAL], linewidths=1.8)
+        if avoidance_slice.any():
+            ax.contour(x, y, avoidance_slice, levels=[0.5], colors=[ORANGE],
+                       linewidths=1.5, linestyles='--')
+        ax.scatter([0], [0], marker='x', color=NAVY, s=55, zorder=6)
+        ax.set_aspect('equal')
+        ax.grid(True, color='#D7DEE4', linewidth=0.6, alpha=0.7)
+        ax.set_xlabel('Patient x / LR (mm; + = left)')
+        ax.set_ylabel('Patient y / AP (mm; + = posterior)')
+    colors = [NAVY, TEAL, ORANGE, '#7651A1']
+    for beam, label, color in zip(beams, beam_labels, colors):
+        source = beam.source.detach().cpu().numpy()
+        sx, sy = source[0], source[1]
+        overview.annotate('', xy=(0, 0), xytext=(sx, sy),
+                           arrowprops=dict(arrowstyle='-|>', color=color, lw=1.8), zorder=3)
+        overview.scatter([sx], [sy], marker='*', color=color, s=140, edgecolor='white',
+                          linewidth=0.5, zorder=5, label=f'{label} source')
+        direction = beam.es.detach().cpu().numpy()
+        interval = ray_box_interval(beam.source, torch.as_tensor(direction),
+                                    phantom.lower_xyz, phantom.upper_xyz)
+        if interval is not None:
+            entry, exit_ = interval
+            p0, p1 = source + entry * direction, source + exit_ * direction
+            zoom.annotate('', xy=(p1[0], p1[1]), xytext=(p0[0], p0[1]),
+                          arrowprops=dict(arrowstyle='-|>', color=color, lw=1.7), zorder=4)
+    overview.set_xlim(-1000, 1000)
+    overview.set_ylim(-1000, 1000)
+    overview.set_title('Four-field arrangement (SAD = 850 mm)')
+    overview.legend(loc='upper right', fontsize=8, framealpha=0.95)
+    zoom.set_xlim(-170, 170)
+    zoom.set_ylim(-170, 170)
+    zoom.set_title('Central axes through the phantom')
+    fig.suptitle('AP/PA and opposed left/right lateral fields', fontsize=15)
+    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.13, top=0.88, wspace=0.28)
+    fig.savefig(OUTPUT_DIR / 'beam_geometry.png', dpi=300)
+    plt.close(fig)
+
+
+def run_projected_fista(models, initial_fluence, support_masks, target_mask, target_count, non_target_count):
     """Projected FISTA with quadratic-majorization backtracking and restart."""
-    x = initial_fluence.detach().clone()
+    x = initial_fluence.detach().clone() * support_masks
     y = x.clone()
     momentum = 1.0
     lipschitz = 5.0  # Warm start based on the stable projected-SGD step size 0.2.
@@ -395,7 +451,7 @@ def run_projected_fista(models, initial_fluence, target_mask, target_count, non_
         local_lipschitz = lipschitz_guess
         while True:
             with torch.no_grad():
-                candidate = torch.clamp(base.detach() - grad / local_lipschitz, min=0.0)
+                candidate = torch.clamp(base.detach() - grad / local_lipschitz, min=0.0) * support_masks
                 delta = candidate - base.detach()
                 candidate_dose, candidate_value, target_loss, non_target_loss, fluence_loss = evaluate(
                     models, candidate, target_mask, target_count, non_target_count
@@ -430,7 +486,7 @@ def run_projected_fista(models, initial_fluence, target_mask, target_count, non_
 
         next_momentum = 0.5 * (1.0 + np.sqrt(1.0 + 4.0 * momentum * momentum))
         beta = (momentum - 1.0) / next_momentum
-        y = candidate + beta * (candidate - x)
+        y = (candidate + beta * (candidate - x)) * support_masks
         x = candidate.detach()
         x_value = float(value)
         momentum = next_momentum
@@ -455,10 +511,13 @@ def main():
     global OUTPUT_DIR, INITIAL_FLUENCE_NAME, ALPHA_NON_TARGET, ITERATIONS, LEARNING_RATE, TARGET_DOSE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        '--initial-fluence', choices=('cone', 'uniform'), default='cone',
+        '--initial-fluence', choices=('cone', 'uniform', 'target_projection'), default='cone',
         help='initial BEV fluence map; each run is saved in its own result folder',
     )
-    parser.add_argument('--beam-setup', choices=('single', 'orthogonal3', 'coplanar3'), default='single')
+    parser.add_argument('--beam-setup', choices=('single', 'orthogonal3', 'coplanar3', 'four_field_box'), default='single')
+    parser.add_argument('--target-shape', choices=('sphere', 'random_lobulated'), default='sphere')
+    parser.add_argument('--target-seed', type=int, default=20261204)
+    parser.add_argument('--output-dir', type=Path, default=None)
     parser.add_argument('--fluence-amplitude', type=float, default=1.0,
                         help='constant level used for uniform initial fluence')
     parser.add_argument(
@@ -495,6 +554,10 @@ def main():
         run_label = 'orthogonal3_' + run_label
         if args.beam_setup == 'coplanar3':
             run_label = 'coplanar3_' + run_label.removeprefix('orthogonal3_')
+    elif args.beam_setup == 'four_field_box':
+        run_label = 'four_field_box_' + run_label
+    if args.target_shape != 'sphere':
+        run_label += f'_{args.target_shape}_seed{args.target_seed}'
     if INITIAL_FLUENCE_NAME == 'uniform' and args.fluence_amplitude != 1.0:
         amp_label = f'{args.fluence_amplitude:g}'.replace('.', 'p')
         run_label += f'_amplitude{amp_label}'
@@ -512,7 +575,7 @@ def main():
         run_label += f'_momentum{momentum_label}'
     if args.optimizer == 'fista':
         run_label += '_projected_fista'
-    OUTPUT_DIR = RESULTS_DIR if args.alpha_non_target is None and args.iterations is None and INITIAL_FLUENCE_NAME == 'cone' else RESULTS_DIR / run_label
+    OUTPUT_DIR = args.output_dir if args.output_dir is not None else (RESULTS_DIR if args.alpha_non_target is None and args.iterations is None and INITIAL_FLUENCE_NAME == 'cone' else RESULTS_DIR / run_label)
 
     torch.set_num_threads(TORCH_THREADS)
     torch.manual_seed(20261119)
@@ -524,6 +587,8 @@ def main():
         with_slab=False,
         side_mm=PATIENT_SIDE_MM,
         spacing_mm=PATIENT_SPACING_MM,
+        target_shape=args.target_shape,
+        target_seed=args.target_seed,
     )
     target_mask = phantom.target
     target_count = int(target_mask.sum())
@@ -538,17 +603,42 @@ def main():
         # All axes lie in x-z and point to isocenter at 0, 120, and 240 degrees.
         beam_specs = [(0.0, 'y'), (120.0, 'y'), (240.0, 'y')]
         beam_labels = ['Beam 1 (0°)', 'Beam 2 (120°)', 'Beam 3 (240°)']
+    elif args.beam_setup == 'four_field_box':
+        # +x = left, +y = posterior: AP, PA and opposed lateral sources.
+        beam_specs = [(-90.0, 'x'), (90.0, 'x'), (-90.0, 'y'), (90.0, 'y')]
+        beam_labels = ['AP', 'PA', 'Left lateral', 'Right lateral']
     else:
         beam_specs = [(0.0, 'y')]
         beam_labels = ['Beam 1 (+z)']
     # Oblique coplanar beams can intersect the phantom near its corners at
     # shorter source distances than the original central-axis setup.
-    run_radial_edges_mm = (600.0, 1150.0) if args.beam_setup in ('orthogonal3', 'coplanar3') else RADIAL_EDGES_MM
+    run_radial_edges_mm = (600.0, 1150.0) if args.beam_setup in ('orthogonal3', 'coplanar3', 'four_field_box') else RADIAL_EDGES_MM
     bev = make_bev_grid(run_radial_edges_mm)
     print(f'Precomputing {len(beam_specs)} fixed 256^3 forward model(s)...', flush=True)
     models = [ForwardModel(Beam(sad_mm=SAD_MM, rotation_deg=angle, rotation_axis=axis),
                            phantom, table, bev, DENSITY_STEP_MM)
               for angle, axis in beam_specs]
+
+    # Project the three-dimensional target voxel centers onto every beam's BEV
+    # plane. The resulting silhouette defines the feasible bixels per beam.
+    target_indices = torch.nonzero(target_mask, as_tuple=False)
+    x_axis = phantom.lower_xyz[0] + (torch.arange(phantom.rho_rel.shape[2], dtype=DTYPE) + 0.5) * phantom.spacing_mm
+    y_axis = phantom.lower_xyz[1] + (torch.arange(phantom.rho_rel.shape[1], dtype=DTYPE) + 0.5) * phantom.spacing_mm
+    z_axis = phantom.lower_xyz[2] + (torch.arange(phantom.rho_rel.shape[0], dtype=DTYPE) + 0.5) * phantom.spacing_mm
+    target_xyz = torch.stack((x_axis[target_indices[:, 2]], y_axis[target_indices[:, 1]],
+                              z_axis[target_indices[:, 0]]), dim=1)
+    support_masks = []
+    for model in models:
+        bev_xy = model.beam.inverse(target_xyz)[:, :2]
+        iu = torch.floor((bev_xy[:, 0] + BEV_EDGE_MM) / (2 * BEV_EDGE_MM) * BEV_SAMPLES_PER_AXIS).long()
+        iv = torch.floor((bev_xy[:, 1] + BEV_EDGE_MM) / (2 * BEV_EDGE_MM) * BEV_SAMPLES_PER_AXIS).long()
+        valid = (iu >= 0) & (iu < BEV_SAMPLES_PER_AXIS) & (iv >= 0) & (iv < BEV_SAMPLES_PER_AXIS)
+        support = torch.zeros((BEV_SAMPLES_PER_AXIS, BEV_SAMPLES_PER_AXIS), dtype=torch.bool)
+        support[iv[valid], iu[valid]] = True
+        support_masks.append(support)
+    projected_support_masks = torch.stack(support_masks)
+    support_masks = (projected_support_masks if INITIAL_FLUENCE_NAME == 'target_projection'
+                     else torch.ones_like(projected_support_masks))
 
     # Start from the selected fluence pattern sampled on BEV cell centers.
     with torch.no_grad():
@@ -556,14 +646,17 @@ def main():
         for model in models:
             if INITIAL_FLUENCE_NAME == 'cone':
                 beam_fluence = cone_fluence(model.u, model.v).clone()
-            else:
+            elif INITIAL_FLUENCE_NAME == 'uniform':
                 beam_fluence = args.fluence_amplitude * uniform_square_fluence(model.u, model.v)
+            else:
+                beam_fluence = args.fluence_amplitude * support_masks[len(initial_per_beam)].to(DTYPE)
+            beam_fluence *= support_masks[len(initial_per_beam)].to(DTYPE)
             initial_per_beam.append(beam_fluence)
         initial_fluence = torch.stack(initial_per_beam)
         initial_dose = total_dose(models, initial_fluence)
     if args.optimizer == 'fista':
         optimized_fluence, history = run_projected_fista(
-            models, initial_fluence, target_mask, target_count, non_target_count
+            models, initial_fluence, support_masks, target_mask, target_count, non_target_count
         )
         fluence = torch.nn.Parameter(optimized_fluence)
         optimizer_description = 'projected FISTA with quadratic backtracking and restart'
@@ -595,7 +688,7 @@ def main():
             objective.backward()
             optimizer.step()
             with torch.no_grad():
-                fluence.clamp_(min=0.0)
+                fluence.clamp_(min=0.0).mul_(support_masks)
             if iteration % 25 == 0 or iteration == ITERATIONS - 1:
                 print(f"iter={iteration:4d} F={history[-1]['objective']:.6e} "
                       f"target_mean={history[-1]['target_mean_dose']:.5f}", flush=True)
@@ -639,6 +732,8 @@ def main():
             plot_three_beam_geometry([model.beam for model in models], phantom)
     else:
         plot_dose_distribution(initial_dose, final_dose, phantom)
+    if args.beam_setup == 'four_field_box':
+        plot_four_field_geometry([model.beam for model in models], phantom, beam_labels)
     if history:
         plot_convergence(history)
     initial_label = ('cone input' if INITIAL_FLUENCE_NAME == 'cone'
@@ -656,6 +751,8 @@ def main():
         initial_dose_zyx=initial_dose.numpy(),
         optimized_dose_zyx=final_dose.numpy(),
         target_mask_zyx=target_mask.numpy(),
+        structure_labels_zyx=phantom.structure_labels.numpy(),
+        fluence_support_vu=support_masks.numpy(),
         x_mm=models[0].patient_grid.x.numpy(),
         y_mm=models[0].patient_grid.y.numpy(),
         z_mm=models[0].patient_grid.z.numpy(),
@@ -667,12 +764,13 @@ def main():
         'beam_rotations_deg_axis': [list(spec) for spec in beam_specs],
         'beam_axis_directions_xyz': [model.beam.es.tolist() for model in models],
         'iterations': None if args.optimizer == 'none' else ITERATIONS,
-        'learning_rate': None if args.optimizer == 'none' else LEARNING_RATE,
+        'learning_rate': LEARNING_RATE if args.optimizer == 'sgd' else None,
         'momentum': None if args.optimizer != 'sgd' else args.momentum,
         'dampening': None if args.optimizer != 'sgd' else 0.0,
         'fluence_constraint': ('initial fluence is nonnegative by construction; no optimization'
-                               if args.optimizer == 'none' else 'f >= 0, projected by clamp_min_(0)'),
-        'initial_fluence': f'{INITIAL_FLUENCE_NAME} fluence sampled on the 64 x 64 BEV grid',
+                               if args.optimizer == 'none' else 'f >= 0 and zero outside projected target support; projected after every update'),
+        'initial_fluence': f'{INITIAL_FLUENCE_NAME} fluence on the 64 x 64 BEV grid, restricted to projected target support',
+        'initial_fluence_amplitude': args.fluence_amplitude,
         'uniform_fluence_amplitude': args.fluence_amplitude if INITIAL_FLUENCE_NAME == 'uniform' else None,
         'uniform_open_field_aperture_uv_mm': [-100.0, 100.0] if INITIAL_FLUENCE_NAME == 'uniform' else None,
         'target_prescription_relative_surrogate': None if args.optimizer == 'none' else TARGET_DOSE,
@@ -688,7 +786,12 @@ def main():
         'radial_step_mm': RADIAL_STEP_MM,
         'density_integration_step_mm': DENSITY_STEP_MM,
         'sad_mm': SAD_MM,
-        'phantom': 'homogeneous water with existing illustrative target/avoidance labels',
+        'phantom': 'homogeneous water with uint8 structure labels (0 normal, 1 target, 2 avoidance)',
+        'target_shape': args.target_shape,
+        'target_seed': args.target_seed if args.target_shape == 'random_lobulated' else None,
+        'fluence_aperture_definition': ('BEV bixels hit by projecting target voxel centers through each beam inverse geometry'
+                                        if INITIAL_FLUENCE_NAME == 'target_projection' else 'support follows the selected legacy input fluence map'),
+        'fluence_support_bixel_count_per_beam': support_masks.sum(dim=(1, 2)).tolist(),
         'target_voxel_count': target_count,
         'non_target_voxel_count': non_target_count,
         'illustrative_mask_dose_baseline': summarize_region(initial_dose, target_mask),

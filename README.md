@@ -33,7 +33,7 @@ Thus, the AP axis is `y`, LR axis is `x`, and SI axis is `z`. These are the proj
 
 The main patient volume is a 256 mm cube with 1 mm isotropic spacing: 256³ voxel centers spanning physical edges [-128, 128) mm. The standard single-beam reference setup uses SAD = 850 mm and a reference plane at isocenter. The primary BEV sampling has 64 × 64 transverse cell centers over `u, v ∈ [-160, 160] mm` (5 mm spacing), and 350 radial centers over 700–1050 mm (1 mm spacing). The transverse/radial sampling values are numerical choices for this study, not clinical prescriptions.
 
-For the three-beam fitting demonstration, three synthetic coplanar beam axes are rotated about the AP (`y`) axis at 0°, 120°, and 240°, so the axes lie in the LR–SI (`x`–`z`) plane. 
+The fluence-fitting demonstration now uses four synthetic anatomical directions: AP, PA, left lateral, and right lateral. Their sources follow the project axes (`+x` = left, `+y` = posterior); these are illustrative source directions rather than clinical gantry-angle instructions.
 
 ### Two primary phantom configurations
 
@@ -42,14 +42,9 @@ Both primary phantoms use the same 256 mm cube, 1 mm patient-grid spacing, and S
 1. **Homogeneous water phantom:** relative density is 1 throughout the volume.
 2. **Layered slab phantom:** material layers are stacked along `z` and extend across the full transverse `x`–`y` cross-section. The sequence is A–M–B–M–L–M–B–A–B–M–A, with Codex-selected illustrative water-relative coefficients of 0.95 (adipose-like A), 1.00 (muscle-like M), 1.60 (bone-like B), and 0.30 (lung-like L). Layer thicknesses are recorded in [`layers.csv`](TMR%20Transport/results/lab_6x/layers.csv). These labels and coefficients are synthetic test settings, not calibrated tissue compositions or patient CT values. A smaller 100 mm water/slab fixture is retained for lightweight analytic checks.
 
-### Target and OAR masks
+### Target and OAR representation
 
-The geometry module defines 3D spherical Boolean masks by testing voxel-center coordinates `(x, y, z)` in the PVCS:
-
-- **Illustrative target:** $x^2+y^2+(z-15)^2\le15^2$ mm² (center (0, 0, 15) mm, radius 15 mm).
-- **Illustrative avoidance/OAR region:** $(x-25)^2+y^2+(z-5)^2\le8^2$ mm² (center (25, 0, 5) mm, radius 8 mm).
-
-These masks are geometric labels only. They do not change phantom density. The present fluence-fitting objective assigns the target its target prescription and treats all voxels outside the target—including the avoidance sphere—as non-target voxels; the avoidance mask does **not** yet have its own separate OAR weight or dose constraint in current test.
+The phantom carries one `uint8` structure-label volume with the same `[z,y,x]` dimensions as its density: 0 = normal tissue, 1 = target, and 2 = illustrative avoidance/OAR. Boolean masks are derived from these labels, so the representation can extend to more structures without a separate binary volume for each. The default geometry masks remain synthetic spheres; fluence fitting uses a reproducible randomly lobulated target to demonstrate arbitrary target shape. Neither labels nor masks change phantom density. The current objective treats all patient voxels outside the target as non-target; the OAR label has no separate penalty.
 
 ### Which phantom is used in each study?
 
@@ -59,7 +54,7 @@ These masks are geometric labels only. They do not change phantom density. The p
 | BEV sampling study | Water phantom; cone and radially modulated fluence inputs | Effect of transverse BEV resolution on dose/profile differences |
 | Primary discrete-transpose verification | Water phantom; cone input; BEV 64² | Manual `B_h^T y` versus autograd and explicit sparse-matrix transpose, for constant and smooth signed sensitivity fields `y` |
 | Supplementary transpose checks | Small water and slab fixtures | Matrix assembly and derivative checks |
-| Fluence fitting | Water phantom; multiple coplanar beams | Joint optimization of BEV fluence maps against the summed dose |
+| Fluence fitting | Water phantom; four AP/PA/lateral beams; target projected to each BEV plane | Joint optimization of target-supported BEV fluence maps against summed dose |
 
 The optimization and primary full-grid transpose verification are therefore water-phantom experiments. The layered phantom is used in forward-transport tests, not in those two main experiments.
 
@@ -87,7 +82,7 @@ On the full water phantom, the patient field has 16,777,216 samples and the BEV 
 
 ### Fluence fitting
 
-The current multiple-beam fitting example are performed using different optimizers in the water phantom. Objective function definition, optimization results and convergence analysis are illustrated in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
+The current four-field fitting example compares projected FISTA, full-batch SGD without momentum, and full-batch SGD with momentum. Objective definition, target-mask projection, settings, and results are documented in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
 
 ## Reproduction
 
@@ -101,9 +96,10 @@ cd "../Discrete Adjoint"
 python run_adjoint.py --bev-size 64
 
 cd "../Fluence Fitting"
-python run_fluence_fitting.py --beam-setup coplanar3 --initial-fluence uniform \
-  --fluence-amplitude 2 --target-dose 4.5 --alpha-non-target 20 \
-  --iterations 250 --optimizer fista
+python run_fluence_fitting.py --beam-setup four_field_box \
+  --initial-fluence target_projection --fluence-amplitude 1 \
+  --target-shape random_lobulated --target-seed 20261204 \
+  --target-dose 10 --alpha-non-target 20 --iterations 250 --optimizer fista
 ```
 
 The TMR transport run uses the included response-table files in [`TMR Transport/data/`](TMR%20Transport/data/README.md). The table interpretation and calibration limitations are documented there. Generated `.npz` arrays are excluded because of their size; reports, selected figures, and CSV/JSON summaries are included where available.
@@ -119,8 +115,3 @@ The TMR transport run uses the included response-table files in [`TMR Transport/
 7. PyTorch contributors. [`torch.nn.functional.grid_sample`](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.grid_sample.html). Official documentation.
 8. PyTorch contributors. [Gradcheck mechanics](https://docs.pytorch.org/docs/stable/notes/gradcheck.html). Official documentation.
 9. Lu W, Chen M. Fluence-convolution broad-beam (FCBB) dose calculation. *Physics in Medicine & Biology*. 2010;55(23):7211–7229. [https://doi.org/10.1088/0031-9155/55/23/003](https://doi.org/10.1088/0031-9155/55/23/003)
-
-Feedback from Dr. Lu:\
-(1) Consider using AP, LR direction, totally 4 beam for fluence fitting.(To be done)\
-(2) Adjust the fluence input value(current is 2)? Also the prescription value for tumor?(You could set input fluence=1 dp=100, to make it simplier like toy example, otherwise it needs to have a real meaning)\
-(3）**Adjust the fluence map, it should be projected from tumor to BEV plane to decide the shape of fluence map, also the definition of tumor is not general,you should know how to represent tumor in phantom. Basically U need to use a mask, using different bytes to represent different organ or target, cuz if using a binary mask u r gonna use a. lot of masks.**
