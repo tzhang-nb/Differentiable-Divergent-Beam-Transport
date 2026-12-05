@@ -416,6 +416,65 @@ def plot_four_field_geometry(beams, phantom, beam_labels):
     plt.close(fig)
 
 
+def plot_target_mask(phantom, seed):
+    """Show the synthetic 3D target in three orthogonal slices and 3D view."""
+    mask = phantom.target.numpy()
+    indices = np.argwhere(mask)
+    center = np.rint(indices.mean(axis=0)).astype(int)
+    zc, yc, xc = center
+    x = -PATIENT_SIDE_MM / 2 + (np.arange(mask.shape[2]) + 0.5) * PATIENT_SPACING_MM
+    y = -PATIENT_SIDE_MM / 2 + (np.arange(mask.shape[1]) + 0.5) * PATIENT_SPACING_MM
+    z = -PATIENT_SIDE_MM / 2 + (np.arange(mask.shape[0]) + 0.5) * PATIENT_SPACING_MM
+
+    # Surface voxels are those with at least one of six face-neighbors outside.
+    interior = (np.roll(mask, 1, axis=0) & np.roll(mask, -1, axis=0)
+                & np.roll(mask, 1, axis=1) & np.roll(mask, -1, axis=1)
+                & np.roll(mask, 1, axis=2) & np.roll(mask, -1, axis=2))
+    surface_zyx = np.argwhere(mask & ~interior)
+
+    fig = plt.figure(figsize=(12.0, 8.0), constrained_layout=True)
+    ax_axial = fig.add_subplot(2, 2, 1)
+    ax_coronal = fig.add_subplot(2, 2, 2)
+    ax_sagittal = fig.add_subplot(2, 2, 3)
+    ax_3d = fig.add_subplot(2, 2, 4, projection='3d')
+
+    ax_axial.imshow(mask[zc], origin='lower', extent=[x[0], x[-1], y[0], y[-1]],
+                    cmap='GnBu', interpolation='nearest', aspect='equal')
+    ax_axial.set_title(f'Axial slice (z = {z[zc]:.1f} mm)')
+    ax_axial.set_xlabel('Patient x / LR (mm)')
+    ax_axial.set_ylabel('Patient y / AP (mm)')
+
+    ax_coronal.imshow(mask[:, yc, :], origin='lower',
+                      extent=[x[0], x[-1], z[0], z[-1]],
+                      cmap='GnBu', interpolation='nearest', aspect='equal')
+    ax_coronal.set_title(f'Coronal slice (y = {y[yc]:.1f} mm)')
+    ax_coronal.set_xlabel('Patient x / LR (mm)')
+    ax_coronal.set_ylabel('Patient z / SI (mm)')
+
+    ax_sagittal.imshow(mask[:, :, xc], origin='lower',
+                       extent=[y[0], y[-1], z[0], z[-1]],
+                       cmap='GnBu', interpolation='nearest', aspect='equal')
+    ax_sagittal.set_title(f'Sagittal slice (x = {x[xc]:.1f} mm)')
+    ax_sagittal.set_xlabel('Patient y / AP (mm)')
+    ax_sagittal.set_ylabel('Patient z / SI (mm)')
+
+    ax_3d.scatter(x[surface_zyx[:, 2]], y[surface_zyx[:, 1]], z[surface_zyx[:, 0]],
+                  s=5, c=TEAL, alpha=0.55, linewidths=0, depthshade=False)
+    ax_3d.set_title('3D target surface voxels')
+    ax_3d.set_xlabel('x / LR (mm)')
+    ax_3d.set_ylabel('y / AP (mm)')
+    ax_3d.set_zlabel('z / SI (mm)')
+    ax_3d.set_box_aspect((1, 1, 1))
+    fig.suptitle('target mask')
+    save_path = OUTPUT_DIR.parent / 'target_mask_visualization.png'
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(save_path, dpi=280)
+    # Keep a canonical copy with the geometry results so the synthetic mask
+    # visualization is available independently of a particular optimizer run.
+    fig.savefig(GEOMETRY_DIR / 'results' / 'target_mask_visualization.png', dpi=280)
+    plt.close(fig)
+
+
 def run_projected_fista(models, initial_fluence, support_masks, target_mask, target_count, non_target_count):
     """Projected FISTA with quadratic-majorization backtracking and restart."""
     x = initial_fluence.detach().clone() * support_masks
@@ -590,6 +649,8 @@ def main():
         target_shape=args.target_shape,
         target_seed=args.target_seed,
     )
+    if args.target_shape == 'random_lobulated':
+        plot_target_mask(phantom, args.target_seed)
     target_mask = phantom.target
     target_count = int(target_mask.sum())
     non_target_count = int(target_mask.numel() - target_count)

@@ -244,18 +244,28 @@ def make_phantom(with_slab=False, side_mm=DEFAULT_PHANTOM_SIDE_MM,
     if target_shape == 'sphere':
         target = x**2 + y**2 + (z - 15)**2 <= 15**2
     else:
-        # Synthetic irregular target: an ellipsoidal core plus overlapping
-        # random lobes. A local RNG and recorded seed make the shape repeatable.
-        target = (x / 13.0)**2 + (y / 11.0)**2 + ((z - 15.0) / 10.0)**2 <= 1.0
+        # Synthetic irregular target: a compact ellipsoidal core plus random
+        # lobes deliberately centered near/outside its boundary. A local RNG
+        # and recorded seed make the generated shape repeatable.
+        core_radii = (9.0, 8.0, 7.0)
+        target = ((x / core_radii[0])**2 + (y / core_radii[1])**2
+                  + ((z - 15.0) / core_radii[2])**2 <= 1.0)
         rng = random.Random(int(target_seed))
-        for _ in range(6):
-            cx = rng.uniform(-5.0, 5.0)
-            cy = rng.uniform(-4.5, 4.5)
-            cz = 15.0 + rng.uniform(-4.0, 4.0)
-            rx = rng.uniform(3.5, 5.5)
-            ry = rng.uniform(3.0, 5.0)
-            rz = rng.uniform(3.0, 4.5)
-            lobe = ((x - cx) / rx)**2 + ((y - cy) / ry)**2 + ((z - cz) / rz)**2 <= 1.0
+        for _ in range(8):
+            azimuth = rng.uniform(0.0, 2.0 * math.pi)
+            cos_polar = rng.uniform(-1.0, 1.0)
+            sin_polar = math.sqrt(1.0 - cos_polar**2)
+            direction = (sin_polar * math.cos(azimuth),
+                         sin_polar * math.sin(azimuth), cos_polar)
+            surface_denom = math.sqrt(sum(
+                (core_radii[i] * direction[i])**2 for i in range(3)
+            ))
+            center_scale = rng.uniform(0.82, 1.02)
+            cx = center_scale * core_radii[0]**2 * direction[0] / surface_denom
+            cy = center_scale * core_radii[1]**2 * direction[1] / surface_denom
+            cz = 15.0 + center_scale * core_radii[2]**2 * direction[2] / surface_denom
+            radius = rng.uniform(4.0, 6.0)
+            lobe = (x - cx)**2 + (y - cy)**2 + (z - cz)**2 <= radius**2
             target |= lobe
     avoidance = (x - 25)**2 + y**2 + (z - 5)**2 <= 8**2
     labels[target] = LABEL_TARGET

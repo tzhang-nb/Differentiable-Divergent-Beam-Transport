@@ -67,18 +67,15 @@ def main():
              for angle in (0.0, 120.0, 240.0)]
     fitting.plot_three_beam_geometry(beams, phantom_bounds)
 
-    # These two explanatory schematics are hand-authored PNGs without source
-    # plotting scripts in this checkout. Preserve their artwork and append the
-    # same coordinate convention in a high-resolution footer.
+    # The slab schematic is hand-authored. The target-mask figure is generated
+    # by Fluence Fitting/run_fluence_fitting.py and is not modified here.
     add_footer(RESULTS / 'slab_phantom_schematic.png',
         'Patient axes: +x = left (LR); +y = posterior (AP); +z = superior (SI).')
-    add_footer(RESULTS / 'target_oar_schematic.png',
-        'This x–z projection uses +x = patient left (LR), +z = superior (SI); +y = posterior (AP) is normal to the page.')
 
     print('Updated geometry figures:')
     for path in (RESULTS / 'divergence_literature_geometry.png',
                  RESULTS / 'slab_phantom_schematic.png',
-                 RESULTS / 'target_oar_schematic.png',
+                 RESULTS / 'target_mask_visualization.png',
                  FIT_RESULTS / 'beam_geometry.png'):
         print(path)
 
