@@ -12,12 +12,12 @@ The prescription is 10 relative surrogate units in the target and 0 elsewhere. F
 
 $$
 \begin{gathered}
-F(f) = \frac{1}{2}(B_h f - d_p)^T W (B_h f - d_p) + \frac{1}{2} \lVert \nabla f \rVert_2^2, \\
+F(f) = \frac{1}{2}(B_h f - d_p)^T W (B_h f - d_p) + \frac{\lambda}{2} \lVert \nabla f \rVert_2^2, \\
 \text{s.t.} \qquad f \geq 0,
 \end{gathered}
 $$
 
-with additional zero support outside each beam's target projection. `W` assigns total region weights `alpha_T=60` and `alpha_N=20`, each divided by the corresponding voxel count. The regularization coefficient is `lambda=0`, so the regularizer is inactive. The OAR label remains illustrative and has no separate penalty term in this experiment.
+with additional zero support outside each beam's target projection. `W` assigns total region weights `alpha_T=3` and `alpha_N=1`, each divided by the corresponding voxel count. The regularization coefficient is `lambda=0`, so the regularizer is inactive. The OAR label remains illustrative and has no separate penalty term in this experiment.
 
 The diagonal entries of the patient-voxel weight matrix are
 
@@ -34,41 +34,45 @@ Here, `N` includes all phantom voxels outside the target, including the illustra
 
 ## Reproduce the three optimizer runs
 
-All three primary runs use a 128 × 128 BEV fluence grid and 150 full-batch iterations: projected FISTA with backtracking; SGD without momentum at learning rate 0.10; and SGD with momentum 0.90 at learning rate 0.10. The patient dose grid remains 256³.
+All three primary runs use a 128 × 128 BEV fluence grid and 100 full-batch iterations, with `alpha_T=3` and `alpha_N=1`: projected FISTA with backtracking; SGD without momentum at learning rate 0.10; and SGD with momentum 0.90 at learning rate 0.10. The patient dose grid remains 256³.
 
 ```bash
 python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
   --initial-fluence target_projection --fluence-amplitude 1 \
   --target-shape random_lobulated --target-seed 20261204 \
-  --target-dose 10 --alpha-non-target 20 --iterations 150 \
+  --target-dose 10 --alpha-target 3 --alpha-non-target 1 --iterations 100 \
   --bev-samples-per-axis 128 --optimizer fista \
   --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/FISTA"
 
 python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
   --initial-fluence target_projection --fluence-amplitude 1 \
   --target-shape random_lobulated --target-seed 20261204 \
-  --target-dose 10 --alpha-non-target 20 --iterations 150 \
+  --target-dose 10 --alpha-target 3 --alpha-non-target 1 --iterations 100 \
   --bev-samples-per-axis 128 \
   --learning-rate 0.1 --optimizer sgd \
-  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD no momentum lr0.1 iter150 bev128"
+  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD no momentum lr0.1 iter100 bev128"
 
 python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
   --initial-fluence target_projection --fluence-amplitude 1 \
   --target-shape random_lobulated --target-seed 20261204 \
-  --target-dose 10 --alpha-non-target 20 --iterations 150 \
+  --target-dose 10 --alpha-target 3 --alpha-non-target 1 --iterations 100 \
   --bev-samples-per-axis 128 \
   --learning-rate 0.1 --momentum 0.9 --optimizer sgd \
-  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD momentum0.9 lr0.1 iter150 bev128"
+  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD momentum0.9 lr0.1 iter100 bev128"
 ```
+
+Run `python "Fluence Fitting/plot_optimizer_comparison.py"` to regenerate the combined objective plot saved in the FISTA folder.
 
 The four-beam outputs are stored under `results/Constant Fluence Map_4 Beam/`. Each optimizer folder contains an axial dose-distribution figure, objective convergence plot, four-beam geometry, initial/final BEV fluence maps, iteration CSV, settings JSON, and a local compressed array file. Large `.npz` arrays remain local and are excluded from Git; the tracked CSV, JSON, and figures provide the reproducible settings and reported results.
 
 | Optimizer | BEV map | Iterations | Learning rate | Objective, initial → final | Final target mean | Final target minimum |
 |---|---:|---:|---:|---:|---:|---:|
-| Projected FISTA | 128 × 128 | 150 | Backtracking | 1515.57 → 3.79 | 9.99 | 8.76 |
-| SGD, no momentum | 128 × 128 | 150 | 0.10 | 1515.57 → 5.13 | 9.97 | 8.22 |
-| SGD, momentum 0.90 | 128 × 128 | 150 | 0.10 | 1515.57 → 3.87 | 9.99 | 8.57 |
+| Projected FISTA | 128 × 128 | 100 | Backtracking | 75.78 → 0.26 | 10.00 | 8.21 |
+| SGD, no momentum | 128 × 128 | 100 | 0.10 | 75.78 → 8.40 | 7.89 | 4.20 |
+| SGD, momentum 0.90 | 128 × 128 | 100 | 0.10 | 75.78 → 0.47 | 9.93 | 7.35 |
 
-The mean approaches the prescription, but the minimum remains below 10 because the objective penalizes average squared error rather than imposing a voxelwise coverage constraint. The no-momentum run at learning rate 0.50 was evaluated separately as an earlier 64 × 64, 250-iteration learning-rate control; it oscillated between the zero-fluence projection and an oversized update. Its results are in `SGD no momentum lr0.5 iter250/`.
+FISTA and SGD with momentum approach the target mean within 100 iterations, while SGD without momentum remains below prescription at the same learning rate. The minimum dose remains below 10 because the objective penalizes average squared error rather than imposing a voxelwise coverage constraint. Because both region weights were scaled by the same factor (from 60/20 to 3/1), the relative target/non-target trade-off is unchanged. With no fluence regularization, this common scaling leaves the minimizer unchanged but scales the gradient and objective values; using the prior SGD learning rate of 0.10 therefore gives smaller SGD updates.
+
+The no-momentum run at learning rate 0.50 was evaluated separately as an earlier 64 × 64, 250-iteration learning-rate control; it oscillated between the zero-fluence projection and an oversized update. Its results are in `SGD no momentum lr0.5 iter250/`.
 
 

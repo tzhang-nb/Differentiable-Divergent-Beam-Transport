@@ -42,7 +42,7 @@
       6.123233995736766e-17
     ]
   ],
-  "iterations": 150,
+  "iterations": 100,
   "learning_rate": null,
   "momentum": null,
   "dampening": null,
@@ -53,8 +53,8 @@
   "uniform_open_field_aperture_uv_mm": null,
   "target_prescription_relative_surrogate": 10.0,
   "non_target_prescription_relative_surrogate": 0.0,
-  "alpha_target": 60.0,
-  "alpha_non_target": 20.0,
+  "alpha_target": 3.0,
+  "alpha_non_target": 1.0,
   "fluence_l2_regularization": 0.0,
   "patient_grid_shape_zyx": [
     256,
@@ -99,17 +99,17 @@
     "p90": 2.912539994679513
   },
   "target_dose_optimized": {
-    "mean": 9.987333463755984,
-    "minimum": 8.75598989205622,
-    "maximum": 10.676604537253606,
-    "p10": 9.901945572168195,
-    "p90": 10.086045394855622
+    "mean": 10.002269264073997,
+    "minimum": 8.20692113726359,
+    "maximum": 10.797281351448602,
+    "p10": 9.75884857308784,
+    "p90": 10.263212366538518
   },
   "non_target_rms_initial": 0.16171748846828796,
-  "non_target_rms_optimized": 0.5627336620973522,
+  "non_target_rms_optimized": 0.5439021513802226,
   "per_beam_dose_mean_in_illustrative_mask": null,
-  "initial_objective": 1515.568749132201,
-  "final_objective": 3.7895466114127396,
+  "initial_objective": 75.77843745661005,
+  "final_objective": 0.26182369897738456,
   "dose_scale": "relative surrogate output; no Gy calibration established",
   "warning": "Relative dose surrogate; not calibrated to Gy and not clinical treatment planning."
 }

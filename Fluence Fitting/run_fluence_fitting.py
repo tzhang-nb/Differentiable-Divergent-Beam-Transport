@@ -569,7 +569,7 @@ def run_projected_fista(models, initial_fluence, support_masks, target_mask, tar
 
 def main():
     """Run full-grid, full-batch projected SGD and save the two main figures."""
-    global OUTPUT_DIR, INITIAL_FLUENCE_NAME, ALPHA_NON_TARGET, ITERATIONS, LEARNING_RATE, TARGET_DOSE, BEV_SAMPLES_PER_AXIS
+    global OUTPUT_DIR, INITIAL_FLUENCE_NAME, ALPHA_TARGET, ALPHA_NON_TARGET, ITERATIONS, LEARNING_RATE, TARGET_DOSE, BEV_SAMPLES_PER_AXIS
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         '--initial-fluence', choices=('cone', 'uniform', 'target_projection'), default='cone',
@@ -587,6 +587,8 @@ def main():
         '--alpha-non-target', type=float, default=None,
         help='non-target objective weight; when set, saves to an alpha-specific folder',
     )
+    parser.add_argument('--alpha-target', type=float, default=ALPHA_TARGET,
+                        help='target objective weight')
     parser.add_argument('--target-dose', type=float, default=None,
                         help='uniform prescription within the illustrative target mask')
     parser.add_argument(
@@ -607,6 +609,7 @@ def main():
         ITERATIONS = args.iterations
     if args.learning_rate is not None:
         LEARNING_RATE = args.learning_rate
+    ALPHA_TARGET = args.alpha_target
     if args.bev_samples_per_axis < 1:
         parser.error('--bev-samples-per-axis must be a positive integer')
     BEV_SAMPLES_PER_AXIS = args.bev_samples_per_axis
