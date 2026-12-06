@@ -11,7 +11,7 @@ For each beam, the 3D target voxel centers are transformed into that beam's BEV 
 The prescription is 10 relative surrogate units in the target and 0 elsewhere. It is not Gy and is not a clinical prescription. For the four concatenated maps `f`, the script minimizes
 
 $$
-F(f)=\frac{1}{2}(B_hf-d_p)^T W(B_hf-d_p)+\frac{1}{2}\| \nabla f(x) \|_2
+F(f)=\frac{1}{2}(B_hf-d_p)^T W(B_hf-d_p)+\frac{1}{2}\| \nabla f \|_2^2, 
 s.t. \qquad f\geq0,
 $$
 
