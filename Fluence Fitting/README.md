@@ -8,7 +8,7 @@ The phantom stores anatomy in one `uint8` structure-label volume with the same `
 
 For each beam, the 3D target voxel centers are transformed into that beam's BEV coordinates. The occupied BEV bixels form that beam's fluence support. Each initial 128 × 128 fluence map is 1 inside its projected support and 0 outside; optimization is constrained to the same support and enforces nonnegative fluence by projection. This couples aperture shape to the supplied target mask. The synthetic target mask is shown in `../Geometry/results/target_mask_visualization.png`. This is a simple geometric demonstration, not a clinical aperture-design method.
 
-The prescription is 10 relative surrogate units in the target and 0 elsewhere. It is not Gy and is not a clinical prescription. For the four concatenated maps `f`, the script minimizes
+The prescription is 10 relative surrogate units in the target and 0 elsewhere. For the four concatenated maps `f`, the script minimizes
 
 $$
 \begin{gathered}
@@ -48,7 +48,7 @@ python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
   --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD momentum0.9 lr0.1 iter150 bev128"
 ```
 
-The new four-beam outputs are stored under `results/Constant Fluence Map_4 Beam/`; the old three-beam runs remain in their correctly labeled folder. Each optimizer folder contains an axial dose-distribution figure, objective convergence plot, four-beam geometry, initial/final BEV fluence maps, iteration CSV, settings JSON, and a local compressed array file. Large `.npz` arrays remain local and are excluded from Git; the tracked CSV, JSON, and figures provide the reproducible settings and reported results.
+The four-beam outputs are stored under `results/Constant Fluence Map_4 Beam/`. Each optimizer folder contains an axial dose-distribution figure, objective convergence plot, four-beam geometry, initial/final BEV fluence maps, iteration CSV, settings JSON, and a local compressed array file. Large `.npz` arrays remain local and are excluded from Git; the tracked CSV, JSON, and figures provide the reproducible settings and reported results.
 
 | Optimizer | BEV map | Iterations | Learning rate | Objective, initial → final | Final target mean | Final target minimum |
 |---|---:|---:|---:|---:|---:|---:|
@@ -58,4 +58,4 @@ The new four-beam outputs are stored under `results/Constant Fluence Map_4 Beam/
 
 The mean approaches the prescription, but the minimum remains below 10 because the objective penalizes average squared error rather than imposing a voxelwise coverage constraint. The no-momentum run at learning rate 0.50 was evaluated separately as an earlier 64 × 64, 250-iteration learning-rate control; it oscillated between the zero-fluence projection and an oversized update. Its results are in `SGD no momentum lr0.5 iter250/`.
 
-The forward model remains the repository's TMR-based discrete BEV-to-patient-grid transport operator. Outputs are relative surrogate dose, not calibrated dose or a clinical treatment plan. The avoidance label is not yet used as a separate OAR objective.
+
