@@ -11,7 +11,7 @@ For each beam, the 3D target voxel centers are transformed into that beam's BEV 
 The prescription is 10 relative surrogate units in the target and 0 elsewhere. It is not Gy and is not a clinical prescription. For the four concatenated maps `f`, the script minimizes
 
 $$
-F(f)=\frac{1}{2}(B_hf-d_p)^T W(B_hf-d_p)+\frac{1}{2}||\nabula f||^2_2,\qquad f\geq0,
+F(f)=\frac{1}{2}(B_hf-d_p)^T W(B_hf-d_p)+\frac{1}{2}|\nabla f|^2_2,\qquad f\geq0,
 $$
 
 with additional zero support outside each beam's target projection. `W` assigns total region weights `alpha_T=60` and `alpha_N=20`, each divided by the corresponding voxel count. The regularization coefficient is `lambda=0`, so the regularizer is inactive. The OAR label remains illustrative and has no separate penalty term in this experiment.
