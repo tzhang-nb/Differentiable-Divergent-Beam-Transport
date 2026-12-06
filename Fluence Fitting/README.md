@@ -50,7 +50,7 @@ python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
   --target-dose 10 --alpha-target 3 --alpha-non-target 1 --iterations 100 \
   --bev-samples-per-axis 128 \
   --learning-rate 0.1 --optimizer sgd \
-  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD no momentum lr0.1 iter100 bev128"
+  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD no momentum lr0.1"
 
 python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
   --initial-fluence target_projection --fluence-amplitude 1 \
@@ -58,7 +58,7 @@ python "Fluence Fitting/run_fluence_fitting.py" --beam-setup four_field_box \
   --target-dose 10 --alpha-target 3 --alpha-non-target 1 --iterations 100 \
   --bev-samples-per-axis 128 \
   --learning-rate 0.1 --momentum 0.9 --optimizer sgd \
-  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD momentum0.9 lr0.1 iter100 bev128"
+  --output-dir "Fluence Fitting/results/Constant Fluence Map_4 Beam/SGD momentum0.9 lr0.1"
 ```
 
 Run `python "Fluence Fitting/plot_optimizer_comparison.py"` to regenerate the combined objective plot saved in the FISTA folder.

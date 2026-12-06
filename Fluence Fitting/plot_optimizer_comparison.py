@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / 'results' / 'Constant Fluence Map_4 Beam'
 RUNS = (
     ('FISTA', 'FISTA', '#087F83'),
-    ('SGD', 'SGD no momentum lr0.1 iter100 bev128', '#E07A2D'),
-    ('SGD + momentum', 'SGD momentum0.9 lr0.1 iter100 bev128', '#506DAA'),
+    ('SGD', 'SGD no momentum lr0.1', '#E07A2D'),
+    ('SGD + momentum', 'SGD momentum0.9 lr0.1', '#506DAA'),
 )
 
 
