@@ -19,6 +19,19 @@ $$
 
 with additional zero support outside each beam's target projection. `W` assigns total region weights `alpha_T=60` and `alpha_N=20`, each divided by the corresponding voxel count. The regularization coefficient is `lambda=0`, so the regularizer is inactive. The OAR label remains illustrative and has no separate penalty term in this experiment.
 
+The diagonal entries of the patient-voxel weight matrix are
+
+$$
+W_{ii}=
+\begin{cases}
+\alpha_T/|T|, & i\in T,\\
+\alpha_N/|N|, & i\in N,
+\end{cases}
+\qquad N=\Omega\setminus T.
+$$
+
+Here, `N` includes all phantom voxels outside the target, including the illustrative avoidance region. The implementation evaluates the two masked sums directly rather than constructing `W` explicitly.
+
 ## Reproduce the three optimizer runs
 
 All three primary runs use a 128 × 128 BEV fluence grid and 150 full-batch iterations: projected FISTA with backtracking; SGD without momentum at learning rate 0.10; and SGD with momentum 0.90 at learning rate 0.10. The patient dose grid remains 256³.
