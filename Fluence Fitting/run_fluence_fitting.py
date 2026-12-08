@@ -175,14 +175,14 @@ def plot_dose_distribution(initial_dose, optimized_dose, phantom):
     for ax, field, title in zip(
         axes,
         (initial_slice, optimized_slice),
-        (f'Initial {INITIAL_FLUENCE_NAME} fluence', 'After optimization'),
+        ('Initial', 'After optimization'),
     ):
         image = ax.imshow(field, origin='lower', extent=extent, aspect='equal',
                           cmap='inferno', vmin=0.0, vmax=color_max, interpolation='nearest')
         ax.contour(x, y, target_slice, levels=[0.5], colors=[TEAL], linewidths=1.8)
         ax.set_title(title)
         ax.set_xlabel('Patient x (mm)')
-        ax.set_ylabel('Patient y / AP (mm; + = posterior)')
+        ax.set_ylabel('Patient y / AP (mm)')
         ax.set_xlim(-128, 128)
         ax.set_ylim(-128, 128)
         images.append(image)
