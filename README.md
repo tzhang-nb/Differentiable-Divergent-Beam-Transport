@@ -14,8 +14,8 @@ For a divergent beam, BEV coordinates and patient coordinates are related by fin
 - [`TMR Transport/`](TMR%20Transport/Methods.md): TMR-table-driven forward model, water and layered-slab calculations, and BEV/radial sampling studies.
 - [`Discrete Adjoint/`](Discrete%20Adjoint/Methods.md): manual transpose of the discrete forward operator, compared with PyTorch autograd and an explicit sparse matrix.
 - [`Fluence Fitting/`](Fluence%20Fitting/README.md): full-grid nonnegative fluence fitting, including full-batch SGD with or without momentum and projected-FISTA experiments.
-- [`Figures/`](Figures): geometry diagrams, verification results, and dose distributions.
-- [`Manuscript_Outline.md`](Manuscript_Outline.md): manuscript structure, recorded evidence, limitations, and remaining citation checks.
+- [`Figures/`](Figures): geometry diagrams, verification results, and fluence fitting.
+- [`Manuscript_Outline.md`](Manuscript_Outline.md): manuscript structure.
 
 ## Main geometry setup
 
