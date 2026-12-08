@@ -1,7 +1,5 @@
-# Manuscript Outline
 
-
-**A Discretized Divergent-Beam Transport Model with a Verified Adjoint for Full-Grid Fluence Fitting**
+**A Discretized Divergent-Beam Transport Model with a Verified Adjoint for Fluence Fitting**
 
 
 ## Abstract
