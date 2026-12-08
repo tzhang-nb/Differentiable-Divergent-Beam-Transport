@@ -17,7 +17,7 @@ For a divergent beam, BEV coordinates and patient coordinates are related by fin
 - [`Figures/`](Figures): geometry diagrams, verification results, and fluence fitting.
 - [`Manuscript_Outline.md`](Manuscript_Outline.md): manuscript structure.
 
-## Main geometry setup
+## Main geometry settings
 
 ### Patient coordinate system and beam geometry
 
@@ -58,7 +58,7 @@ The phantom carries one `uint8` structure-label volume with the same `[z,y,x]` d
 
 The optimization and primary full-grid transpose verification are therefore water-phantom experiments. The layered phantom is used in forward-transport tests, not in those two main experiments.
 
-## Forward model, transpose, and optimization
+## Forward model, transpose, and dose optimization
 
 The discrete transport model is
 
@@ -82,7 +82,7 @@ On the full water phantom, the patient field has 16,777,216 samples and the BEV 
 
 ### Fluence fitting
 
-The current four-field fitting example compares projected FISTA, full-batch SGD without momentum, and full-batch SGD with momentum. Objective definition, target-mask projection, settings, and results are documented in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
+The current four-field(AP,LR) fluence fitting example compares different optimizers, i.e. projected FISTA, full-batch SGD without momentum, and full-batch SGD with momentum. Objective definition, target-mask projection, beam geometry settings, and results are documented in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
 
 ## Reproduction
 
