@@ -19,24 +19,13 @@ Divergent-beam transport; BEV discretization; discrete adjoint; automatic differ
 
 ## 1. Introduction
 
-### 1.1 Motivation
+Inverse treatment planning seeks beam parameters whose delivered dose best satisfies prescribed target and normal-tissue objectives. In fluence-map optimization, the decision variables are the intensities assigned to beam elements, and each candidate fluence map must be mapped to dose throughout the patient volume. This makes repeated dose evaluation and its derivative central computational components of the optimization loop. Beamlet-based methods commonly express this relationship through dose-influence data, while other approaches seek to reduce the cost of storing or repeatedly evaluating those data [1, 2]. The usefulness of an optimization result therefore depends not only on the optimizer, but also on whether the forward dose model and the gradient used to update fluence are mutually consistent.
 
-- Fluence fitting repeatedly evaluates a forward map from beamlet amplitudes to patient-grid dose.
-- The gradient must correspond to the discretized implementation used in the forward calculation.
-- A separable transport-and-resampling structure can make the forward and adjoint operators easier to inspect and verify.
+For external-beam photon transport, beam-eye-view (BEV) coordinates provide a natural way to describe fluence across a field while accounting for the divergence of rays from a finite source. Prior work has used BEV formulations with radiological depth and divergence corrections. In particular, the fluence-convolution broad-beam (FCBB) method combines a BEV fluence operation with ray tracing, while the non-voxel-based broad-beam (NVBB) framework develops a continuous formulation for direct treatment-parameter optimization [3, 4]. These methods motivate the present use of a divergent BEV-to-patient mapping. The implementation studied here is a smaller research surrogate: it uses a tabulated response and discrete transport/resampling operations, and it does not include the lateral-scatter convolution or the full physical dose model of FCBB/NVBB. Its relative-dose outputs are not calibrated to Gy and are not presented as clinical dose calculations.
 
-### 1.2 Scope
+Differentiable dose models introduce a second numerical requirement: the derivative must correspond to the discrete forward computation that is actually run. Sampling, interpolation, and boundary rules are part of that computation, so differentiating an idealized continuous expression alone does not guarantee the correct gradient for the implemented grid model. Reverse-mode automatic differentiation provides one route to sensitivities through a computational graph [5], while a manually constructed transpose makes the discrete operator structure explicit. Comparing these calculations, and checking them against an independently assembled sparse representation, provides a direct test of implementation consistency before gradients are used for fluence fitting.
 
-- Focus on divergent-beam geometry, discrete sampling, transpose correctness, and a prototype optimization example.
-- Position the model as a research surrogate, distinct from a complete clinical dose engine.
-- Explain relation to FCBB-style pencil-beam transport and NVBB-style divergent-beam geometry.
-
-### 1.3 Contributions
-
-1. A documented BEV-to-patient-grid forward transport implementation with explicit sampling conventions.
-2. A manual discrete adjoint $B_h^T=T_h^TR_h^T$, verified independently against autograd and an explicit sparse matrix.
-3. A full-grid, nonnegative multi-beam fluence-fitting demonstration using a weighted dose objective.
-4. A transparent account of discretization error and model limitations.
+This study develops and evaluates a finite-SAD, BEV-based discrete transport surrogate with an explicit decomposition into transport and resampling operators. It examines how BEV and radial sampling affect agreement with a direct evaluation of the same surrogate, and verifies the manual discrete adjoint against both automatic differentiation and an explicit sparse-matrix transpose. Finally, it demonstrates nonnegative, multi-beam fluence fitting on a homogeneous water phantom using a supplied three-dimensional synthetic target mask and beam-specific BEV supports. The target mask is treated as an input to the optimization; the example does not assume a fixed target geometry in the fitting method. The optimization experiment is intended to demonstrate the numerical pipeline, not clinical planning performance. Together, these studies assess discrete forward/adjoint consistency, sampling behavior, and feasibility of a prototype fitting loop, while leaving physical validation against measurements or an independently validated dose engine for future work.
 
 ## 2. Methods
 
@@ -207,3 +196,9 @@ The implemented divergent-beam surrogate has a numerically verified discrete tra
 10. **Table 4:** Optimization settings and initial/final dose/objective metrics.
 
 ## References
+
+1. Oelfke, U., and Bortfeld, T. “Inverse planning for photon and proton beams.” *Medical Dosimetry* 26, no. 2 (2001): 113–124. https://doi.org/10.1016/S0958-3947(01)00057-7.
+2. Jeleń, U., Söhn, M., and Alber, M. “A finite size pencil beam for IMRT dose optimization.” *Physics in Medicine & Biology* 50, no. 8 (2005): 1747–1766. https://doi.org/10.1088/0031-9155/50/8/009.
+3. Lu, W., and Chen, M. “Fluence-convolution broad-beam (FCBB) dose calculation.” *Physics in Medicine & Biology* 55, no. 23 (2010): 7211–7229. https://doi.org/10.1088/0031-9155/55/23/003.
+4. Lu, W. “A non-voxel-based broad-beam (NVBB) framework for IMRT treatment planning.” *Physics in Medicine & Biology* 55, no. 23 (2010): 7175–7210. https://doi.org/10.1088/0031-9155/55/23/002.
+5. Giles, M. B. “An extended collection of matrix derivative results for forward and reverse mode automatic differentiation.” Oxford University Computing Laboratory, Numerical Analysis Group Report NA-08/01 (2008). https://people.maths.ox.ac.uk/gilesm/files/NA-08-01.pdf.
