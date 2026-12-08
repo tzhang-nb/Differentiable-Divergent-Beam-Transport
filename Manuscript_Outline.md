@@ -8,7 +8,7 @@
 
 1. **Background:** Fluence optimization requires repeated forward dose calculations and reliable gradients with respect to beamlet fluence.
 2. **Objective:** Implement a discretized divergent-beam transport surrogate and verify its discrete adjoint before using it in fluence fitting.
-3. **Methods:** Describe finite-SAD(divergent beam) BEV geometry, density-dependent water-equivalent depth, response-table lookup, BEV transport/resampling, $B_h=R_hT_h$, and $B_h^T=T_h^TR_h^T$. Compare a manual transpose with automatic differentiation and an explicitly assembled sparse operator. Also investigate the BEV and radial sampling effect on the approximation to continous model. Then fit nonnegative beam fluence maps on a synthetic water phantom using a weighted dose objective and different optimizers.
+3. **Methods:** Describe finite-SAD (divergent-beam) BEV geometry, density-dependent water-equivalent depth, response-table lookup, BEV transport/resampling, $B_h=R_hT_h$, and $B_h^T=T_h^TR_h^T$. Compare a manual transpose with automatic differentiation and an explicitly assembled sparse operator; study the effects of BEV and radial sampling. Then fit nonnegative fluence maps for four synthetic beam directions on a water phantom, using a general 3D target mask, beam-specific BEV projections, and a weighted dose objective.
 4. **Results:** Report surrogate forward discretization errors, full-grid adjoint agreement, and the multi-beam optimization with exact configurations.
 5. **Conclusion:** The results support numerical consistency of the implemented discrete forward/adjoint pair and demonstrate feasibility of a prototype optimization loop; additional physical validation is required.
 
@@ -45,8 +45,8 @@ Divergent-beam transport; BEV discretization; discrete adjoint; automatic differ
 - Patient coordinates: $+x$ toward patient left, $+y$ posterior, $+z$ superior; confirm whether the dataset/plot convention is LPS, RAS, or a project-local Cartesian convention before publication.
 - BEV coordinates $(u,v)$, finite SAD $s$, source $S$, and central-axis basis.
 - Ray parameterization and inverse map; distinguish source distance, geometric path length, and water-equivalent depth.
-- Current fitting geometry: homogeneous 256³ water phantom, 1 mm spacing, SAD 850 mm; multiple synthetic coplanar beam.
-- State explicitly that this angular arrangement is an algorithmic demonstration and not a standard clinical beam prescription.
+- Current fitting geometry: homogeneous 256³ water phantom, 1 mm spacing, SAD 850 mm; four synthetic AP, PA, left-lateral, and right-lateral fields.
+- State explicitly that these directions are a project-local geometric demonstration, not a standard clinical beam prescription or a machine gantry-angle plan.
 
 ### 2.2 Forward transport surrogate
 
@@ -99,21 +99,20 @@ $$
 
 ### 2.5 Fluence fitting
 
-Use the documented weighted objective; verify exact regularization term and parameter values against the current fitting script before final manuscript:
+Represent structures with a shared `uint8` label volume aligned with the phantom density grid: 0 for normal tissue, 1 for target, and 2 for the illustrative avoidance region. Derive the Boolean target mask $T$ from label 1. The optimization accepts this 3D mask as input and does not require a spherical target or fixed target location. For the current reproducible example, use an ellipsoidal core centered at $(0,0,15)$ mm with radii $(9,8,7)$ mm and eight randomly placed 4–6 mm lobes, generated with seed 20261204. The resulting mask is held fixed during optimization. It is a synthetic illustration, not a CT segmentation.
+
+For each of four beam directions, transform target-voxel centers into that beam's BEV coordinates and bin the projected points onto a $128\times128$ grid. The resulting beam-specific support mask defines the allowed bixels. Initialize fluence to 1 inside the projected support and 0 outside. After each update, project fluence onto the feasible set $f\ge0$ and zero fluence outside support. The optimization variables are the fluence coefficients, not the target mask.
+
+The dose prescription is 10 relative surrogate units in $T$ and 0 in the remaining phantom voxels $N=\Omega\setminus T$. Use the region-normalized objective:
 
 $$
 \min_{f\geq 0} F(f),\qquad
-F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast})
-+\frac{\lambda}{2}\lVert \nabla f\rVert_{2}^{2}.
+F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),
 $$
 
-- Hard nonnegativity is imposed by projection/clamping after optimizer steps.
-- State the target and non-target voxel prescriptions, mask definitions, weights, and whether $\lambda=0$ in the reported run. Current 3-beam FISTA result lists $\alpha_T=60$, $\alpha_N=20$, $\lambda=0$, target prescription 4.50 relative units, and 250 iterations.
-- Initialization: uniform open-field fluence amplitude 2 on each 64×64 BEV map, within the ±100 mm aperture.
-- Method: projected FISTA with quadratic backtracking and restart; provide pseudocode and exact stopping rule / backtracking details from implementation.
-- Compare against full-batch SGD and momentum only as matched controls if the manuscript includes them; clearly report differing optimization runs and do not infer general optimizer superiority from one setup.
-- Metrics: objective, target mean/minimum/percentile doses, non-target RMS, iteration count, and fluence constraints.
-- Beam setup is synthetic coplanar 0°/120°/240° about patient $y$, not four AP/LR clinical fields.
+- Define $W_{ii}=\alpha_T/|T|$ for $i\in T$ and $W_{ii}=\alpha_N/|N|$ for $i\in N$. The current run uses $\alpha_T=3$, $\alpha_N=1$, and no active fluence regularization ($\lambda=0$). The avoidance label is included in $N$ and has no separate OAR penalty.
+- Run projected FISTA with quadratic backtracking and restart, full-batch SGD with learning rate 0.10, and full-batch SGD with momentum 0.90 and learning rate 0.10. Use 100 as the maximum iteration count; report the actual optimizer configuration and do not infer general optimizer superiority from this one setup.
+- Report objective, target mean/minimum/percentile dose, non-target RMS, iteration count, fluence-map resolution, and fluence constraints. These dose values are relative surrogate units, not Gy.
 
 ## 3. Computational experiments
 
@@ -128,7 +127,7 @@ $$
 2. Forward water and synthetic layered phantom outputs, compared with same-surrogate direct reference.
 3. BEV/radial sampling refinement.
 4. Full-grid discrete-adjoint verification with constant and signed nonuniform $y$.
-5. Three-beam water-phantom fluence fit and selected optimizer controls.
+5. Four-beam water-phantom fluence fit using a reproducible irregular 3D target mask, plus FISTA and SGD optimizer comparisons.
 
 ## 4. Results
 
@@ -162,14 +161,15 @@ Also report autograd/matrix errors, norm-scaled dot residuals, and forward matri
 
 ### 4.4 Fluence optimization
 
-For the baseline three-beam projected-FISTA run (250 iterations):
+For the four-beam experiment (128 × 128 BEV maps, 100 iterations, target prescription 10, $\alpha_T=3$, $\alpha_N=1$), report:
 
-- Objective: 108.66 initially, 1.50 finally.
-- Target mean: 4.09 initially, 4.49 finally; target minimum 4.14; target 10th percentile 4.43.
-- Non-target RMS: 3.22 initially, 0.37 finally.
-- Prescription: 4.50 relative surrogate units; fluence constrained $f\ge0$; no fluence regularization in this run. Also report the convergence analysis between SGD and FISTA.
+| Optimizer | Objective, initial → final | Target mean | Target minimum | Non-target RMS |
+|---|---:|---:|---:|---:|
+| Projected FISTA | 75.78 → 0.26 | 10.00 | 8.21 | 0.54 |
+| SGD, no momentum | 75.78 → 8.40 | 7.89 | 4.20 | 0.39 |
+| SGD, momentum 0.90 | 75.78 → 0.47 | 9.93 | 7.35 | 0.52 |
 
-Report these as optimization outcomes under the stated objective and surrogate.
+FISTA and SGD with momentum approach the target mean within 100 iterations; plain SGD remains below prescription at the same learning rate. All three target minima remain below 10 because the objective does not impose a voxelwise or $D_{95}$ coverage constraint. The 60/20 and 3/1 weight pairs have the same relative ratio; the latter scales the data-fit objective and gradient by 1/20 when regularization is zero, so absolute objective values should not be compared across those weight scales without accounting for this factor.
 
 ## 5. Discussion
 
@@ -200,7 +200,7 @@ The implemented divergent-beam surrogate has a numerically verified discrete tra
 3. **Figure 3:** Forward surrogate vs direct same-model profiles and representative dose slices.
 4. **Figure 4:** BEV/radial sampling refinement curves.
 5. **Figure 5:** Manual/autograd/explicit-matrix adjoint maps and absolute-difference panels for both $y$ tests.
-6. **Figure 6:** Three-beam geometry, initial/final fluence, dose distribution, and objective convergence.
+6. **Figure 6:** Four-beam geometry, randomized target mask and its BEV projections, initial/final fluence, dose distribution, and the FISTA/SGD objective-convergence comparison.
 7. **Table 1:** Geometry, grid, response-table, and interpolation settings.
 8. **Table 2:** Forward comparison and refinement errors.
 9. **Table 3:** Adjoint verification errors and dot residuals.
