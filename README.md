@@ -44,7 +44,7 @@ Both primary phantoms use the same 256 mm cube, 1 mm patient-grid spacing, and S
 
 ### Target and OAR representation
 
-The phantom carries one `uint8` structure-label volume with the same `[z,y,x]` dimensions as its density: 0 = normal tissue, 1 = target, and 2 = illustrative avoidance/OAR. Boolean masks are derived from these labels, so the representation can extend to more structures without a separate binary volume for each. The default geometry masks remain synthetic spheres; fluence fitting uses a reproducible randomly lobulated target to demonstrate arbitrary target shape. The current objective treats all patient voxels outside the target as non-target; in current tst the OAR label has no separate penalty.
+The phantom carries one `uint8` structure-label volume with the same `[z,y,x]` dimensions as its density: 0 = normal tissue, 1 = target, and 2 = OAR. Boolean masks are derived from these labels, so the representation can extend to more structures without a separate binary volume for each. The default geometry masks remain synthetic spheres; fluence fitting uses a reproducible randomly lobulated target to demonstrate arbitrary target shape. The current objective treats all patient voxels outside the target as non-target; in current tst the OAR label has no separate penalty.
 
 ### Which phantom is used in each study?
 
