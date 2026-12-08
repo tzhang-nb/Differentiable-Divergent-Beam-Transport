@@ -1,19 +1,19 @@
 
-## Discretized Divergent-Beam Transport Model with a Verified Adjoint for Fluence Fitting
+## Discretized Divergent-Beam Transport Model with Verified Adjoint for Fluence Fitting
 
 
 ## Abstract
 
 1. **Background:** Fluence optimization requires repeated forward dose calculations and reliable gradients with respect to beamlet fluence.
-2. **Objective:** Implement a discretized divergent-beam transport surrogate and verify its discrete adjoint before using it in fluence fitting.
-3. **Methods:** Describe finite-SAD (divergent-beam) BEV geometry, density-dependent water-equivalent depth, response-table lookup, BEV transport/resampling, $B_h=R_hT_h$, and $B_h^T=T_h^TR_h^T$. Compare a manual transpose with automatic differentiation and an explicitly assembled sparse operator; study the effects of BEV and radial sampling. Then fit nonnegative fluence maps for four synthetic beam directions on a water phantom, using a general 3D target mask, beam-specific BEV projections, and a weighted dose objective.
+2. **Purpose:** Implement a discretized divergent-beam transport surrogate and verify its discrete adjoint, then use it in fluence fitting.
+3. **Methods:** Describe finite-SAD (divergent-beam) BEV geometry, density-dependent water-equivalent depth, Tissue Maximum Ratio(TMR) table lookup, BEV transport/resampling, $B_h=R_hT_h$, and $B_h^T=T_h^TR_h^T$. Compare a manual transpose with automatic differentiation and an explicitly assembled sparse operator; study the effects of BEV and radial sampling. Then fit nonnegative fluence maps for four synthetic beam directions on a water phantom, using a general 3D target mask, beam-specific BEV projections, and a weighted dose objective with different optimizers.
 4. **Results:** Report surrogate forward discretization errors, full-grid adjoint agreement, and the multi-beam optimization with exact configurations.
-5. **Conclusion:** The results support numerical consistency of the implemented discrete forward/adjoint pair and demonstrate feasibility of a prototype optimization loop; additional physical validation is required.
+5. **Conclusion:** The results support numerical consistency of the implemented discrete forward/adjoint pair and demonstrate feasibility of a prototype optimization loop; since all results are in relative units, additional physical calibration is required.
 
 
 ## Keywords
 
-Divergent-beam transport; BEV discretization; discrete adjoint; automatic differentiation; fluence map optimization.
+Divergent-beam transport; BEV Discretization; Discrete Adjoint; Automatic Differentiation; Fluence Map Optimization.
 
 ## 1. Introduction
 
