@@ -1,5 +1,5 @@
 
-**A Discretized Divergent-Beam Transport Model with a Verified Adjoint for Fluence Fitting**
+# A Discretized Divergent-Beam Transport Model with a Verified Adjoint for Fluence Fitting**
 
 
 ## Abstract
