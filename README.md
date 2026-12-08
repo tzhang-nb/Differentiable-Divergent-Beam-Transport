@@ -104,7 +104,7 @@ python run_fluence_fitting.py --beam-setup four_field_box \
 
 The TMR transport run uses the included response-table files in [`TMR Transport/data/`](TMR%20Transport/data/README.md). The table interpretation and calibration limitations are documented there. Generated `.npz` arrays are excluded because of their size; reports, selected figures, and CSV/JSON summaries are included where available.
 
-#### Feedback from Dr Lu:\
+#### Feedback from Dr Lu:
 (1) Define LF, AP, SI on the patient coordinate system.(Done)\
 (2) The fluence map should not be a large square constant field, the field shape should be defined by projecting the target to each BEV plane. (Done)\
 (3) Reset the amplitude of fluence map and prescription dose of target for simplicity otherwise you need to explain its clinical meaning.(Done)\
