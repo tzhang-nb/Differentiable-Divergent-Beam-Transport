@@ -1,15 +1,12 @@
 # Fluence fitting
 
-This study fits four beam-specific BEV fluence maps on the full 256³ homogeneous-water phantom. The four source directions are AP, PA, left lateral, and right lateral, with a common SAD of 850 mm. In the project coordinate frame, +x is patient left, +y is posterior, and +z is superior. The labels describe synthetic anatomical directions; they are not clinical machine gantry-angle instructions.
+This study fits four beam-specific BEV fluence maps on the full 256³ homogeneous-water phantom. The four source directions are AP, PA, left lateral, and right lateral, with a common SAD of 850 mm. In the project coordinate frame, +x is patient left, +y is posterior, and +z is superior. The labels describe synthetic anatomical directions.
+## Methods
 
-## General target and beam-specific aperture
+Like the definition in the main text. The phantom stores anatomy in one `uint8` structure-label volume with the same `[z,y,x]` shape as its density volume: 0 denotes normal tissue, 1 the target, and 2 the illustrative avoidance region. Boolean target and avoidance masks are derived from those label values. The optimization example uses a reproducible randomly lobulated synthetic target (`target_shape=random_lobulated`, seed `20261204`) to demonstrate that the target need not be a sphere. The target is an input mask and the fitting method does not assume a fixed tumor location or shape which makes the reseach not lose generosity.
 
-The phantom stores anatomy in one `uint8` structure-label volume with the same `[z,y,x]` shape as its density volume: 0 denotes normal tissue, 1 the target, and 2 the illustrative avoidance region. Boolean target and avoidance masks are derived from those label values. The optimization example uses a reproducible randomly lobulated synthetic target (`target_shape=random_lobulated`, seed `20261204`) to demonstrate that the target need not be a sphere. The target is an input mask; the fitting method does not assume a fixed tumor location or shape.
-
-For each beam, the 3D target voxel centers are transformed into that beam's BEV coordinates. The occupied BEV bixels form that beam's fluence support. Each initial 128 × 128 fluence map is 1 inside its projected support and 0 outside; optimization is constrained to the same support and enforces nonnegative fluence by projection. This couples aperture shape to the supplied target mask. The synthetic target mask is shown in `../Geometry/results/target_mask_visualization.png`. This is a simple geometric demonstration, not a clinical aperture-design method.
-
-The prescription is 10 relative surrogate units in the target and 0 elsewhere. For the four concatenated maps `f`, the script minimizes
-
+To generate a initial fluence map, for each beam, the 3D target voxel centers are transformed into that beam's BEV coordinates(BEV plane). The occupied BEV bixels form that beam's fluence support. For simplicity I set each initial 128 × 128 fluence map equals 1 inside its projected support and 0 outside; optimization is constrained to the same support and enforces nonnegative fluence by projection. This couples aperture shape to the supplied target mask. The synthetic target mask is shown in `../Geometry/results/target_mask_visualization.png`. 
+Also for simplicity, I set the prescription $d_p$ equals 10 relative surrogate units in the target and 0 elsewhere. The objective function is defined as:
 $$
 \begin{gathered}
 F(f) = \frac{1}{2}(B_h f - d_p)^T W (B_h f - d_p) + \frac{\lambda}{2} \lVert \nabla f \rVert_2^2, \\
