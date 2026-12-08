@@ -30,7 +30,7 @@ def main():
         objective = [float(row['objective']) for row in rows]
         ax.plot(iterations, objective, label=label, color=color, linewidth=2.3)
 
-    ax.set_title(r'Four-beam fluence fitting ($\alpha_T=3$, $\alpha_N=1$)')
+    ax.set_title('Four-beam fluence fitting')
     ax.set_xlabel('Iteration')
     ax.set_ylabel(r'Objective function $F(f)$')
     ax.grid(True, alpha=0.28)
