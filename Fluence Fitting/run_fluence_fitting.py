@@ -387,7 +387,7 @@ def plot_four_field_geometry(beams, phantom, beam_labels):
         ax.scatter([0], [0], marker='x', color=NAVY, s=55, zorder=6)
         ax.set_aspect('equal')
         ax.grid(True, color='#D7DEE4', linewidth=0.6, alpha=0.7)
-        ax.set_xlabel('Patient x / LR (mm; + = left)')
+        ax.set_xlabel('Patient x/LR (mm)')
         ax.set_ylabel('Patient y / AP (mm; + = posterior)')
     colors = [NAVY, TEAL, ORANGE, '#7651A1']
     for beam, label, color in zip(beams, beam_labels, colors):
@@ -407,12 +407,12 @@ def plot_four_field_geometry(beams, phantom, beam_labels):
                           arrowprops=dict(arrowstyle='-|>', color=color, lw=1.7), zorder=4)
     overview.set_xlim(-1000, 1000)
     overview.set_ylim(-1000, 1000)
-    overview.set_title('Four-field arrangement (SAD = 850 mm)')
+    overview.set_title('Four-field arrangement')
     overview.legend(loc='upper right', fontsize=8, framealpha=0.95)
     zoom.set_xlim(-170, 170)
     zoom.set_ylim(-170, 170)
     zoom.set_title('Central axes through the phantom')
-    fig.suptitle('AP/PA and opposed left/right lateral fields', fontsize=15)
+    fig.suptitle('AP/PA and LR/RL fields', fontsize=15)
     fig.subplots_adjust(left=0.08, right=0.98, bottom=0.13, top=0.88, wspace=0.28)
     fig.savefig(OUTPUT_DIR / 'beam_geometry.png', dpi=300)
     plt.close(fig)
