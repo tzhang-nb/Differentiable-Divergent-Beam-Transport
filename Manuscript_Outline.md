@@ -69,32 +69,49 @@ provided the point is in front of the source plane ($\mathbf w\cdot\mathbf e_s>0
 The ray-box intersection gives the source distances $r_{\mathrm{entry}}$ and $r_{\mathrm{exit}}$ where the ray enters and leaves the phantom. Geometric path length inside the phantom is $r_{\mathrm{exit}}-r_{\mathrm{entry}}$. For a relative-density field $\rho_{\mathrm{rel}}$, water-equivalent depth at a point on the ray is instead
 
 $$
-\widehat r(u,v,r)=\int_{r_{\mathrm{entry}}}^{r}
-\rho_{\mathrm{rel}}\left(\mathbf P(u,v,t)\right)\\mathrm{d}t,\qquad\text{(5)}
+\widehat r(u,v,r)=\int_{r_{\mathrm{entry}}}^{\min(r,r_{\mathrm{exit}})}
+\rho_{\mathrm{rel}}\left(\mathbf P(u,v,t)\right)\,\mathrm{d}t,\qquad\text{(5)}
 $$
 
-with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. This distinction matters in density-varying phantoms, where the two quantities differ. The BEV grid used for fluence fitting spans $u,v\in[-160,160]\\mathrm{mm}$ with $128\times128$ pixel-centered samples per beam; the radial transport grid is specified separately in Section 2.2.
+with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. This distinction matters in density-varying phantoms, where the two quantities differ. The BEV grid used for fluence fitting spans $u,v\in[-160,160]\mathrm{mm}$ with $128\times128$ pixel-centered samples per beam; the radial transport grid is specified separately in Section 2.2.
 
 ### 2.2 Forward transport surrogate
 
-Describe the implemented chain:
+For each beam, the forward calculation maps a BEV fluence map to a relative dose field on the patient grid. It has two stages: a ray-wise transport stage on the BEV/radial grid, followed by interpolation from that grid to patient-voxel centers. Geometry and density are fixed during fluence fitting, so the ray paths, radiological depths, and transport coefficients can be precomputed.
+
+At a BEV coordinate $(u,v)$ and source distance $r$, the volume element is related to the BEV/radial coordinates by the divergent-ray Jacobian. The model uses its reciprocal as a geometric-divergence factor:
 
 $$
-\rho_{\mathrm{rel}}(\mathbf r)
-\longrightarrow \widehat r(u,v,r)
-\longrightarrow c_{\mathrm{TMR}}(\widehat r)
-\longrightarrow q(u,v,r)
-\longrightarrow T_h
-\longrightarrow R_h
-\longrightarrow D_h.\qquad\text{(6)}
+J(u,v,r)=\frac{s r^2}{r_0(u,v)^3},\qquad
+a(u,v,r)=\frac{1}{J(u,v,r)}=\frac{r_0(u,v)^3}{s r^2}.\qquad\text{(6)}
 $$
 
-- Density is sampled on the patient grid and integrated along rays to estimate water-equivalent depth.
-- The response table is decoded as 300 little-endian float32 samples, interpreted at 2 mm spacing from 0 to 598 mm, then linearly interpolated. State that conventions remain pending laboratory confirmation.
-- Document fluence-map definitions, finite aperture, transverse and radial sampling, interpolation convention, and boundary handling from `TMR Transport/Methods.md`.
-- Write $D_h=R_hT_hf$, with $T_h$ for radial/BEV transport and $R_h$ for patient-grid resampling.
-- Layered phantom: label as synthetic and FCBB-inspired; list layer thicknesses and coefficients only from `layers.csv`, not as clinical tissue data.
-- Clarify omitted effects: no lateral fluence convolution / full scatter kernel, no absolute calibration to Gy, no independent measurement validation.
+On the central axis, this factor reduces to $(s/r)^2$. It accounts for geometric divergence in the project’s transport surrogate; it is not by itself a calibrated dose-per-monitor-unit model.
+
+The depth-response function $c_{\mathrm{TMR}}$ uses the laboratory-provided table identified as 6X TMR. TMR is an established depth-dose quantity in photon-beam dosimetry and monitor-unit calculations [6, 7]. The binary image contains 300 little-endian float32 values. Using the header’s x-start and 0.20 cm spacing as depth coordinates gives nodes $d_i=0,2,\ldots,598$ mm. The original values are retained without smoothing, fitting, peak normalization, or replacement of the stored zero. Between neighboring nodes, the response is evaluated by piecewise-linear interpolation:
+
+$$
+c_{\mathrm{TMR}}(d)=c_i+\frac{d-d_i}{d_{i+1}-d_i}(c_{i+1}-c_i),\qquad d_i\le d\le d_{i+1}.\qquad\text{(7)}
+$$
+
+The sampled table maximum is 1.04 at 18 mm. Queries outside the tabulated interval raise an error; the implementation does not clip or extrapolate. Interpreting the header coordinates as water-equivalent depth, the little-endian byte order, and the table as 6X TMR are explicit assumptions pending confirmation of the laboratory export metadata. Consequently, the table response and resulting dose remain on a relative scale, with no absolute calibration to Gy.
+
+For each ray $j$ and radial sample $k$, the transport coefficient is the product of the geometric factor, tabulated depth response, and phantom support indicator. The BEV fluence value is held constant along that ray, giving
+
+$$
+q_{kj}=\mathbf{1}_{\Omega}(P_{kj})a_{kj}c_{\mathrm{TMR}}(\widehat r_{kj}),\qquad
+(T_h f)_{kj}=q_{kj}f_j.\qquad\text{(8)}
+$$
+
+Here, $\mathbf{1}_{\Omega}$ is one inside the physical phantom box and zero outside. The depth $\widehat r_{kj}$ is accumulated from the actual ray entry to the radial sample using the relative-density field. Density is trilinearly reconstructed from voxel-center samples; border values are extended to the physical box boundary and density is zero outside. Integration uses midpoint quadrature with subinterval lengths no greater than 0.50 mm. The homogeneous-water phantom therefore has water-equivalent depth equal to geometric path length, while density-varying phantoms use the accumulated relative density.
+
+The transported field has array order `[radial, v, u]`, the input fluence has order `[v, u]`, and patient dose is stored as `[z, y, x]`. The second stage maps each patient-grid center to its BEV coordinates and source distance, then trilinearly samples the transported field. Sampling uses trilinear interpolation with `align_corners=False`, zero extension, and an explicit finite BEV-support mask. Thus, for one beam, the implemented discrete forward map is
+
+$$
+D_h=R_h(T_hf)=B_hf,\qquad B_h:=R_hT_h.\qquad\text{(9)}
+$$
+
+For multiple beams, the patient-grid dose fields from the individual beams are summed. The main transport-accuracy study uses a 64 × 64 BEV grid spanning $u,v\in[-160,160]$ mm and radial edges from 700 to 1050 mm, with 1-mm radial spacing. The four-field fluence-fitting experiment uses 128 × 128 BEV maps over the same transverse bounds and radial edges from 600 to 1150 mm, also at 1-mm spacing, so the divergent rays cover the phantom for all four directions. These are project-selected discretization settings; their numerical effects are assessed separately in Section 2.3. The surrogate omits lateral-scatter convolution and other components of a complete clinical dose engine.
 
 ### 2.3 Discretization and forward reference comparison
 
@@ -108,13 +125,13 @@ $$
 Define the actual finite-dimensional map:
 
 $$
-B_h = R_hT_h, \qquad B_h^T=T_h^TR_h^T.\qquad\text{(7)}
+B_h = R_hT_h, \qquad B_h^T=T_h^TR_h^T.\qquad\text{(10)}
 $$
 
 For a patient-grid sensitivity vector $y$,
 
 $$
-g=B_h^Ty= T_h^TR_h^Ty.\qquad\text{(8)}
+g=B_h^Ty= T_h^TR_h^Ty.\qquad\text{(11)}
 $$
 
 - $R_h^T$: scatter-add patient sensitivities through interpolation weights to BEV/radial samples.
@@ -134,7 +151,7 @@ The dose prescription is 10 relative surrogate units in $T$ and 0 in the remaini
 
 $$
 \min_{f\geq 0} F(f),\qquad
-F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\qquad\text{(9)}
+F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\qquad\text{(12)}
 $$
 
 - Define $W_{ii}=\alpha_T/|T|$ for $i\in T$ and $W_{ii}=\alpha_N/|N|$ for $i\in N$. The current run uses $\alpha_T=3$, $\alpha_N=1$, and no active fluence regularization ($\lambda=0$). The avoidance label is included in $N$ and has no separate OAR penalty.
