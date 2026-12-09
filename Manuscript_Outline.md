@@ -35,9 +35,10 @@ The finite-source beam geometry and BEV coordinate construction are adapted from
 
 Each beam is represented by an orthonormal basis $(\mathbf e_u,\mathbf e_v,\mathbf e_s)$, where $\mathbf e_s$ points from the source toward the isocenter and $\mathbf e_u,\mathbf e_v$ span the beam-eye-view (BEV) plane. The source-to-axis distance is $s=850\,\mathrm{mm}$, and the source is
 
+**Equation (1)**
+
 $$
 \mathbf S=-s\mathbf e_s.
-\tag{1}
 $$
 
 The four fields used in the fitting demonstration are defined by their source sides and central-axis directions in the project coordinate frame: AP enters from the anterior side ($y<0$) along $+y$; PA enters from the posterior side ($y>0$) along $-y$; the left-lateral field enters from patient left ($x>0$) along $-x$; and the right-lateral field enters from patient right ($x<0$) along $+x$. Each central axis intersects the isocenter. These names describe the synthetic geometry only; the fields are not prescribed clinical beam angles and are not machine gantry-angle settings.
@@ -46,36 +47,40 @@ The four fields used in the fitting demonstration are defined by their source si
 
 The BEV reference plane passes through the isocenter and is perpendicular to $\mathbf e_s$. Coordinates $(u,v)$, in millimetres, specify the intersection of a divergent ray with that plane. The source-to-reference-plane distance for an off-axis ray is
 
+**Equation (2)**
+
 $$
 r_0(u,v)=\sqrt{s^2+u^2+v^2},\qquad
 \mathbf n(u,v)=\frac{s\mathbf e_s+u\mathbf e_u+v\mathbf e_v}{r_0(u,v)},
-\tag{2}
 $$
 
 where $\mathbf n$ is the unit ray direction. A point at source distance $r>0$ along this ray is
 
+**Equation (3)**
+
 $$
 \mathbf P(u,v,r)=\mathbf S+r\mathbf n(u,v).
-\tag{3}
 $$
 
 Thus $r$ is Euclidean distance from the source, not depth measured from the phantom surface. Conversely, for a patient point $\mathbf P$, let $\mathbf w=\mathbf P-\mathbf S$. Its BEV coordinates and source distance are
+
+**Equation (4)**
 
 $$
 u=s\frac{\mathbf w\cdot\mathbf e_u}{\mathbf w\cdot\mathbf e_s},\qquad
 v=s\frac{\mathbf w\cdot\mathbf e_v}{\mathbf w\cdot\mathbf e_s},\qquad
 r=\|\mathbf w\|_2,
-\tag{4}
 $$
 
 provided the point is in front of the source plane ($\mathbf w\cdot\mathbf e_s>0$). This inverse map is a coordinate transformation used for sampling and target projection; it is not the transpose or adjoint of the dose operator.
 
 The ray-box intersection gives the source distances $r_{\mathrm{entry}}$ and $r_{\mathrm{exit}}$ where the ray enters and leaves the phantom. Geometric path length inside the phantom is $r_{\mathrm{exit}}-r_{\mathrm{entry}}$. For a relative-density field $\rho_{\mathrm{rel}}$, water-equivalent depth at a point on the ray is instead
 
+**Equation (5)**
+
 $$
 \widehat r(u,v,r)=\int_{r_{\mathrm{entry}}}^{\min(r,r_{\mathrm{exit}})}
 \rho_{\mathrm{rel}}\left(\mathbf P(u,v,t)\right)\,\mathrm{d}t,
-\tag{5}
 $$
 
 with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. This distinction matters in density-varying phantoms, where the two quantities differ. The BEV grid used for four-field fitting spans $u,v\in[-160,160]\,\mathrm{mm}$ with $128\times128$ cell-centered samples per beam; the radial transport grid is specified separately in Section 2.2.
@@ -83,6 +88,8 @@ with zero accumulated depth before entry or for a ray that misses the phantom. I
 ### 2.2 Forward transport surrogate
 
 Describe the implemented chain:
+
+**Equation (6)**
 
 $$
 \rho_{\mathrm{rel}}(\mathbf r)
@@ -92,7 +99,6 @@ $$
 \longrightarrow T_h
 \longrightarrow R_h
 \longrightarrow D_h.
-\tag{6}
 $$
 
 - Density is sampled on the patient grid and integrated along rays to estimate water-equivalent depth.
@@ -113,16 +119,18 @@ $$
 
 Define the actual finite-dimensional map:
 
+**Equation (7)**
+
 $$
 B_h = R_hT_h, \qquad B_h^T=T_h^TR_h^T.
-\tag{7}
 $$
 
 For a patient-grid sensitivity vector $y$,
 
+**Equation (8)**
+
 $$
 g=B_h^Ty= T_h^TR_h^Ty.
-\tag{8}
 $$
 
 - $R_h^T$: scatter-add patient sensitivities through interpolation weights to BEV/radial samples.
@@ -140,10 +148,11 @@ For each of four beam directions, transform target-voxel centers into that beam'
 
 The dose prescription is 10 relative surrogate units in $T$ and 0 in the remaining phantom voxels $N=\Omega\setminus T$. Use the region-normalized objective:
 
+**Equation (9)**
+
 $$
 \min_{f\geq 0} F(f),\qquad
 F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),
-\tag{9}
 $$
 
 - Define $W_{ii}=\alpha_T/|T|$ for $i\in T$ and $W_{ii}=\alpha_N/|N|$ for $i\in N$. The current run uses $\alpha_T=3$, $\alpha_N=1$, and no active fluence regularization ($\lambda=0$). The avoidance label is included in $N$ and has no separate OAR penalty.
