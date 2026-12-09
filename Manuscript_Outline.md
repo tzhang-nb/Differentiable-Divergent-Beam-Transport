@@ -29,7 +29,7 @@ This study develops and evaluates a finite-SAD, BEV-based discrete transport sur
 
 ### 2.1 Geometry settings
 
-#### Patient and beam coordinates
+#### 2.1.1 Patient and beam coordinates
 
 The finite-source beam geometry and BEV coordinate construction are adapted from the non-voxel-based broad-beam (NVBB) framework [4]. In this implementation, the synthetic phantom uses a project-local Cartesian convention: $+x$ points toward patient left, $+y$ toward posterior, and $+z$ toward superior. These anatomical signs are consistent with the corresponding DICOM LPS directions, but the phantom is generated directly on this grid; no patient DICOM image affine or registration is applied. Physical point coordinates are stored in $(x,y,z)$ order, whereas voxel arrays use $[z,y,x]$ indexing. The phantom is a $256\,\mathrm{mm}$ cube centered at the origin, sampled on a $256\times256\times256$ grid with $1\,\mathrm{mm}$ isotropic voxels. Its density is homogeneous water with relative density one. The isocenter is at the origin.
 
@@ -41,7 +41,7 @@ $$
 
 The four fields used in the fitting demonstration are defined by their source sides and central-axis directions in the project coordinate frame: AP enters from the anterior side ($y<0$) along $+y$; PA enters from the posterior side ($y>0$) along $-y$; the left-lateral field enters from patient left ($x>0$) along $-x$; and the right-lateral field enters from patient right ($x<0$) along $+x$. Each central axis intersects the isocenter. These names describe the synthetic geometry only; the fields are not prescribed clinical beam angles and are not machine gantry-angle settings.
 
-#### BEV ray mapping and depth coordinates
+#### 2.1.2 BEV ray mapping and depth coordinates
 
 The BEV reference plane passes through the isocenter and is perpendicular to $\mathbf e_s$. Coordinates $(u,v)$, in millimetres, specify the intersection of a divergent ray with that plane. The source-to-reference-plane distance for an off-axis ray is
 
