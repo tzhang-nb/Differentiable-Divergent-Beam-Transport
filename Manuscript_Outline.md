@@ -31,12 +31,13 @@ This study develops and evaluates a finite-SAD, BEV-based discrete transport sur
 
 #### Patient and beam coordinates
 
-The synthetic phantom is defined in a project-local Cartesian coordinate system with the anatomical sign convention $+x$ toward patient left, $+y$ toward posterior, and $+z$ toward superior. These axis directions match the orientation signs of the DICOM LPS convention, but the phantom is generated directly on this Cartesian grid; no patient DICOM image affine or registration is applied. Physical point coordinates are stored in $(x,y,z)$ order, whereas voxel arrays use $[z,y,x]$ indexing. The phantom is a $256\,\mathrm{mm}$ cube centered at the origin, sampled on a $256\times256\times256$ grid with $1\,\mathrm{mm}$ isotropic voxels. Its density is homogeneous water with relative density one. The isocenter is at the origin.
+The finite-source beam geometry and BEV coordinate construction are adapted from the non-voxel-based broad-beam (NVBB) framework [4]. In this implementation, the synthetic phantom uses a project-local Cartesian convention: $+x$ points toward patient left, $+y$ toward posterior, and $+z$ toward superior. These anatomical signs are consistent with the corresponding DICOM LPS directions, but the phantom is generated directly on this grid; no patient DICOM image affine or registration is applied. Physical point coordinates are stored in $(x,y,z)$ order, whereas voxel arrays use $[z,y,x]$ indexing. The phantom is a $256\,\mathrm{mm}$ cube centered at the origin, sampled on a $256\times256\times256$ grid with $1\,\mathrm{mm}$ isotropic voxels. Its density is homogeneous water with relative density one. The isocenter is at the origin.
 
 Each beam is represented by an orthonormal basis $(\mathbf e_u,\mathbf e_v,\mathbf e_s)$, where $\mathbf e_s$ points from the source toward the isocenter and $\mathbf e_u,\mathbf e_v$ span the beam-eye-view (BEV) plane. The source-to-axis distance is $s=850\,\mathrm{mm}$, and the source is
 
 $$
 \mathbf S=-s\mathbf e_s.
+\tag{1}
 $$
 
 The four fields used in the fitting demonstration are defined by their source sides and central-axis directions in the project coordinate frame: AP enters from the anterior side ($y<0$) along $+y$; PA enters from the posterior side ($y>0$) along $-y$; the left-lateral field enters from patient left ($x>0$) along $-x$; and the right-lateral field enters from patient right ($x<0$) along $+x$. Each central axis intersects the isocenter. These names describe the synthetic geometry only; the fields are not prescribed clinical beam angles and are not machine gantry-angle settings.
@@ -48,12 +49,14 @@ The BEV reference plane passes through the isocenter and is perpendicular to $\m
 $$
 r_0(u,v)=\sqrt{s^2+u^2+v^2},\qquad
 \mathbf n(u,v)=\frac{s\mathbf e_s+u\mathbf e_u+v\mathbf e_v}{r_0(u,v)},
+\tag{2}
 $$
 
 where $\mathbf n$ is the unit ray direction. A point at source distance $r>0$ along this ray is
 
 $$
 \mathbf P(u,v,r)=\mathbf S+r\mathbf n(u,v).
+\tag{3}
 $$
 
 Thus $r$ is Euclidean distance from the source, not depth measured from the phantom surface. Conversely, for a patient point $\mathbf P$, let $\mathbf w=\mathbf P-\mathbf S$. Its BEV coordinates and source distance are
@@ -62,6 +65,7 @@ $$
 u=s\frac{\mathbf w\cdot\mathbf e_u}{\mathbf w\cdot\mathbf e_s},\qquad
 v=s\frac{\mathbf w\cdot\mathbf e_v}{\mathbf w\cdot\mathbf e_s},\qquad
 r=\|\mathbf w\|_2,
+\tag{4}
 $$
 
 provided the point is in front of the source plane ($\mathbf w\cdot\mathbf e_s>0$). This inverse map is a coordinate transformation used for sampling and target projection; it is not the transpose or adjoint of the dose operator.
@@ -70,7 +74,8 @@ The ray-box intersection gives the source distances $r_{\mathrm{entry}}$ and $r_
 
 $$
 \widehat r(u,v,r)=\int_{r_{\mathrm{entry}}}^{\min(r,r_{\mathrm{exit}})}
-\rho_{\mathrm{rel}}\!\left(\mathbf P(u,v,t)\right)dt
+\rho_{\mathrm{rel}}\left(\mathbf P(u,v,t)\right)\,\mathrm{d}t,
+\tag{5}
 $$
 
 with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. This distinction matters in density-varying phantoms, where the two quantities differ. The BEV grid used for four-field fitting spans $u,v\in[-160,160]\,\mathrm{mm}$ with $128\times128$ cell-centered samples per beam; the radial transport grid is specified separately in Section 2.2.
@@ -87,6 +92,7 @@ $$
 \longrightarrow T_h
 \longrightarrow R_h
 \longrightarrow D_h.
+\tag{6}
 $$
 
 - Density is sampled on the patient grid and integrated along rays to estimate water-equivalent depth.
@@ -109,12 +115,14 @@ Define the actual finite-dimensional map:
 
 $$
 B_h = R_hT_h, \qquad B_h^T=T_h^TR_h^T.
+\tag{7}
 $$
 
 For a patient-grid sensitivity vector $y$,
 
 $$
 g=B_h^Ty= T_h^TR_h^Ty.
+\tag{8}
 $$
 
 - $R_h^T$: scatter-add patient sensitivities through interpolation weights to BEV/radial samples.
@@ -135,6 +143,7 @@ The dose prescription is 10 relative surrogate units in $T$ and 0 in the remaini
 $$
 \min_{f\geq 0} F(f),\qquad
 F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),
+\tag{9}
 $$
 
 - Define $W_{ii}=\alpha_T/|T|$ for $i\in T$ and $W_{ii}=\alpha_N/|N|$ for $i\in N$. The current run uses $\alpha_T=3$, $\alpha_N=1$, and no active fluence regularization ($\lambda=0$). The avoidance label is included in $N$ and has no separate OAR penalty.
