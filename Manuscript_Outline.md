@@ -70,7 +70,7 @@ The ray-box intersection gives the source distances $r_{\mathrm{entry}}$ and $r_
 
 $$
 \widehat r(u,v,r)=\int_{r_{\mathrm{entry}}}^{\min(r,r_{\mathrm{exit}})}
-\rho_{\mathrm{rel}}\!\left(\mathbf P(u,v,t)\right)\,dt,
+\rho_{\mathrm{rel}}\!\left(\mathbf P(u,v,t)\right)\dt
 $$
 
 with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. This distinction matters in density-varying phantoms, where the two quantities differ. The BEV grid used for four-field fitting spans $u,v\in[-160,160]\,\mathrm{mm}$ with $128\times128$ cell-centered samples per beam; the radial transport grid is specified separately in Section 2.2.
