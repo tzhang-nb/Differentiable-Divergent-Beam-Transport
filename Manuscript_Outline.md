@@ -69,7 +69,7 @@ provided the point is in front of the source plane ($\mathbf w\cdot\mathbf e_s>0
 The ray-box intersection gives the source distances $r_{\mathrm{entry}}$ and $r_{\mathrm{exit}}$ where the ray enters and leaves the phantom. Geometric path length inside the phantom is $r_{\mathrm{exit}}-r_{\mathrm{entry}}$. For a relative-density field $\rho_{\mathrm{rel}}$, water-equivalent depth at a point on the ray is instead
 
 $$
-\widehat r(u,v,r)=\int_{r_{\mathrm{entry}}}^{\min(r,r_{\mathrm{exit}})}
+\widehat r(u,v,r)=\int_{r_{\mathrm{entry}}}^{r}
 \rho_{\mathrm{rel}}\left(\mathbf P(u,v,t)\right)\\mathrm{d}t,\qquad\text{(5)}
 $$
 
