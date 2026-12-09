@@ -88,10 +88,10 @@ On the central axis, this factor reduces to $(s/r)^2$. It accounts for geometric
 
 $$
 q_{kj}=\mathbf{1}_{\Omega}(P_{kj})a_{kj}c_{\mathrm{TMR}}(\widehat r_{kj}),\qquad
-(T_h f)_{kj}=q_{kj}f_j.\qquad\text{(7)}
+(T_h f)_{kj}=q_{kj}f_j,\qquad\text{(7)}
 $$
 
-Here, $\mathbf{1}_ {\Omega}$is one inside the physical phantom box and zero outside. The depth $\widehat r_{kj}$ is accumulated from the actual ray entry to the radial sample using the relative-density field. Density is trilinearly reconstructed from voxel-center samples; border values are extended to the physical box boundary and density is zero outside. Integration uses midpoint quadrature with subinterval lengths no greater than 0.50 mm. The homogeneous-water phantom therefore has water-equivalent depth equal to geometric path length, while density-varying phantoms use the accumulated relative density. The transported field has array order [radial, v, u], the input fluence has order [v, u], and patient dose is stored as [z, y, x]. The second stage maps each patient-grid center to its BEV coordinates and source distance, then trilinearly samples the transported field. Sampling uses trilinear interpolation, zero extension, and an explicit finite BEV-support mask. Thus, for one beam, the implemented discrete forward map is
+Here, $\mathbf{1}_{\Omega}$ is one inside the physical phantom box and zero outside. The depth $\widehat r_{kj}$ is accumulated from the actual ray entry to the radial sample using the relative-density field. Density is trilinearly reconstructed from voxel-center samples; border values are extended to the physical box boundary and density is zero outside. Integration uses midpoint quadrature with subinterval lengths no greater than 0.50 mm. The homogeneous-water phantom therefore has water-equivalent depth equal to geometric path length, while density-varying phantoms use the accumulated relative density. The second stage maps each patient-grid center to its BEV coordinates and source distance, then trilinearly samples the transported field. Sampling uses trilinear interpolation, zero extension, and an explicit finite BEV-support mask. Thus, for one beam, the implemented discrete forward map is
 
 $$
 D_h=R_h(T_hf)=B_hf,\qquad B_h=R_hT_h,\qquad\text{(8)}
