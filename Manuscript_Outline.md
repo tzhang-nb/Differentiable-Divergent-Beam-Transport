@@ -36,7 +36,7 @@ The finite-source beam geometry and BEV coordinate construction are adapted from
 Each beam is represented by an orthonormal basis $(\mathbf e_u,\mathbf e_v,\mathbf e_s)$, where $\mathbf e_s$ points from the source toward the isocenter and $\mathbf e_u,\mathbf e_v$ span the beam-eye-view (BEV) plane. The source-to-axis distance is $s=850\,\mathrm{mm}$, and the source is
 
 $$
-\mathbf S=-s\mathbf e_s.\qquad\text{(1)}
+\mathbf S=-s\mathbf e_s,\qquad\text{(1)}
 $$
 
 The four fields used in the fitting demonstration are defined by their source sides and central-axis directions in the project coordinate frame: AP enters from the anterior side ($y<0$) along $+y$; PA enters from the posterior side ($y>0$) along $-y$; the left-lateral field enters from patient left ($x>0$) along $-x$; and the right-lateral field enters from patient right ($x<0$) along $+x$. Each central axis intersects the isocenter. These names describe the synthetic geometry only; the fields are not prescribed clinical beam angles and are not machine gantry-angle settings.
@@ -53,7 +53,7 @@ $$
 where $\mathbf n$ is the unit ray direction. A point at source distance $r>0$ along this ray is
 
 $$
-\mathbf P(u,v,r)=\mathbf S+r\mathbf n(u,v).\qquad\text{(3)}
+\mathbf P(u,v,r)=\mathbf S+r\mathbf n(u,v),\qquad\text{(3)}
 $$
 
 Thus $r$ is Euclidean distance from the source, not depth measured from the phantom surface. Conversely, for a patient point $\mathbf P$, let $\mathbf w=\mathbf P-\mathbf S$. Its BEV coordinates and source distance are
@@ -70,7 +70,7 @@ The ray-box intersection gives the source distances $r_{\mathrm{entry}}$ and $r_
 
 $$
 \widehat r(u,v,r)=\int_{r_{\mathrm{entry}}}^{\min(r,r_{\mathrm{exit}})}
-\rho_{\mathrm{rel}}\left(\mathbf P(u,v,t)\right)\,\mathrm{d}t,\qquad\text{(5)}
+\rho_{\mathrm{rel}}\left(\mathbf P(u,v,t)\right)\\mathrm{d}t,\qquad\text{(5)}
 $$
 
 with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. This distinction matters in density-varying phantoms, where the two quantities differ. The BEV grid used for four-field fitting spans $u,v\in[-160,160]\,\mathrm{mm}$ with $128\times128$ cell-centered samples per beam; the radial transport grid is specified separately in Section 2.2.
