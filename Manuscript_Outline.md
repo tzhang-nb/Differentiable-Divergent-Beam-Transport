@@ -73,7 +73,7 @@ $$
 \rho_{\mathrm{rel}}\left(\mathbf P(u,v,t)\right)\\mathrm{d}t,\qquad\text{(5)}
 $$
 
-with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. This distinction matters in density-varying phantoms, where the two quantities differ. The BEV grid used for four-field fitting spans $u,v\in[-160,160]\,\mathrm{mm}$ with $128\times128$ cell-centered samples per beam; the radial transport grid is specified separately in Section 2.2.
+with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. This distinction matters in density-varying phantoms, where the two quantities differ. The BEV grid used for fluence fitting spans $u,v\in[-160,160]\\mathrm{mm}$ with $128\times128$ pixel-centered samples per beam; the radial transport grid is specified separately in Section 2.2.
 
 ### 2.2 Forward transport surrogate
 
