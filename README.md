@@ -110,6 +110,8 @@ The TMR transport run uses the included response-table files in [`TMR Transport/
 (3）For generosity, you may not simply define the target as a sphere, try to make it more general.(Done)
 (4) Reset the amplitude of fluence map and prescription dose of target for simplicity otherwise you need to explain its clinical meaning.(Done)\
 (5) Rerun the optimization, try to form a manuscript.(In process)
+#### Feedback from Dr Gu:
+The dose distribution is not optimal now, revisit the optimizer selection and objective function.
 
 ## References
 
