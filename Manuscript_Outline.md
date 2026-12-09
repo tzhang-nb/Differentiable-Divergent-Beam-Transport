@@ -77,41 +77,29 @@ with zero accumulated depth before entry or for a ray that misses the phantom. I
 
 ### 2.2 Forward transport surrogate
 
-For each beam, the forward calculation maps a BEV fluence map to a relative dose field on the patient grid. It has two stages: a ray-wise transport stage on the BEV/radial grid, followed by interpolation from that grid to patient-voxel centers. Geometry and density are fixed during fluence fitting, so the ray paths, radiological depths, and transport coefficients can be precomputed.
-
-At a BEV coordinate $(u,v)$ and source distance $r$, the volume element is related to the BEV/radial coordinates by the divergent-ray Jacobian. The model uses its reciprocal as a geometric-divergence factor:
+For each beam, the forward calculation maps a BEV fluence map to a relative dose field on the patient grid. It has two stages: （1）a ray-wise transport stage on the BEV/radial grid, （2）interpolation from that grid to patient-voxel centers. Geometry and density are fixed during fluence fitting, so the ray paths, radiological depths, and transport coefficients can be precomputed. At a BEV coordinate $(u,v)$ and source distance $r$, the volume element is related to the BEV/radial coordinates by the divergent-ray Jacobian. The model uses its reciprocal as a geometric-divergence factor:
 
 $$
 J(u,v,r)=\frac{s r^2}{r_0(u,v)^3},\qquad
-a(u,v,r)=\frac{1}{J(u,v,r)}=\frac{r_0(u,v)^3}{s r^2}.\qquad\text{(6)}
+a(u,v,r)=\frac{1}{J(u,v,r)}=\frac{r_0(u,v)^3}{s r^2},\qquad\text{(6)}
 $$
 
-On the central axis, this factor reduces to $(s/r)^2$. It accounts for geometric divergence in the project’s transport surrogate; it is not by itself a calibrated dose-per-monitor-unit model.
-
-The depth-response function $c_{\mathrm{TMR}}$ uses the laboratory-provided table identified as 6X TMR. TMR is an established depth-dose quantity in photon-beam dosimetry and monitor-unit calculations [6, 7]. The binary image contains 300 little-endian float32 values. Using the header’s x-start and 0.20 cm spacing as depth coordinates gives nodes $d_i=0,2,\ldots,598$ mm. The original values are retained without smoothing, fitting, peak normalization, or replacement of the stored zero. Between neighboring nodes, the response is evaluated by piecewise-linear interpolation:
-
-$$
-c_{\mathrm{TMR}}(d)=c_i+\frac{d-d_i}{d_{i+1}-d_i}(c_{i+1}-c_i),\qquad d_i\le d\le d_{i+1}.\qquad\text{(7)}
-$$
-
-The sampled table maximum is 1.04 at 18 mm. Queries outside the tabulated interval raise an error; the implementation does not clip or extrapolate. Interpreting the header coordinates as water-equivalent depth, the little-endian byte order, and the table as 6X TMR are explicit assumptions pending confirmation of the laboratory export metadata. Consequently, the table response and resulting dose remain on a relative scale, with no absolute calibration to Gy.
-
-For each ray $j$ and radial sample $k$, the transport coefficient is the product of the geometric factor, tabulated depth response, and phantom support indicator. The BEV fluence value is held constant along that ray, giving
+On the central axis, this factor reduces to $(s/r)^2$. It accounts for geometric divergence in the project’s transport surrogate; it is not by itself a calibrated dose-per-monitor-unit model. The depth-response function $c_{\mathrm{TMR}}$ uses the laboratory-provided table identified as 6X TMR. TMR is an established depth-dose quantity in photon-beam dosimetry and monitor-unit calculations [6, 7]. Between neighboring nodes, the response is evaluated by piecewise-linear interpolation. For each ray $j$ and radial sample $k$, the transport coefficient is the product of the geometric factor, tabulated depth response, and phantom support indicator. The BEV fluence value is held constant along that ray, giving
 
 $$
 q_{kj}=\mathbf{1}_{\Omega}(P_{kj})a_{kj}c_{\mathrm{TMR}}(\widehat r_{kj}),\qquad
 (T_h f)_{kj}=q_{kj}f_j.\qquad\text{(8)}
 $$
 
-Here, $\mathbf{1}_{\Omega}$ is one inside the physical phantom box and zero outside. The depth $\widehat r_{kj}$ is accumulated from the actual ray entry to the radial sample using the relative-density field. Density is trilinearly reconstructed from voxel-center samples; border values are extended to the physical box boundary and density is zero outside. Integration uses midpoint quadrature with subinterval lengths no greater than 0.50 mm. The homogeneous-water phantom therefore has water-equivalent depth equal to geometric path length, while density-varying phantoms use the accumulated relative density.
+Here, $\mathbf{1}_ {\Omega}$is one inside the physical phantom box and zero outside. The depth $\widehat r_{kj}$ is accumulated from the actual ray entry to the radial sample using the relative-density field. Density is trilinearly reconstructed from voxel-center samples; border values are extended to the physical box boundary and density is zero outside. Integration uses midpoint quadrature with subinterval lengths no greater than 0.50 mm. The homogeneous-water phantom therefore has water-equivalent depth equal to geometric path length, while density-varying phantoms use the accumulated relative density.
 
-The transported field has array order `[radial, v, u]`, the input fluence has order `[v, u]`, and patient dose is stored as `[z, y, x]`. The second stage maps each patient-grid center to its BEV coordinates and source distance, then trilinearly samples the transported field. Sampling uses trilinear interpolation with `align_corners=False`, zero extension, and an explicit finite BEV-support mask. Thus, for one beam, the implemented discrete forward map is
+The transported field has array order [radial, v, u], the input fluence has order [v, u], and patient dose is stored as [z, y, x]. The second stage maps each patient-grid center to its BEV coordinates and source distance, then trilinearly samples the transported field. Sampling uses trilinear interpolation, zero extension, and an explicit finite BEV-support mask. Thus, for one beam, the implemented discrete forward map is
 
 $$
-D_h=R_h(T_hf)=B_hf,\qquad B_h:=R_hT_h.\qquad\text{(9)}
+D_h=R_h(T_hf)=B_hf,\qquad B_h:=R_hT_h,\qquad\text{(9)}
 $$
 
-For multiple beams, the patient-grid dose fields from the individual beams are summed. The main transport-accuracy study uses a 64 × 64 BEV grid spanning $u,v\in[-160,160]$ mm and radial edges from 700 to 1050 mm, with 1-mm radial spacing. The four-field fluence-fitting experiment uses 128 × 128 BEV maps over the same transverse bounds and radial edges from 600 to 1150 mm, also at 1-mm spacing, so the divergent rays cover the phantom for all four directions. These are project-selected discretization settings; their numerical effects are assessed separately in Section 2.3. The surrogate omits lateral-scatter convolution and other components of a complete clinical dose engine.
+For multiple beams, the patient-grid dose fields from the individual beams are summed. The main transport-accuracy study uses a 64 × 64 BEV grid spanning $u,v\in[-160,160]$ mm and radial edges from 700 to 1050 mm, with 1-mm radial spacing. The multi-field fluence-fitting experiment uses 128 × 128 BEV maps over the same transverse bounds and radial edges from 600 to 1150 mm, also at 1-mm spacing, so the divergent rays cover the phantom for all beam directions.
 
 ### 2.3 Discretization and forward reference comparison
 
@@ -158,24 +146,10 @@ $$
 - Run projected FISTA with quadratic backtracking and restart, full-batch SGD with learning rate 0.10, and full-batch SGD with momentum 0.90 and learning rate 0.10. Use 100 as the maximum iteration count; report the actual optimizer configuration and do not infer general optimizer superiority from this one setup.
 - Report objective, target mean/minimum/percentile dose, non-target RMS, iteration count, fluence-map resolution, and fluence constraints. These dose values are relative surrogate units, not Gy.
 
-## 3. Computational experiments
 
-### 3.1 Implementation and reproducibility
+## 3. Results
 
-- Record NumPy, SciPy, PyTorch versions, CPU, precision, random seeds, runtime, and memory after environment is frozen.
-- Identify lab input source, checksum, license/redistribution permissions, metadata, and preprocessing.
-
-### 3.2 Experiments
-
-1. Geometry and analytic path/depth checks.
-2. Forward water and synthetic layered phantom outputs, compared with same-surrogate direct reference.
-3. BEV/radial sampling refinement.
-4. Full-grid discrete-adjoint verification with constant and signed nonuniform $y$.
-5. Four-beam water-phantom fluence fit using a reproducible irregular 3D target mask, plus FISTA and SGD optimizer comparisons.
-
-## 4. Results
-
-### 4.1 Forward approximation
+### 3.1 Forward approximation
 
 Report the current table of errors from `TMR Transport/results/lab_6x/TRANSPORT_REPORT.md`:
 
@@ -188,11 +162,11 @@ Report the current table of errors from `TMR Transport/results/lab_6x/TRANSPORT_
 
 Interpretation: these numbers compare two numerical paths for the same response-table surrogate. 
 
-### 4.2 Sampling refinement
+### 3.2 Sampling refinement
 
 Insert the BEV and radial refinement tables and figures from the TMR results report. Discuss map-dependent convergence and the observed stronger sensitivity of the radially modulated map to BEV resolution.
 
-### 4.3 Adjoint verification
+### 3.3 Adjoint verification
 
 Use the full-grid report values:
 
@@ -203,7 +177,7 @@ Use the full-grid report values:
 
 Also report autograd/matrix errors, norm-scaled dot residuals, and forward matrix check from the same report. State tolerances and clarify that agreement verifies discrete implementation consistency.
 
-### 4.4 Fluence optimization
+### 3.4 Fluence optimization
 
 For the four-beam experiment (128 × 128 BEV maps, 100 iterations, target prescription 10, $\alpha_T=3$, $\alpha_N=1$), report:
 
@@ -215,16 +189,16 @@ For the four-beam experiment (128 × 128 BEV maps, 100 iterations, target prescr
 
 FISTA and SGD with momentum approach the target mean within 100 iterations; plain SGD remains below prescription at the same learning rate. All three target minima remain below 10 because the objective does not impose a voxelwise or $D_{95}$ coverage constraint. The 60/20 and 3/1 weight pairs have the same relative ratio; the latter scales the data-fit objective and gradient by 1/20 when regularization is zero, so absolute objective values should not be compared across those weight scales without accounting for this factor.
 
-## 5. Discussion
+## 4. Discussion
 
-### 5.1 What the verification establishes
+### 4.1 What the verification establishes
 
 - Independent implementations of the **same discrete adjoint** agree to near machine precision for the tested inputs.
 - Forward resampling accuracy depends on BEV map smoothness and sampling resolution.
 - The optimization example demonstrates that the differentiable discrete model can support full-grid fluence updates.
 
 
-### 5.2 Limitations and next studies
+### 4.2 Limitations and next studies
 
 - Independently validate against measured data or a validated dose engine.
 - Confirm TMR/TPR export metadata, normalization and measurement geometry.
@@ -233,7 +207,7 @@ FISTA and SGD with momentum approach the target mean within 100 iterations; plai
 - Include fluence smoothness regularization only with a specified discrete gradient $G$, units, and a scale-selection study for $\lambda$.
 - Compare optimizers and step sizes using matched objectives, identical initialization, stopping criteria, and resource accounting.
 
-## 6. Conclusion 
+## 5. Conclusion 
 
 The implemented divergent-beam surrogate has a numerically verified discrete transpose and supports a first full-grid constrained fluence-fitting demonstration. Current results show internal numerical consistency and optimization feasibility under synthetic assumptions. Physical and clinical validity remain open and require independent calibration and validation.
 
