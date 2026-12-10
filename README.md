@@ -120,11 +120,11 @@ Possible solution:\
 $$
 f^\ast(\boldsymbol{\theta})
 =\arg\min_{f\in\mathcal{F}(\boldsymbol{\theta})}
-F_{\alpha}\!\left(B(\boldsymbol{\theta})f\right),
+F_{\alpha}\left(B(\boldsymbol{\theta})f\right),
 \qquad
 \boldsymbol{\theta}^\ast
 =\arg\min_{\boldsymbol{\theta}\in\Theta}
-F_{\alpha}\!\left(B(\boldsymbol{\theta})f^\ast(\boldsymbol{\theta})\right).
+F_{\alpha}\left(B(\boldsymbol{\theta})f^\ast(\boldsymbol{\theta})\right).
 $$
 
 (4) Change my objective function, add penalty terms for rings outside the target. The current non-target dose term averages over the entire non-target region, so it does not give special emphasis to dose near the target boundary. Two rings can be defined outside the target: $R_1$, a thin ring immediately adjacent to the target, and $R_2$, a second ring farther away. Penalize dose above a separate upper limit in each ring:
