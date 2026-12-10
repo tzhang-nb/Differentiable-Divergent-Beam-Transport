@@ -73,107 +73,87 @@ $$
 \rho_{\mathrm{rel}}\left(\mathbf P(u,v,t)\right)\,\mathrm{d}t,\qquad\text{(5)}
 $$
 
-with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. This distinction matters in density-varying phantoms, where the two quantities differ. The BEV grid used for fluence fitting spans $u,v\in[-160,160]\mathrm{mm}$ with $128\times128$ pixel-centered samples per beam; the radial transport grid is specified separately in Section 2.2.
+with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. This distinction matters in density-varying phantoms, where the two quantities differ. The BEV grid used for fluence fitting spans $u,v\in[-160,160]\mathrm{mm}$ with $128^2$ pixel-centered samples per beam; the radial transport grid is specified separately in Section 2.2.
 
 ### 2.2 Forward transport surrogate
 
-For each beam, the forward calculation maps a BEV fluence map to a relative dose field on the patient grid. It has two stages: （1）a ray-wise transport stage on the BEV/radial grid, （2）interpolation from that grid to patient-voxel centers. Geometry and density are fixed during fluence fitting, so the ray paths, radiological depths, and transport coefficients can be precomputed. At a BEV coordinate $(u,v)$ and source distance $r$, the volume element is related to the BEV/radial coordinates by the divergent-ray Jacobian. The model uses its reciprocal as a geometric-divergence factor:
+For each beam, the forward calculation maps a BEV fluence map to a relative dose field on the patient grid. It has two stages: （1）a ray-wise transport stage on the BEV grid, （2）interpolation from that grid to patient-voxel centers. Geometry and density are fixed during fluence fitting, so the ray paths, radiological depths, and transport coefficients can be precomputed. At a BEV coordinate $(u,v)$ and source distance $r$, the volume element is related to the BEV coordinates by the divergent-ray Jacobian. The model uses its reciprocal as a geometric-divergence factor:
 
 $$
 J(u,v,r)=\frac{s r^2}{r_0(u,v)^3},\qquad
 a(u,v,r)=\frac{1}{J(u,v,r)}=\frac{r_0(u,v)^3}{s r^2},\qquad\text{(6)}
 $$
 
-On the central axis, this factor reduces to $(s/r)^2$. It accounts for geometric divergence in the project’s transport surrogate; it is not by itself a calibrated dose-per-monitor-unit model. The depth-response function $c_{\mathrm{TMR}}$ uses the laboratory-provided table identified as 6X TMR. TMR is an established depth-dose quantity in photon-beam dosimetry and monitor-unit calculations [6, 7]. Between neighboring nodes, the response is evaluated by piecewise-linear interpolation. For each ray $j$ and radial sample $k$, the transport coefficient is the product of the geometric factor, tabulated depth response, and phantom support indicator. The BEV fluence value is held constant along that ray, giving
+On the central axis, this factor reduces to $(s/r)^2$. It accounts for geometric divergence in this transport surrogate. The depth-response function $c_{\mathrm{TMR}}$ uses the laboratory-provided table identified as 6X TMR. TMR is an established depth-dose quantity in photon-beam dosimetry and monitor-unit calculations [6, 7]. Between neighboring nodes, the response is evaluated by piecewise-linear interpolation. For each ray $j$ and radial sample $k$, the transport coefficient is the product of the geometric factor, tabulated depth response, and phantom support indicator. The BEV fluence value is held constant along that ray, giving
 
 $$
 q_{kj}=\mathbf{1}_{\Omega}(P_{kj})a_{kj}c_{\mathrm{TMR}}(\widehat r_{kj}),\qquad
 (T_h f)_{kj}=q_{kj}f_j,\qquad\text{(7)}
 $$
 
-In Equation (7), the phantom-support indicator equals one inside the physical phantom box and zero outside. At each radial sample, water-equivalent depth is accumulated from the actual ray entry using the relative-density field. Density is trilinearly reconstructed from voxel-center samples; border values are extended to the physical box boundary and density is zero outside. Integration uses midpoint quadrature with subinterval lengths no greater than 0.50 mm. In the homogeneous-water phantom, water-equivalent depth equals geometric path length; in density-varying phantoms, it reflects the accumulated relative density. The second stage maps each patient-grid center to its BEV coordinates and source distance, then trilinearly samples the transported field. Sampling uses trilinear interpolation, zero extension, and an explicit finite BEV-support mask. Thus, for one beam, the implemented discrete forward map is
+In equation (7), the phantom-support indicator equals one inside the physical phantom box and zero outside. At each radial sample, water-equivalent depth is accumulated from the actual ray entry using the relative-density field. Density is trilinearly reconstructed from voxel-center samples; border values are extended to the physical box boundary and density is zero outside. Integration uses midpoint quadrature with subinterval lengths no greater than 0.50 mm. In the homogeneous-water phantom, water-equivalent depth equals geometric path length; in density-varying phantoms, it reflects the accumulated relative density. The second stage maps each patient-grid center to its BEV coordinates and source distance, then trilinearly samples the transported field. Sampling uses trilinear interpolation, zero extension, and an explicit finite BEV-support mask. Thus, for one beam, the implemented discrete forward map is:
 
 $$
 D_h=R_h(T_hf)=B_hf,\qquad B_h=R_hT_h,\qquad\text{(8)}
 $$
 
-For multiple beams, the patient-grid dose fields from the individual beams are summed. The main transport-accuracy study uses a 64 × 64 BEV grid spanning $u,v\in[-160,160]$ mm and radial edges from 700 to 1050 mm, with 1 mm radial spacing. The multi-field fluence-fitting experiment uses 128 × 128 BEV maps over the same transverse bounds and radial edges from 600 to 1150 mm, also at 1 mm spacing, so the divergent rays cover the phantom for all beam directions.
+For multiple beams, the patient-grid dose fields from the individual beams are summed. The main transport-accuracy study uses a $64^2$ BEV grid spanning $u,v\in[-160,160]$ mm and radial edges from 700 to 1050 mm, with 1 mm radial spacing. The multi-field fluence-fitting experiment uses $128^2$ BEV maps over the same transverse bounds and radial edges from 600 to 1150 mm, also at 1 mm spacing, so the divergent rays cover the phantom for all beam directions. The geometry settings are summarized in Table1.
 
 ### 2.3 Discretization and forward reference comparison
 
-The BEV/radial transport result was compared with a direct evaluation of the same response-table surrogate at the centers of the patient grid. The direct path maps each patient point back to its BEV coordinates and source distance, evaluates the analytic test fluence there, and uses an independently computed water-equivalent depth. It therefore bypasses sampling the fluence on the finite BEV grid, radial accumulation, and BEV-to-patient resampling. For the water phantom, depth follows the clipped geometric path; for the synthetic layered phantom, the reference integrates the declared reconstructed density profile. Both paths use the same laboratory-table interpolant and geometric-divergence factor. The direct calculation is a numerical reference for the implemented surrogate, not an independent dose engine or measured dose.
-
-At each patient-grid point, the direct reference is
+The BEV transport result was compared with a direct evaluation of the same TMR response surrogate at the centers of the patient grid to investigate the BEV sampling effect on dose calculation. The direct path maps each patient point back to its BEV coordinates and source distance, evaluates the analytic test fluence there, and uses an independently computed water-equivalent depth. It therefore bypasses sampling the fluence on the finite BEV grid, radial accumulation, and BEV-to-patient resampling. Theoretically its calculation can be continous by calculating every point in the phantom, but in realistic it needs to be discretized. The investigation of gird sampling size effect on direct dose calculation is in the repository, we used $128^3$, $256^3$, $512^3$, $1024^3$ grid sampling size, it turns out that the dose profiles are pretty much the same. So the $256^3$ patient grid size has been adopted for the rest of this work. At each patient-grid point, the direct reference is
 
 $$
 D_{\mathrm{ref}}(P)=a(u,v,r)c_{\mathrm{TMR}}(\widehat r(P))f(u,v),\qquad (u,v,r)=\mathrm{BEV}(P).\qquad\text{(10)}
 $$
 
-Two fixed BEV inputs were used in the transport study: a cone-shaped radial profile and a cosine-squared radially modulated profile. Both have a square aperture with half-width 100 mm; values outside it are zero. The cone is a project-defined smooth profile inspired by the published example, while the cosine-squared profile follows the stated radial form:
+Two fixed BEV fluence map inputs were used in sampling size study: a cone-shaped radial profile and a cosine-squared radially modulated profile. Both have a square aperture with half-width 100 mm; values outside it are zero. The cone is a defined smooth, while the cosine-squared profile follows the stated radial form:
 
 $$
 \begin{aligned}
 f_{\mathrm{cone}}(u,v)&=\max\left(1-\frac{\sqrt{u^2+v^2}}{100\sqrt{2}},0\right),\\
-f_{\mathrm{mod}}(u,v)&=\cos^2\left(\frac{\pi\sqrt{u^2+v^2}}{20}\right),\qquad |u|,|v|\le100\;\mathrm{mm}.
+f_{\mathrm{mod}}(u,v)&=\cos^2\left(\frac{\pi\sqrt{u^2+v^2}}{20}\right),
 \end{aligned}\qquad\text{(11)}
 $$
 
-The transport and reference fields were compared over the common 256 × 256 × 256 patient grid, with the same phantom and finite BEV support. We report the maximum absolute difference and the relative L2 difference. Since the patient grid is uniformly sampled, including the voxel-volume factor in both squared norms cancels:
-
-$$
-E_{\max}=\max_i|D_{h,i}-D_{\mathrm{ref},i}|,\qquad
-E_{\mathrm{rel}}=\frac{\|D_h-D_{\mathrm{ref}}\|_2}{\|D_{\mathrm{ref}}\|_2}
-=\sqrt{\frac{\sum_i\Delta V|D_{h,i}-D_{\mathrm{ref},i}|^2}{\sum_i\Delta V|D_{\mathrm{ref},i}|^2}}.\qquad\text{(12)}
-$$
-
-To quantify sampling sensitivity, BEV resolution was varied over 16 × 16, 32 × 32, and 64 × 64 while radial spacing remained 1 mm. Radial spacing was separately varied over 7 mm, 3.50 mm, and 1 mm while the BEV grid remained 64 × 64. The patient grid, phantom, beam, and analytic fluence input were held fixed in each refinement series. These full-volume tests were run for both inputs in homogeneous water; the 64 × 64, 1-mm configuration was also compared in the synthetic layered phantom. A separate direct-model sampling study evaluated only the central-axis depth curve and the lateral curve at the isocenter plane on 256^3, 512^3, and 1024^3 patient grids. The 1024^3 samples served as the finest-grid comparison; no full 3D dose volumes were allocated for that curve-only study. Detailed errors and curves are reported in `TMR Transport/results/lab_6x/TRANSPORT_REPORT.md` and `TMR Transport/results/lab_6x/Continous forward model resolution/REPORT.md`.
+The transport and reference fields were compared over the $256^3$ patient grid, with the same phantom and finite BEV support. To quantify sampling sensitivity, BEV resolution was varied over $16^2$, $32^2$, and $64^2$ while radial spacing remained 1 mm. Radial spacing was separately varied over 7 mm, 3.50 mm, and 1 mm while the BEV grid remained $64^2$. These full-volume tests were run for both inputs in homogeneous water pahntom; the $64^2$, 1 mm configuration was also compared in the synthetic layered phantom.
 
 ### 2.4 Discrete adjoint
 
 The discrete forward operator is the composition of transport and resampling. Its Euclidean array transpose reverses the order of those stages:
 
 $$
-B_h=R_hT_h,\qquad B_h^T=T_h^TR_h^T.\qquad\text{(13)}
+B_h=R_hT_h,\qquad B_h^T=T_h^TR_h^T,\qquad\text{(12)}
 $$
 
-For a patient-grid sensitivity field `y`, the fluence-space vector-Jacobian product is
+For a patient-grid sensitivity field $y$, the fluence space vector-Jacobian product is
 
 $$
-g_{\mathrm{manual}}=B_h^Ty=T_h^TR_h^Ty.\qquad\text{(14)}
+g_{\mathrm{manual}}=B_h^Ty=T_h^TR_h^Ty,\qquad\text{(13)}
 $$
 
-The resampling transpose, `R_h^T`, scatters each patient sensitivity to the same up to eight BEV/radial neighbors and with the same trilinear weights used by the forward gather. Repeated contributions are accumulated. Neighbors beyond zero padding are discarded without renormalizing the remaining interpolation weights, and points outside the half-open physical BEV support contribute zero. The transport transpose, `T_h^T`, multiplies these accumulated values by the precomputed ray coefficient and sums over radial samples for each BEV fluence coefficient. No additional radial-step, BEV-area, or patient-volume factor is inserted into this ordinary Euclidean array transpose; those factors are already distinct from the raw discrete transpose.
+The resampling transpose  $R_h^T$  scatters each patient sensitivity to the same up to eight BEV neighbors and with the same trilinear weights used by the forward gather. Repeated contributions are accumulated. Neighbors beyond zero padding are discarded without renormalizing the remaining interpolation weights, and points outside the half-open physical BEV support contribute zero. The transport transpose  $T_h^T$  multiplies these accumulated values by the precomputed ray coefficient and sums over radial samples for each BEV fluence coefficient. The primary comparison used the full water phantom and the existing cone fluence input. A Two patient-grid sensitivity probes were prescribed independently of any dose objective: a constant field equal to one, and a smooth signed field defined by $sin(2πx/Lx) + 0.50 cos(2πy/Ly) − 0.30 sin(2πz/Lz)$, evaluated at every patient-grid center.
 
-For the uniform grids, the corresponding volume-to-area weighted adjoint is also evaluated. It converts the Euclidean transpose using the ratio of patient voxel volume to BEV cell area:
-
-$$
-B_h^{\dagger}=M_f^{-1}B_h^TM_D=\frac{\Delta x\,\Delta y\,\Delta z}{\Delta u\,\Delta v}B_h^T=\frac{\Delta V}{\Delta A}B_h^T.\qquad\text{(15)}
-$$
-
-The primary comparison used the full water phantom with 256 × 256 × 256 patient samples at 1-mm spacing, a 64 × 64 BEV grid with 5-mm transverse spacing, 350 radial samples at 1-mm spacing, SAD 850 mm, and the existing cone fluence input. All calculations used CPU float64 and the laboratory-provided response table. Two patient-grid sensitivity probes were prescribed independently of any dose objective: a constant field equal to one, and a smooth signed field defined by `sin(2πx/Lx) + 0.50 cos(2πy/Ly) − 0.30 sin(2πz/Lz)`, evaluated at every patient-grid center. For each probe, the manual transpose was compared with (i) PyTorch autograd’s vector-Jacobian product of the scalar pairing between forward dose and the probe field and (ii) an explicitly assembled sparse matrix transpose. The scalar pairing was only a way to request the autograd derivative; it was not a fluence-fitting loss.
-
-The full forward matrix has 16,777,216 patient rows and 4,096 fluence columns. Rather than allocate a dense matrix, which would require 512 GiB in float64, the implementation explicitly constructs sparse row blocks. Each patient row includes its interpolation weights multiplied by the corresponding ray coefficient; duplicate fluence columns are coalesced. Sparse products are then used to check both the forward output and the transpose result. Every patient row and fluence coefficient is included.
-
-For any two fluence-space gradients, agreement is summarized by their relative L2 difference. The forward dot-product identity is checked with a norm-scaled residual:
+For each probe, the manual transpose was compared with (i) PyTorch autograd’s vector-Jacobian product [8] of the scalar pairing between forward dose and the probe field and (ii) an explicitly assembled sparse matrix transpose. The scalar pairing was only a way to request the autograd derivative; it was not a fluence-fitting loss. The full forward matrix has 16,777,216 patient rows and 4,096 fluence columns. Rather than allocate a dense matrix, which would require 512 GiB in float64, the implementation explicitly constructs sparse row blocks. Each patient row includes its interpolation weights multiplied by the corresponding ray coefficient; duplicate fluence columns are coalesced. Sparse products are then used to check both the forward output and the transpose result. Every patient row and fluence coefficient is included. For any two fluence-space gradients, agreement is summarized by their relative L2 difference. The forward dot-product identity is checked with a norm-scaled residual:
 
 $$
 E_{ab}=\frac{\|g_a-g_b\|_2}{\|g_b\|_2},\qquad
-\eta_{\mathrm{dot}}=\frac{|\langle B_hf,y\rangle-\langle f,B_h^Ty\rangle|}{\|B_hf\|_2\,\|y\|_2+\|f\|_2\,\|B_h^Ty\|_2}.\qquad\text{(16)}
+\eta_{\mathrm{dot}}=\frac{|\langle B_hf,y\rangle-\langle f,B_h^Ty\rangle|}{\|B_hf\|_2\,\|y\|_2+\|f\|_2\,\|B_h^Ty\|_2}.\qquad\text{(15)}
 $$
 
-The full-grid comparison requires three-way relative L2 differences below 1 × 10⁻¹⁰ and norm-scaled dot residuals below 1 × 10⁻¹². The sparse-matrix forward result is also compared with the direct forward output. Supplementary 8 × 8 × 8 fixtures test unrotated water, water rotated by 23°, a density slab, and limited BEV support; they add component-wise dot identities and an objective-gradient central finite-difference check. These supplementary checks use a relative L2 tolerance of 5 × 10⁻¹² and a norm-scaled finite-difference tolerance of 1 × 10⁻⁸ at step 1 × 10⁻⁴. The figures, per-probe errors, matrix checks, and supplementary fixture results are stored in `Discrete Adjoint/results/cone_water_bev64/` and `Discrete Adjoint/results/tiny/`.
-
+The full-grid comparison requires three-way relative L2 differences below 1 × 10⁻¹⁰ and norm-scaled dot residuals below 1 × 10⁻¹².
 ### 2.5 Fluence fitting
 
-The fluence-fitting demonstration uses the homogeneous-water phantom described in Section 2.1. Its anatomy is represented by a `uint8` structure-label volume aligned voxel-for-voxel with the density volume: label 0 denotes normal tissue, label 1 the target, and label 2 the illustrative avoidance region. The Boolean target mask is derived from label 1; all voxels outside it form the non-target set, including the illustrative avoidance region. The optimization receives this three-dimensional mask as input and does not prescribe a particular target location or shape. In the reported example, the mask is a reproducible synthetic lobulated target: an ellipsoidal core centered at (0, 0, 15) mm with radii (9, 8, 7) mm and eight randomly placed spherical lobes of radius 4–6 mm, generated with seed 20261204. The mask remains fixed throughout optimization; it is a synthetic test structure rather than a CT segmentation.
+The fluence-fitting demonstration uses the homogeneous water phantom described in Section 2.1. Its anatomy is represented by a uint8 structure-label volume aligned voxel-for-voxel with the density volume: label 0 denotes normal tissue, label 1 the target, and the rest can be representatives of OARs. The Boolean target mask is derived from label 1; all voxels outside it form the non-target. The optimization receives this three-dimensional mask as input and does not prescribe a particular target location or shape. In the reported example, the mask is a reproducible synthetic lobulated target. The mask remains fixed throughout optimization.
 
-Four synthetic fields are used: AP, PA, left lateral, and right lateral. For each field, target-voxel centers are transformed into that beam's BEV coordinates and binned onto a 128 × 128 grid spanning −160 mm to 160 mm in each transverse direction. This projection defines a beam-specific bixel support: the four supports contain 75, 74, 67, and 63 bixels, respectively. Each map is initialized to fluence amplitude 1 on its projected support and 0 elsewhere. The decision variables are the fluence values, while the target mask and projected supports are fixed. After every optimization update, fluence is projected onto the nonnegative orthant and set to zero outside the corresponding beam support.
+In this work, four synthetic beam fields are used: AP, PA, left lateral, and right lateral. For each field, target-voxel centers are projected into that beam's BEV coordinates and binned onto a $128^2$ grid spanning −160 mm to 160 mm in each transverse direction. This projection defines a beam-specific bixel support. Each map is initialized to fluence amplitude 1 on its projected support and 0 elsewhere. The decision variables are the fluence values, while the target mask and projected supports are fixed. After every optimization update, fluence is projected onto the nonnegative orthant and set to zero outside the corresponding beam support.
 
-The prescribed dose is 10 relative surrogate units in target voxels and zero in non-target voxels. Let the combined patient-grid dose be the sum of the four beam contributions, and let S denote the stacked beam-specific projected supports. The feasible fluence is nonnegative and zero outside S. Define the diagonal region-normalized weight matrix as follows:
+The prescribed dose is 10 relative surrogate units in target voxels and zero in non-target voxels for simplicity. Let the combined patient-grid dose be the sum of the four beam contributions. The feasible fluence is nonnegative and zero outside the stacked beam-specific projected supports. Define the objective function and  diagonal region-normalized weight matrix as follows:
 
 $$
-\min_{f\geq 0,\;f_j=0\ (j\notin\mathcal S)} F(f),\qquad
-F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\qquad\text{(17)}
+\min_{f\geq 0,\;f_j=0\ (j\notin\mathcal S)}\qquad
+F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\qquad\text{(16)} \\
+s.t \quad f\geq 0
 $$
 
 The diagonal entries are
@@ -183,13 +163,12 @@ W_{ii}=\begin{cases}
 \alpha_T/|T|,&i\in T,\\
 \alpha_N/|N|,&i\in N,
 \end{cases}
-\qquad\text{(18)}
+\qquad\text{(17)}
 $$
 
-where the reported experiment uses αT = 3 and αN = 1. This normalization makes the target and non-target terms region means before applying their respective weights. The avoidance label is included in the non-target set and has no separate organ-at-risk penalty. No fluence-smoothness penalty is active in this experiment (λ = 0).
+where the current experiment uses $\alpha_{T}=3$ and $\alpha_{N}=1$. This normalization makes the target and non-target terms region means before applying their respective weights. No fluence-smoothness penalty is active in this experiment ($\lambda = 0$).
 
-The same full-grid objective and initialization are used to compare three projected optimizers over 100 iterations: FISTA with quadratic upper-bound backtracking and restart; full-batch stochastic gradient descent (SGD) with learning rate 0.10 and no momentum; and full-batch SGD with learning rate 0.10, momentum 0.90, and dampening 0. Projection onto nonnegative fluence and the beam-specific support is applied after each update. The fluence maps have 2.5 mm nominal BEV bixel spacing. Dose values are relative surrogate units and are not calibrated to Gy. Optimizer outcomes for this configuration are reported in Section 3.4; run settings, summaries, and figures are saved in the corresponding [FISTA](Fluence%20Fitting/results/Constant%20Fluence%20Map_4%20Beam/FISTA/), [SGD without momentum](Fluence%20Fitting/results/Constant%20Fluence%20Map_4%20Beam/SGD%20no%20momentum%20lr0.1/), and [SGD with momentum](Fluence%20Fitting/results/Constant%20Fluence%20Map_4%20Beam/SGD%20momentum0.9%20lr0.1/) result directories. This is a numerical fitting demonstration, not a clinically calibrated treatment plan.
-
+The same full-grid objective and initialization are used to compare three projected optimizers over 100 iterations: FISTA with quadratic upper-bound backtracking [9] and restart [10]; full-batch stochastic gradient descent (SGD) without momentum [11]; and full-batch SGD with momentum [11, 12]. Projection onto nonnegative fluence and the beam-specific support is applied after each update. Dose values are relative surrogate units and are not calibrated to Gy.
 
 ## 3. Results
 
@@ -277,3 +256,8 @@ The implemented divergent-beam surrogate has a numerically verified discrete tra
 5. Giles, M. B. “An extended collection of matrix derivative results for forward and reverse mode automatic differentiation.” Oxford University Computing Laboratory, Numerical Analysis Group Report NA-08/01 (2008). https://people.maths.ox.ac.uk/gilesm/files/NA-08-01.pdf.
 6. Gibbons, J. P., Antolak, J. A., Followill, D. S., et al. “Monitor unit calculations for external photon and electron beams: Report of the AAPM Therapy Physics Committee Task Group No. 71.” *Medical Physics* 41, no. 3 (2014): 031501. https://doi.org/10.1118/1.4864244.
 7. Khan, F. M., Sewchand, W., Lee, J., and Williamson, J. F. “Revision of tissue-maximum ratio and scatter-maximum ratio concepts for cobalt 60 and higher energy x-ray beams.” *Medical Physics* 7, no. 3 (1980): 230–237. https://doi.org/10.1118/1.594648.
+8. Paszke, A., Gross, S., Chintala, S., Chanan, G., Yang, E., DeVito, Z., Lin, Z., Desmaison, A., Antiga, L., and Lerer, A. “Automatic differentiation in PyTorch.” In *NIPS 2017 Workshop on Autodiff*, 2017.
+9. Beck, A., and Teboulle, M. “A fast iterative shrinkage-thresholding algorithm for linear inverse problems.” *SIAM Journal on Imaging Sciences* 2, no. 1 (2009): 183–202. https://doi.org/10.1137/080716542.
+10. O’Donoghue, B., and Candès, E. “Adaptive restart for accelerated gradient schemes.” *Foundations of Computational Mathematics* 15, no. 3 (2015): 715–732. https://doi.org/10.1007/s10208-013-9150-3.
+11. Bottou, L., Curtis, F. E., and Nocedal, J. “Optimization methods for large-scale machine learning.” *SIAM Review* 60, no. 2 (2018): 223–311. https://doi.org/10.1137/16M1080173.
+12. Polyak, B. T. “Some methods of speeding up the convergence of iteration methods.” *USSR Computational Mathematics and Mathematical Physics* 4, no. 5 (1964): 1–17. https://doi.org/10.1016/0041-5553(64)90137-5.
