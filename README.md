@@ -131,11 +131,11 @@ $$
 
 $$
 F(f)=
-\frac{\alpha_T}{2|T|}\|D_T-d_p\|_2^2
-+\frac{\alpha_N}{2|N|}\|D_N\|_2^2
+\frac{\alpha_T}{2|T|}\lVert D_T-d_p\rVert_2^2
++\frac{\alpha_N}{2|N|}\lVert D_N\rVert_2^2
 +\sum_j\frac{\beta_j}{2|R_j|}
-\left\|\max(D_{R_j}-d_j,0)\right\|_2^2
-+\frac{\lambda}{2}\|Gf\|_2^2,
+\left\lVert\max(D_{R_j}-d_j,0)\right\rVert_2^2
++\frac{\lambda}{2}\lVert Gf\rVert_2^2,
 \qquad D=B_hf,\quad f\geq0.
 $$
 
