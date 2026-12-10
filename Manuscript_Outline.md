@@ -165,20 +165,30 @@ The full-grid comparison requires three-way relative L2 differences below 1 × 1
 
 ### 2.5 Fluence fitting
 
-Represent structures with a shared `uint8` label volume aligned with the phantom density grid: 0 for normal tissue, 1 for target, and 2 for the illustrative avoidance region. Derive the Boolean target mask $T$ from label 1. The optimization accepts this 3D mask as input and does not require a spherical target or fixed target location. For the current reproducible example, use an ellipsoidal core centered at $(0,0,15)$ mm with radii $(9,8,7)$ mm and eight randomly placed 4–6 mm lobes, generated with seed 20261204. The resulting mask is held fixed during optimization. It is a synthetic illustration, not a CT segmentation.
+The fluence-fitting demonstration uses the homogeneous-water phantom described in Section 2.1. Its anatomy is represented by a `uint8` structure-label volume aligned voxel-for-voxel with the density volume: label 0 denotes normal tissue, label 1 the target, and label 2 the illustrative avoidance region. The Boolean target mask is derived from label 1; all voxels outside it form the non-target set, including the illustrative avoidance region. The optimization receives this three-dimensional mask as input and does not prescribe a particular target location or shape. In the reported example, the mask is a reproducible synthetic lobulated target: an ellipsoidal core centered at (0, 0, 15) mm with radii (9, 8, 7) mm and eight randomly placed spherical lobes of radius 4–6 mm, generated with seed 20261204. The mask remains fixed throughout optimization; it is a synthetic test structure rather than a CT segmentation.
 
-For each of four beam directions, transform target-voxel centers into that beam's BEV coordinates and bin the projected points onto a $128\times128$ grid. The resulting beam-specific support mask defines the allowed bixels. Initialize fluence to 1 inside the projected support and 0 outside. After each update, project fluence onto the feasible set $f\ge0$ and zero fluence outside support. The optimization variables are the fluence coefficients, not the target mask.
+Four synthetic fields are used: AP, PA, left lateral, and right lateral. For each field, target-voxel centers are transformed into that beam's BEV coordinates and binned onto a 128 × 128 grid spanning −160 mm to 160 mm in each transverse direction. This projection defines a beam-specific bixel support: the four supports contain 75, 74, 67, and 63 bixels, respectively. Each map is initialized to fluence amplitude 1 on its projected support and 0 elsewhere. The decision variables are the fluence values, while the target mask and projected supports are fixed. After every optimization update, fluence is projected onto the nonnegative orthant and set to zero outside the corresponding beam support.
 
-The dose prescription is 10 relative surrogate units in $T$ and 0 in the remaining phantom voxels $N=\Omega\setminus T$. Use the region-normalized objective:
+The prescribed dose is 10 relative surrogate units in target voxels and zero in non-target voxels. Let the combined patient-grid dose be the sum of the four beam contributions, and let S denote the stacked beam-specific projected supports. The feasible fluence is nonnegative and zero outside S. Define the diagonal region-normalized weight matrix as follows:
 
 $$
-\min_{f\geq 0} F(f),\qquad
+\min_{f\geq 0,\;f_j=0\ (j\notin\mathcal S)} F(f),\qquad
 F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\qquad\text{(17)}
 $$
 
-- Define $W_{ii}=\alpha_T/|T|$ for $i\in T$ and $W_{ii}=\alpha_N/|N|$ for $i\in N$. The current run uses $\alpha_T=3$, $\alpha_N=1$, and no active fluence regularization ($\lambda=0$). The avoidance label is included in $N$ and has no separate OAR penalty.
-- Run projected FISTA with quadratic backtracking and restart, full-batch SGD with learning rate 0.10, and full-batch SGD with momentum 0.90 and learning rate 0.10. Use 100 as the maximum iteration count; report the actual optimizer configuration and do not infer general optimizer superiority from this one setup.
-- Report objective, target mean/minimum/percentile dose, non-target RMS, iteration count, fluence-map resolution, and fluence constraints. These dose values are relative surrogate units, not Gy.
+The diagonal entries are
+
+$$
+W_{ii}=\begin{cases}
+\alpha_T/|T|,&i\in T,\\
+\alpha_N/|N|,&i\in N,
+\end{cases}
+\qquad\text{(18)}
+$$
+
+where the reported experiment uses αT = 3 and αN = 1. This normalization makes the target and non-target terms region means before applying their respective weights. The avoidance label is included in the non-target set and has no separate organ-at-risk penalty. No fluence-smoothness penalty is active in this experiment (λ = 0).
+
+The same full-grid objective and initialization are used to compare three projected optimizers over 100 iterations: FISTA with quadratic upper-bound backtracking and restart; full-batch stochastic gradient descent (SGD) with learning rate 0.10 and no momentum; and full-batch SGD with learning rate 0.10, momentum 0.90, and dampening 0. Projection onto nonnegative fluence and the beam-specific support is applied after each update. The fluence maps have 2.5 mm nominal BEV bixel spacing. Dose values are relative surrogate units and are not calibrated to Gy. Optimizer outcomes for this configuration are reported in Section 3.4; run settings, summaries, and figures are saved in the corresponding [FISTA](Fluence%20Fitting/results/Constant%20Fluence%20Map_4%20Beam/FISTA/), [SGD without momentum](Fluence%20Fitting/results/Constant%20Fluence%20Map_4%20Beam/SGD%20no%20momentum%20lr0.1/), and [SGD with momentum](Fluence%20Fitting/results/Constant%20Fluence%20Map_4%20Beam/SGD%20momentum0.9%20lr0.1/) result directories. This is a numerical fitting demonstration, not a clinically calibrated treatment plan.
 
 
 ## 3. Results
