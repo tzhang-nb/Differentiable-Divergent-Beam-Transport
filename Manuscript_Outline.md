@@ -138,7 +138,7 @@ For each probe, the manual transpose was compared with (i) PyTorch autograd’s 
 
 $$
 E_{ab}=\frac{\|g_a-g_b\|_2}{\|g_b\|_2},\qquad
-\eta_{\mathrm{dot}}=\frac{|\langle B_hf,y\rangle-\langle f,B_h^Ty\rangle|}{\|B_hf\|_2\,\|y\|_2+\|f\|_2\,\|B_h^Ty\|_2}.\qquad\text{(15)}
+\eta_{\mathrm{dot}}=\frac{|\langle B_hf,y\rangle-\langle f,B_h^Ty\rangle|}{\|B_hf\|_2\,\|y\|_2+\|f\|_2\,\|B_h^Ty\|_2}.\qquad\text{(14)}
 $$
 
 The full-grid comparison requires three-way relative L2 differences below 1 × 10⁻¹⁰ and norm-scaled dot residuals below 1 × 10⁻¹².
@@ -154,7 +154,7 @@ $$
 \begin{aligned}
 \min_f\quad & F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast})+\frac{\lambda}{2}\left\lVert Gf\right\rVert_2^2,\\
 \text{s.t.}\quad & f\geq 0,
-\end{aligned}\qquad\text{(16)}
+\end{aligned}\qquad\text{(15)}
 $$
 
 The diagonal entries are
@@ -164,7 +164,7 @@ W_{ii}=\begin{cases}
 \alpha_T/|T|,&i\in T,\\
 \alpha_N/|N|,&i\in N,
 \end{cases}
-\qquad\text{(17)}
+\qquad\text{(16)}
 $$
 
 Here, $G$ is the discrete finite-difference gradient operator applied to each beam's BEV fluence map. The current experiment uses $\alpha_{T}=3$ and $\alpha_{N}=1$. This normalization makes the target and non-target terms region means before applying their respective weights. No fluence-smoothness penalty is active in this experiment ($\lambda = 0$), so the regularization term does not affect the reported results.
