@@ -151,9 +151,10 @@ In this work, four synthetic beam fields are used: AP, PA, left lateral, and rig
 The prescribed dose is 10 relative surrogate units in target voxels and zero in non-target voxels for simplicity. Let the combined patient-grid dose be the sum of the four beam contributions. The feasible fluence is nonnegative and zero outside the stacked beam-specific projected supports. Define the objective function and  diagonal region-normalized weight matrix as follows:
 
 $$
-\min_{f\geq 0,\;f_j=0\ (j\notin\mathcal S)}\qquad
-F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\\s.t \quad f\geq 0\qquad\text{(16)} 
-
+\begin{aligned}
+\min_f\quad & F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\\
+\text{subject to}\quad & f\geq 0,\quad f_j=0\quad (j\notin\mathcal S).
+\end{aligned}\qquad\text{(16)}
 $$
 
 The diagonal entries are
