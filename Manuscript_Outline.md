@@ -152,7 +152,7 @@ The prescribed dose is 10 relative surrogate units in target voxels and zero in 
 
 $$
 \begin{aligned}
-\min_f\quad & F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\\
+\min_f\quad & F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast})+\frac{\lambda}{2}\|Gf\|_2^2,\\
 \text{s.t.}\quad & f\geq 0,
 \end{aligned}\qquad\text{(16)}
 $$
@@ -167,7 +167,7 @@ W_{ii}=\begin{cases}
 \qquad\text{(17)}
 $$
 
-where the current experiment uses $\alpha_{T}=3$ and $\alpha_{N}=1$. This normalization makes the target and non-target terms region means before applying their respective weights. No fluence-smoothness penalty is active in this experiment ($\lambda = 0$).
+Here, $G$ is the discrete finite-difference gradient operator applied to each beam's BEV fluence map. The current experiment uses $\alpha_{T}=3$ and $\alpha_{N}=1$. This normalization makes the target and non-target terms region means before applying their respective weights. No fluence-smoothness penalty is active in this experiment ($\lambda = 0$), so the regularization term does not affect the reported results.
 
 The same full-grid objective and initialization are used to compare three projected optimizers over 100 iterations: FISTA with quadratic upper-bound backtracking [9] and restart [10]; full-batch stochastic gradient descent (SGD) without momentum [11]; and full-batch SGD with momentum [11, 12]. Projection onto nonnegative fluence and the beam-specific support is applied after each update. Dose values are relative surrogate units and are not calibrated to Gy.
 
