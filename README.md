@@ -112,7 +112,30 @@ The TMR transport run uses the included response-table files in [`TMR Transport/
 (5) Rerun the optimization, try to form a manuscript.(In process)
 #### Feedback from Dr Gu:
 The dose distribution is not optimal now, revisit the optimizer selection and objective function.
-Reasoning: 
+Possible solution:\
+(1) Increase the BEV sampling size\
+(2) To create subfields in the fluence map\
+(3) Use more beams from multiple angles, the angle can also be a optimization varible. Assume we have a candidate set of angles, optimize fluence of each combinations, and then find the optimal solution.
+\[
+f^\ast(\boldsymbol{\theta})
+=\arg\min_{f\in\mathcal{F}(\boldsymbol{\theta})}
+F_{\alpha}\!\left(B(\boldsymbol{\theta})f\right),
+\qquad
+\boldsymbol{\theta}^\ast
+=\arg\min_{\boldsymbol{\theta}\in\Theta}
+F_{\alpha}\!\left(B(\boldsymbol{\theta})f^\ast(\boldsymbol{\theta})\right).
+\]\
+(4) Change my objective function, add penalty terms for rings outside the target. The current non-target dose term averages over the entire non-target region, so it does not give special emphasis to dose near the target boundary. Two rings can be defined outside the target: \(R_1\), a thin ring immediately adjacent to the target, and \(R_2\), a second ring farther away. Penalize dose above a separate upper limit in each ring:
+\[
+F(f)=
+\frac{\alpha_T}{2|T|}\|D_T-d_p\|_2^2
++\frac{\alpha_N}{2|N|}\|D_N\|_2^2
++\sum_j\frac{\beta_j}{2|R_j|}
+\left\|\max(D_{R_j}-d_j,0)\right\|_2^2
++\frac{\lambda}{2}\|Gf\|_2^2,
+\qquad D=B_hf,\quad f\geq0.
+\]
+Ring structures and dose-falloff objectives are common auxiliary ideas in radiotherapy inverse planning.
 
 ## References
 
