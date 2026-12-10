@@ -152,8 +152,8 @@ The prescribed dose is 10 relative surrogate units in target voxels and zero in 
 
 $$
 \min_{f\geq 0,\;f_j=0\ (j\notin\mathcal S)}\qquad
-F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\qquad\text{(16)} \\
-s.t \quad f\geq 0
+F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\\s.t \quad f\geq 0\qquad\text{(16)} 
+
 $$
 
 The diagonal entries are
