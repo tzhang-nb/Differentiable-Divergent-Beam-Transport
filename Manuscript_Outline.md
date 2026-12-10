@@ -101,31 +101,67 @@ For multiple beams, the patient-grid dose fields from the individual beams are s
 
 ### 2.3 Discretization and forward reference comparison
 
-- Compare BEV/radial-resampled output against an independently evaluated direct patient-center formula for the same surrogate.
-- Define relative volume-weighted L2 error exactly as implemented; reproduce the equation from the script/report and state the volume weights and support mask.
-- Explain why this tests sampling/resampling approximation rather than physical dose accuracy.
-- Refinement studies vary one resolution at a time: BEV 16/32/64 and radial step 7/3.50/1 mm for selected maps.
+The BEV/radial transport result was compared with a direct evaluation of the same response-table surrogate at the centers of the patient grid. The direct path maps each patient point back to its BEV coordinates and source distance, evaluates the analytic test fluence there, and uses an independently computed water-equivalent depth. It therefore bypasses sampling the fluence on the finite BEV grid, radial accumulation, and BEV-to-patient resampling. For the water phantom, depth follows the clipped geometric path; for the synthetic layered phantom, the reference integrates the declared reconstructed density profile. Both paths use the same laboratory-table interpolant and geometric-divergence factor. The direct calculation is a numerical reference for the implemented surrogate, not an independent dose engine or measured dose.
+
+At each patient-grid point, the direct reference is
+
+$$
+D_{\mathrm{ref}}(P)=a(u,v,r)c_{\mathrm{TMR}}(\widehat r(P))f(u,v),\qquad (u,v,r)=\mathrm{BEV}(P).\qquad\text{(10)}
+$$
+
+Two fixed BEV inputs were used in the transport study: a cone-shaped radial profile and a cosine-squared radially modulated profile. Both have a square aperture with half-width 100 mm; values outside it are zero. The cone is a project-defined smooth profile inspired by the published example, while the cosine-squared profile follows the stated radial form:
+
+$$
+\begin{aligned}
+f_{\mathrm{cone}}(u,v)&=\max\left(1-\frac{\sqrt{u^2+v^2}}{100\sqrt{2}},0\right),\\
+f_{\mathrm{mod}}(u,v)&=\cos^2\left(\frac{\pi\sqrt{u^2+v^2}}{20}\right),\qquad |u|,|v|\le100\;\mathrm{mm}.
+\end{aligned}\qquad\text{(11)}
+$$
+
+The transport and reference fields were compared over the common 256 × 256 × 256 patient grid, with the same phantom and finite BEV support. We report the maximum absolute difference and the relative L2 difference. Since the patient grid is uniformly sampled, including the voxel-volume factor in both squared norms cancels:
+
+$$
+E_{\max}=\max_i|D_{h,i}-D_{\mathrm{ref},i}|,\qquad
+E_{\mathrm{rel}}=\frac{\|D_h-D_{\mathrm{ref}}\|_2}{\|D_{\mathrm{ref}}\|_2}
+=\sqrt{\frac{\sum_i\Delta V|D_{h,i}-D_{\mathrm{ref},i}|^2}{\sum_i\Delta V|D_{\mathrm{ref},i}|^2}}.\qquad\text{(12)}
+$$
+
+To quantify sampling sensitivity, BEV resolution was varied over 16 × 16, 32 × 32, and 64 × 64 while radial spacing remained 1 mm. Radial spacing was separately varied over 7 mm, 3.50 mm, and 1 mm while the BEV grid remained 64 × 64. The patient grid, phantom, beam, and analytic fluence input were held fixed in each refinement series. These full-volume tests were run for both inputs in homogeneous water; the 64 × 64, 1-mm configuration was also compared in the synthetic layered phantom. A separate direct-model sampling study evaluated only the central-axis depth curve and the lateral curve at the isocenter plane on 256^3, 512^3, and 1024^3 patient grids. The 1024^3 samples served as the finest-grid comparison; no full 3D dose volumes were allocated for that curve-only study. Detailed errors and curves are reported in `TMR Transport/results/lab_6x/TRANSPORT_REPORT.md` and `TMR Transport/results/lab_6x/Continous forward model resolution/REPORT.md`.
 
 ### 2.4 Discrete adjoint
 
-Define the actual finite-dimensional map:
+The discrete forward operator is the composition of transport and resampling. Its Euclidean array transpose reverses the order of those stages:
 
 $$
-B_h = R_hT_h, \qquad B_h^T=T_h^TR_h^T.\qquad\text{(10)}
+B_h=R_hT_h,\qquad B_h^T=T_h^TR_h^T.\qquad\text{(13)}
 $$
 
-For a patient-grid sensitivity vector $y$,
+For a patient-grid sensitivity field `y`, the fluence-space vector-Jacobian product is
 
 $$
-g=B_h^Ty= T_h^TR_h^Ty.\qquad\text{(11)}
+g_{\mathrm{manual}}=B_h^Ty=T_h^TR_h^Ty.\qquad\text{(14)}
 $$
 
-- $R_h^T$: scatter-add patient sensitivities through interpolation weights to BEV/radial samples.
-- $T_h^T$: accumulate radial contributions back to beamlet fluence coefficients.
-- Compare three calculations: manual transpose, PyTorch autograd vector-Jacobian product, explicit sparse-matrix transpose.
-- State both prescribed test fields: (i) constant $y_i=1$; (ii) smooth signed nonuniform field as specified in the report. They are derivative probes, not dose targets and not optimization loss functions.
-- Full grid: $256^3=16{,}777{,}216$ patient samples and $64^2=4{,}096$ beamlets; $B_h\in\mathbb R^{16{,}777{,}216\times4{,}096}$. Explicit matrix is sparse/block assembled; dense storage would be impractical.
-- Define relative L2 discrepancy $\|g_1-g_2\|_2/\|g_2\|_2$ and dot-product tests.
+The resampling transpose, `R_h^T`, scatters each patient sensitivity to the same up to eight BEV/radial neighbors and with the same trilinear weights used by the forward gather. Repeated contributions are accumulated. Neighbors beyond zero padding are discarded without renormalizing the remaining interpolation weights, and points outside the half-open physical BEV support contribute zero. The transport transpose, `T_h^T`, multiplies these accumulated values by the precomputed ray coefficient and sums over radial samples for each BEV fluence coefficient. No additional radial-step, BEV-area, or patient-volume factor is inserted into this ordinary Euclidean array transpose; those factors are already distinct from the raw discrete transpose.
+
+For the uniform grids, the corresponding volume-to-area weighted adjoint is also evaluated. It converts the Euclidean transpose using the ratio of patient voxel volume to BEV cell area:
+
+$$
+B_h^{\dagger}=M_f^{-1}B_h^TM_D=\frac{\Delta x\,\Delta y\,\Delta z}{\Delta u\,\Delta v}B_h^T=\frac{\Delta V}{\Delta A}B_h^T.\qquad\text{(15)}
+$$
+
+The primary comparison used the full water phantom with 256 × 256 × 256 patient samples at 1-mm spacing, a 64 × 64 BEV grid with 5-mm transverse spacing, 350 radial samples at 1-mm spacing, SAD 850 mm, and the existing cone fluence input. All calculations used CPU float64 and the laboratory-provided response table. Two patient-grid sensitivity probes were prescribed independently of any dose objective: a constant field equal to one, and a smooth signed field defined by `sin(2πx/Lx) + 0.50 cos(2πy/Ly) − 0.30 sin(2πz/Lz)`, evaluated at every patient-grid center. For each probe, the manual transpose was compared with (i) PyTorch autograd’s vector-Jacobian product of the scalar pairing between forward dose and the probe field and (ii) an explicitly assembled sparse matrix transpose. The scalar pairing was only a way to request the autograd derivative; it was not a fluence-fitting loss.
+
+The full forward matrix has 16,777,216 patient rows and 4,096 fluence columns. Rather than allocate a dense matrix, which would require 512 GiB in float64, the implementation explicitly constructs sparse row blocks. Each patient row includes its interpolation weights multiplied by the corresponding ray coefficient; duplicate fluence columns are coalesced. Sparse products are then used to check both the forward output and the transpose result. Every patient row and fluence coefficient is included.
+
+For any two fluence-space gradients, agreement is summarized by their relative L2 difference. The forward dot-product identity is checked with a norm-scaled residual:
+
+$$
+E_{ab}=\frac{\|g_a-g_b\|_2}{\|g_b\|_2},\qquad
+\eta_{\mathrm{dot}}=\frac{|\langle B_hf,y\rangle-\langle f,B_h^Ty\rangle|}{\|B_hf\|_2\,\|y\|_2+\|f\|_2\,\|B_h^Ty\|_2}.\qquad\text{(16)}
+$$
+
+The full-grid comparison requires three-way relative L2 differences below 1 × 10⁻¹⁰ and norm-scaled dot residuals below 1 × 10⁻¹². The sparse-matrix forward result is also compared with the direct forward output. Supplementary 8 × 8 × 8 fixtures test unrotated water, water rotated by 23°, a density slab, and limited BEV support; they add component-wise dot identities and an objective-gradient central finite-difference check. These supplementary checks use a relative L2 tolerance of 5 × 10⁻¹² and a norm-scaled finite-difference tolerance of 1 × 10⁻⁸ at step 1 × 10⁻⁴. The figures, per-probe errors, matrix checks, and supplementary fixture results are stored in `Discrete Adjoint/results/cone_water_bev64/` and `Discrete Adjoint/results/tiny/`.
 
 ### 2.5 Fluence fitting
 
@@ -137,7 +173,7 @@ The dose prescription is 10 relative surrogate units in $T$ and 0 in the remaini
 
 $$
 \min_{f\geq 0} F(f),\qquad
-F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\qquad\text{(12)}
+F(f)=\frac{1}{2}(B_h f-d^{\ast})^{T}W(B_h f-d^{\ast}),\qquad\text{(17)}
 $$
 
 - Define $W_{ii}=\alpha_T/|T|$ for $i\in T$ and $W_{ii}=\alpha_N/|N|$ for $i\in N$. The current run uses $\alpha_T=3$, $\alpha_N=1$, and no active fluence regularization ($\lambda=0$). The avoidance label is included in $N$ and has no separate OAR penalty.
