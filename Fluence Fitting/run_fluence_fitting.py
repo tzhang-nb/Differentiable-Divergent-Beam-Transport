@@ -210,7 +210,7 @@ def plot_fluence_maps(initial_fluence, optimized_fluence, beam_labels, initial_l
             panels = [(initial[beam_index], f'{beam_label}: {initial_label}')]
             axis_indices = [(0, beam_index)]
         else:
-            panels = [(initial[beam_index], f'{beam_label}: initial {initial_label}')]
+            panels = [(initial[beam_index], beam_label)]
             panels.append((optimized[beam_index], f'{beam_label}: after optimization'))
             axis_indices = [(beam_index, column) for column in range(2)]
         for (row, column), (field, title) in zip(axis_indices, panels):
@@ -569,17 +569,19 @@ def run_projected_fista(models, initial_fluence, support_masks, target_mask, tar
 
 def main():
     """Run full-grid, full-batch projected SGD and save the two main figures."""
-    global OUTPUT_DIR, INITIAL_FLUENCE_NAME, ALPHA_TARGET, ALPHA_NON_TARGET, ITERATIONS, LEARNING_RATE, TARGET_DOSE, BEV_SAMPLES_PER_AXIS
+    global OUTPUT_DIR, INITIAL_FLUENCE_NAME, ALPHA_TARGET, ALPHA_NON_TARGET, ITERATIONS, LEARNING_RATE, TARGET_DOSE, BEV_SAMPLES_PER_AXIS, BEV_EDGE_MM
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         '--initial-fluence', choices=('cone', 'uniform', 'target_projection'), default='cone',
         help='initial BEV fluence map; each run is saved in its own result folder',
     )
-    parser.add_argument('--beam-setup', choices=('single', 'orthogonal3', 'coplanar3', 'four_field_box'), default='single')
+    parser.add_argument('--beam-setup', choices=('single', 'orthogonal3', 'coplanar3', 'four_field_box', 'eight_field_ring'), default='single')
     parser.add_argument('--target-shape', choices=('sphere', 'random_lobulated'), default='sphere')
     parser.add_argument('--target-seed', type=int, default=20261204)
     parser.add_argument('--bev-samples-per-axis', type=int, default=128,
                         help='number of BEV bixels along each transverse axis')
+    parser.add_argument('--bev-edge-mm', type=float, default=BEV_EDGE_MM,
+                        help='half-width of the square BEV sampling plane in millimetres')
     parser.add_argument('--output-dir', type=Path, default=None)
     parser.add_argument('--fluence-amplitude', type=float, default=1.0,
                         help='constant level used for uniform initial fluence')
@@ -613,6 +615,9 @@ def main():
     if args.bev_samples_per_axis < 1:
         parser.error('--bev-samples-per-axis must be a positive integer')
     BEV_SAMPLES_PER_AXIS = args.bev_samples_per_axis
+    if args.bev_edge_mm <= 0:
+        parser.error('--bev-edge-mm must be positive')
+    BEV_EDGE_MM = args.bev_edge_mm
     if args.alpha_non_target is not None:
         ALPHA_NON_TARGET = args.alpha_non_target
         weight_label = f'{ALPHA_NON_TARGET:g}'.replace('.', 'p')
@@ -625,6 +630,8 @@ def main():
             run_label = 'coplanar3_' + run_label.removeprefix('orthogonal3_')
     elif args.beam_setup == 'four_field_box':
         run_label = 'four_field_box_' + run_label
+    elif args.beam_setup == 'eight_field_ring':
+        run_label = 'eight_field_ring_' + run_label
     if args.target_shape != 'sphere':
         run_label += f'_{args.target_shape}_seed{args.target_seed}'
     if INITIAL_FLUENCE_NAME == 'uniform' and args.fluence_amplitude != 1.0:
@@ -677,18 +684,29 @@ def main():
     elif args.beam_setup == 'four_field_box':
         # +x = left, +y = posterior: AP, PA and opposed lateral sources.
         beam_specs = [(-90.0, 'x'), (90.0, 'x'), (-90.0, 'y'), (90.0, 'y')]
-        beam_labels = ['AP', 'PA', 'Left lateral', 'Right lateral']
+        beam_labels = ['AP', 'PA', 'LR', 'RL']
+    elif args.beam_setup == 'eight_field_ring':
+        # Eight equally spaced coplanar transverse directions around isocenter.
+        beam_specs = [(float(angle), 'z') for angle in range(0, 360, 45)]
+        beam_labels = [f'{angle}°' for angle in range(0, 360, 45)]
     else:
         beam_specs = [(0.0, 'y')]
         beam_labels = ['Beam 1 (+z)']
     # Oblique coplanar beams can intersect the phantom near its corners at
     # shorter source distances than the original central-axis setup.
-    run_radial_edges_mm = (600.0, 1150.0) if args.beam_setup in ('orthogonal3', 'coplanar3', 'four_field_box') else RADIAL_EDGES_MM
+    run_radial_edges_mm = (600.0, 1150.0) if args.beam_setup in ('orthogonal3', 'coplanar3', 'four_field_box', 'eight_field_ring') else RADIAL_EDGES_MM
     bev = make_bev_grid(run_radial_edges_mm, BEV_SAMPLES_PER_AXIS)
     print(f'Precomputing {len(beam_specs)} fixed 256^3 forward model(s)...', flush=True)
-    models = [ForwardModel(Beam(sad_mm=SAD_MM, rotation_deg=angle, rotation_axis=axis),
-                           phantom, table, bev, DENSITY_STEP_MM)
-              for angle, axis in beam_specs]
+    models = []
+    for angle, axis in beam_specs:
+        beam = Beam(sad_mm=SAD_MM, rotation_deg=angle, rotation_axis=axis)
+        if args.beam_setup == 'eight_field_ring':
+            phi = np.deg2rad(angle)
+            beam.es = torch.tensor([np.cos(phi), np.sin(phi), 0.0], dtype=DTYPE)
+            beam.eu = torch.tensor([-np.sin(phi), np.cos(phi), 0.0], dtype=DTYPE)
+            beam.ev = torch.tensor([0.0, 0.0, 1.0], dtype=DTYPE)
+            beam.source = -SAD_MM * beam.es
+        models.append(ForwardModel(beam, phantom, table, bev, DENSITY_STEP_MM))
 
     # Project the three-dimensional target voxel centers onto every beam's BEV
     # plane. The resulting silhouette defines the feasible bixels per beam.

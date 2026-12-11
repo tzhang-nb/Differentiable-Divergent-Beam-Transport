@@ -1,0 +1,155 @@
+{
+  "optimizer": "projected FISTA with quadratic backtracking and restart",
+  "beam_setup": "eight_field_ring",
+  "beam_count": 8,
+  "beam_rotations_deg_axis": [
+    [
+      0.0,
+      "z"
+    ],
+    [
+      45.0,
+      "z"
+    ],
+    [
+      90.0,
+      "z"
+    ],
+    [
+      135.0,
+      "z"
+    ],
+    [
+      180.0,
+      "z"
+    ],
+    [
+      225.0,
+      "z"
+    ],
+    [
+      270.0,
+      "z"
+    ],
+    [
+      315.0,
+      "z"
+    ]
+  ],
+  "beam_axis_directions_xyz": [
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.7071067811865476,
+      0.7071067811865475,
+      0.0
+    ],
+    [
+      6.123233995736766e-17,
+      1.0,
+      0.0
+    ],
+    [
+      -0.7071067811865475,
+      0.7071067811865476,
+      0.0
+    ],
+    [
+      -1.0,
+      1.2246467991473532e-16,
+      0.0
+    ],
+    [
+      -0.7071067811865477,
+      -0.7071067811865475,
+      0.0
+    ],
+    [
+      -1.8369701987210297e-16,
+      -1.0,
+      0.0
+    ],
+    [
+      0.7071067811865474,
+      -0.7071067811865477,
+      0.0
+    ]
+  ],
+  "iterations": 100,
+  "learning_rate": null,
+  "momentum": null,
+  "dampening": null,
+  "fluence_constraint": "f >= 0 and zero outside projected target support; projected after every update",
+  "initial_fluence": "target_projection fluence on the 64 x 64 BEV grid, restricted to projected target support",
+  "initial_fluence_amplitude": 1.0,
+  "uniform_fluence_amplitude": null,
+  "uniform_open_field_aperture_uv_mm": null,
+  "target_prescription_relative_surrogate": 10.0,
+  "non_target_prescription_relative_surrogate": 0.0,
+  "alpha_target": 3.0,
+  "alpha_non_target": 1.0,
+  "fluence_l2_regularization": 0.0,
+  "patient_grid_shape_zyx": [
+    256,
+    256,
+    256
+  ],
+  "patient_spacing_mm": 1.0,
+  "fluence_shape_beam_vu": [
+    8,
+    64,
+    64
+  ],
+  "bev_samples_per_axis": 64,
+  "bev_edges_uv_mm": [
+    -40.0,
+    40.0
+  ],
+  "radial_edges_mm": [
+    600.0,
+    1150.0
+  ],
+  "radial_step_mm": 1.0,
+  "density_integration_step_mm": 0.5,
+  "sad_mm": 850.0,
+  "phantom": "homogeneous water with uint8 structure labels (0 normal, 1 target, 2 avoidance)",
+  "target_shape": "random_lobulated",
+  "target_seed": 20261204,
+  "fluence_aperture_definition": "BEV bixels hit by projecting target voxel centers through each beam inverse geometry",
+  "fluence_support_bixel_count_per_beam": [
+    225,
+    227,
+    253,
+    250,
+    230,
+    223,
+    252,
+    251
+  ],
+  "target_voxel_count": 4222,
+  "non_target_voxel_count": 16772994,
+  "illustrative_mask_dose_baseline": {
+    "mean": 5.290258505922331,
+    "minimum": 4.3737430328898865,
+    "maximum": 5.365343153095659,
+    "p10": 5.257174115554523,
+    "p90": 5.341543895815112
+  },
+  "target_dose_optimized": {
+    "mean": 10.024258430419223,
+    "minimum": 8.624471970214604,
+    "maximum": 10.954482393117225,
+    "p10": 9.719910126157037,
+    "p90": 10.282359565727562
+  },
+  "non_target_rms_initial": 0.22770243369896306,
+  "non_target_rms_optimized": 0.41831823061927803,
+  "per_beam_dose_mean_in_illustrative_mask": null,
+  "initial_objective": 33.31403365483707,
+  "final_objective": 0.17661773821055465,
+  "dose_scale": "relative surrogate output; no Gy calibration established",
+  "warning": "Relative dose surrogate; not calibrated to Gy and not clinical treatment planning."
+}
