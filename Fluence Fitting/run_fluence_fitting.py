@@ -429,6 +429,10 @@ def plot_target_mask(phantom, seed):
     x = -PATIENT_SIDE_MM / 2 + (np.arange(mask.shape[2]) + 0.5) * PATIENT_SPACING_MM
     y = -PATIENT_SIDE_MM / 2 + (np.arange(mask.shape[1]) + 0.5) * PATIENT_SPACING_MM
     z = -PATIENT_SIDE_MM / 2 + (np.arange(mask.shape[0]) + 0.5) * PATIENT_SPACING_MM
+    pad_mm = 10.0
+    x_bounds = (x[indices[:, 2].min()] - pad_mm, x[indices[:, 2].max()] + pad_mm)
+    y_bounds = (y[indices[:, 1].min()] - pad_mm, y[indices[:, 1].max()] + pad_mm)
+    z_bounds = (z[indices[:, 0].min()] - pad_mm, z[indices[:, 0].max()] + pad_mm)
 
     # Surface voxels are those with at least one of six face-neighbors outside.
     interior = (np.roll(mask, 1, axis=0) & np.roll(mask, -1, axis=0)
@@ -447,6 +451,8 @@ def plot_target_mask(phantom, seed):
     ax_axial.set_title(f'Axial slice (z = {z[zc]:.1f} mm)')
     ax_axial.set_xlabel('Patient x / LR (mm)')
     ax_axial.set_ylabel('Patient y / AP (mm)')
+    ax_axial.set_xlim(*x_bounds)
+    ax_axial.set_ylim(*y_bounds)
 
     ax_coronal.imshow(mask[:, yc, :], origin='lower',
                       extent=[x[0], x[-1], z[0], z[-1]],
@@ -454,6 +460,8 @@ def plot_target_mask(phantom, seed):
     ax_coronal.set_title(f'Coronal slice (y = {y[yc]:.1f} mm)')
     ax_coronal.set_xlabel('Patient x / LR (mm)')
     ax_coronal.set_ylabel('Patient z / SI (mm)')
+    ax_coronal.set_xlim(*x_bounds)
+    ax_coronal.set_ylim(*z_bounds)
 
     ax_sagittal.imshow(mask[:, :, xc], origin='lower',
                        extent=[y[0], y[-1], z[0], z[-1]],
@@ -461,6 +469,8 @@ def plot_target_mask(phantom, seed):
     ax_sagittal.set_title(f'Sagittal slice (x = {x[xc]:.1f} mm)')
     ax_sagittal.set_xlabel('Patient y / AP (mm)')
     ax_sagittal.set_ylabel('Patient z / SI (mm)')
+    ax_sagittal.set_xlim(*y_bounds)
+    ax_sagittal.set_ylim(*z_bounds)
 
     ax_3d.scatter(x[surface_zyx[:, 2]], y[surface_zyx[:, 1]], z[surface_zyx[:, 0]],
                   s=5, c=TEAL, alpha=0.55, linewidths=0, depthshade=False)
@@ -470,7 +480,7 @@ def plot_target_mask(phantom, seed):
     ax_3d.set_zlabel('z / SI (mm)')
     ax_3d.set_box_aspect((1, 1, 1))
     fig.suptitle('target mask')
-    save_path = OUTPUT_DIR.parent / 'target_mask_visualization.png'
+    save_path = RESULTS_DIR / 'target_mask_visualization.png'
     save_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(save_path, dpi=280)
     # Keep a canonical copy with the geometry results so the synthetic mask

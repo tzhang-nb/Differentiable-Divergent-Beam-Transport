@@ -14,7 +14,7 @@ python "Fluence Fitting/run_fluence_fitting.py" \
   --optimizer fista --iterations 100 \
   --target-dose 10 --alpha-target 3 --alpha-non-target 1 \
   --bev-edge-mm 40 --bev-samples-per-axis 64 \
-  --output-dir "Fluence Fitting/results/Constant Fluence Map_8 Beam/FISTA"
+  --output-dir "Fluence Fitting/results/8 Beams/FISTA"
 ```
 
 The eight coplanar beam directions are 0°, 45°, 90°, 135°, 180°, 225°, 270°, and 315° around the transverse plane. Fluence is constrained to be nonnegative and zero outside each beam's projected target support. The phantom is a homogeneous water surrogate on a 256³ grid with 1 mm spacing. Dose values are relative surrogate units and are not calibrated to Gy or intended for clinical planning.
@@ -22,8 +22,8 @@ The eight coplanar beam directions are 0°, 45°, 90°, 135°, 180°, 225°, 270
 ## Contents
 
 - `fluence_fitting_arrays.npz`: initial/optimized fluence and dose arrays, target mask, support mask, and coordinate vectors.
-- `optimization_history.csv`, `settings_and_summary.json`: iteration history and full run settings/summary.
-- `dose_distribution.png`, `fluence_maps_before_after.png`, `objective_convergence.png`: standard run outputs.
-- `fluence_maps_4x4_zoom.png`: zoomed BEV maps with the requested concise panel labels.
-- `dvh_comparison_4_vs_8_beams.png`, `four_vs_eight_optimized_dose.png`: comparison figures.
-- `dose_slices_axial_coronal_sagittal.png`, `target_mask_visualization.png`: supporting views.
+- `settings_and_summary.json`: full run settings and summary.
+- `dose_distribution.png`, `fluence_maps.png`, `objective_convergence.png`: main run figures.
+- `dvh_comparison.png`, `4 beam vs 8 beam.png`: comparison figures.
+- `dose_distribution 3 Section.png`: axial, coronal, and sagittal dose views.
+- The shared zoomed target-mask figure is stored at `Fluence Fitting/results/target_mask_visualization.png`.
