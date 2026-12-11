@@ -192,7 +192,8 @@ def plot_dose_distribution(initial_dose, optimized_dose, phantom):
     plt.close(fig)
 
 
-def plot_fluence_maps(initial_fluence, optimized_fluence, beam_labels, initial_label):
+def plot_fluence_maps(initial_fluence, optimized_fluence, beam_labels, initial_label,
+                      zoom_bounds_mm=None):
     """Save the initial and optimized BEV maps using a shared color scale."""
     extent = [-BEV_EDGE_MM, BEV_EDGE_MM, -BEV_EDGE_MM, BEV_EDGE_MM]
     initial = initial_fluence.detach().cpu().numpy()
@@ -222,8 +223,9 @@ def plot_fluence_maps(initial_fluence, optimized_fluence, beam_labels, initial_l
             ax.set_title(title, fontsize=12)
             ax.set_xlabel('')
             ax.set_ylabel('')
-            ax.set_xlim(-BEV_EDGE_MM, BEV_EDGE_MM)
-            ax.set_ylim(-BEV_EDGE_MM, BEV_EDGE_MM)
+            bounds = (-BEV_EDGE_MM, BEV_EDGE_MM) if zoom_bounds_mm is None else zoom_bounds_mm
+            ax.set_xlim(*bounds)
+            ax.set_ylim(*bounds)
     colorbar = fig.colorbar(image, ax=axes, shrink=0.92, pad=0.03)
     colorbar.set_label('Fluence amplitude (relative units)')
     fig.savefig(OUTPUT_DIR / 'fluence_maps_before_after.png', dpi=220, bbox_inches='tight')
@@ -827,8 +829,9 @@ def main():
         plot_convergence(history)
     initial_label = ('cone input' if INITIAL_FLUENCE_NAME == 'cone'
                      else f'constant f={args.fluence_amplitude:g}')
+    fluence_zoom = (-35.0, 35.0) if args.beam_setup == 'four_field_box' else None
     plot_fluence_maps(initial_fluence, None if args.optimizer == 'none' else fluence,
-                      beam_labels, initial_label)
+                      beam_labels, initial_label, zoom_bounds_mm=fluence_zoom)
     if history:
         write_history(history)
 
