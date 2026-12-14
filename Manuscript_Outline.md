@@ -214,11 +214,14 @@ The manually implemented discrete transpose was compared with the PyTorch autogr
 
 Figure 5 shows the fluence-space gradients from the three methods and their absolute differences for both probes. The maps visually overlap, while the difference panels remain at numerical roundoff levels. The full forward operator has dimensions $16{,}777{,}216\times4{,}096$; its explicit sparse representation was assembled in row blocks, avoiding allocation of a dense float64 matrix (512 GiB). These results establish numerical consistency of the implemented discrete transpose for this configuration; they do not by themselves establish physical accuracy of the dose model.
 
-![Gradient comparison for the constant sensitivity probe](<Discrete Adjoint/results/cone_water_bev64/gradient_comparison_constant_y.png>)
-
-![Gradient comparison for the nonuniform signed sensitivity probe](<Discrete Adjoint/results/cone_water_bev64/gradient_comparison_nonuniform_y.png>)
-
-**Figure 5. Numerical comparison of fluence gradients computed using the manual discrete transpose, PyTorch autograd, and the explicitly assembled sparse matrix transpose. The upper panel uses the constant sensitivity field $y=1$; the lower panel uses the smooth nonuniform signed field. Absolute-difference maps are shown for each comparison.**
+\setcounter{figure}{4}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.96\linewidth]{Discrete Adjoint/results/cone_water_bev64/gradient_comparison_constant_y.png}\\[4pt]
+\includegraphics[width=0.96\linewidth]{Discrete Adjoint/results/cone_water_bev64/gradient_comparison_nonuniform_y.png}
+\caption{Numerical verification of the discrete adjoint. Fluence gradients computed using the manual discrete transpose, PyTorch autograd, and the explicitly assembled sparse matrix transpose are compared for a constant sensitivity field ($y=1$, upper panel) and a smooth nonuniform signed field (lower panel). Absolute-difference maps are shown for each comparison.}
+\label{fig:adjoint-verification}
+\end{figure}
 
 **Table 3. Numerical verification.**
 
