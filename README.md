@@ -141,7 +141,8 @@ $$
 
 Ring structures and dose-falloff objectives are common auxiliary ideas in radiotherapy inverse planning.
 
-But you can see the coronal and saggital views are conformal than the axial view both in 4 beam and 8 beam case. Use Paddick conformity index（CI）to evaluate might be a good idea.
+But you can see the coronal and saggital views are conformal than the axial view both in 4 beam and 8 beam case. Use Paddick conformity index（CI）to evaluate might be a good idea. 
+I invesigate the margin method, turns out that visually the conformity is better, but the D95, mean dose, Paddick index are lower.
 
 ## References
 
