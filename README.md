@@ -138,8 +138,9 @@ F(f)=
 +\frac{\lambda}{2}\lVert Gf\rVert_2^2,
 \qquad D=B_hf,\quad f\geq0.
 $$
+Ring structures and dose-falloff objectives are common auxiliary ideas in radiotherapy inverse planning.\
 
-Ring structures and dose-falloff objectives are common auxiliary ideas in radiotherapy inverse planning.
+BUt you can see the coronal and saggital views are conformal than the axial view both in 4 beam and 8 beam case.
 
 ## References
 
