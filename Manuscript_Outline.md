@@ -69,7 +69,7 @@ provided the point is in front of the source plane ($\mathbf w\cdot\mathbf e_s>0
 The ray-box intersection gives the source distances $r_{\mathrm{entry}}$ and $r_{\mathrm{exit}}$ where the ray enters and leaves the phantom. Geometric path length inside the phantom is $r_{\mathrm{exit}}-r_{\mathrm{entry}}$. For a relative-density field $\rho_{\mathrm{rel}}$, water-equivalent depth at a point on the ray is instead:
 
 $$
-\widehat r(u,v,r)=\int_{r_{\mathrm{entry}}}^{\min(r,r_{\mathrm{exit}})}
+\widehat r(u,v,r)=\int_{r_{\mathrm{entry}}}^{r}
 \rho_{\mathrm{rel}}\left(\mathbf P(u,v,t)\right)\,\mathrm{d}t,\qquad\text{(5)}
 $$
 
@@ -115,7 +115,8 @@ f_{\mathrm{mod}}(u,v)&=\cos^2\left(\frac{\pi\sqrt{u^2+v^2}}{20}\right),
 \end{aligned}\qquad\text{(11)}
 $$
 
-The transport and reference fields were compared over the $256^3$ PVCS grid, with the same phantom and finite BEV support. To quantify sampling sensitivity, BEV resolution was varied over $16^2$, $32^2$, and $64^2$ while radial spacing remained 1 mm. Radial spacing was separately varied over 7 mm, 3.50 mm, and 1 mm while the BEV grid remained $64^2$. These full-volume tests were run for both inputs in homogeneous water pahntom; the $64^2$, 1 mm configuration was also compared in the synthetic layered phantom.
+The transport and reference fields were compared over the $256^3$ PVCS grid, with the same phantom and finite BEV support. To quantify sampling sensitivity, BEV resolution was varied over $16^2$, $32^2$, and $64^2$ while radial spacing remained 1 mm. These full-volume tests were run for both inputs in homogeneous water pahntom.
+
 
 ### 2.4 Discrete adjoint
 
