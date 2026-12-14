@@ -139,7 +139,7 @@ F(f)=
 \qquad D=B_hf,\quad f\geq0
 $$
 
-Ring structures and dose-falloff objectives are common auxiliary ideas in radiotherapy inverse planning.\
+Ring structures and dose-falloff objectives are common auxiliary ideas in radiotherapy inverse planning.
 
 But you can see the coronal and saggital views are conformal than the axial view both in 4 beam and 8 beam case. Use Paddick conformity index（CI）to evaluate might be a good idea.
 
