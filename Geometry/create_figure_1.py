@@ -5,8 +5,8 @@ Outputs: Figure 1.png (300 dpi) and an English caption in the Figures directory.
 This is a mathematical schematic, not a dose computation or measured TMR plot.
 The geometry panel depicts a v=0 slice of a THREE-dimensional model; its 3D
 volume Jacobian is not intended as the area Jacobian of a standalone 2D model.
-The lower panel shows the Euclidean discrete transpose; the volume/area-weighted
-adjoint is written separately. All figure text and comments are in English.
+The lower panel shows the Euclidean discrete transpose. All figure text and
+comments are in English.
 """
 from pathlib import Path
 import math
@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, FancyBboxPatch, FancyArrowPatch
 
 ROOT = Path(__file__).resolve().parent
-OUT = ROOT.parent / 'output'
+OUT = ROOT.parent / 'Figures'
 
 # One consistent palette: dark blue geometry, teal forward, orange transpose.
 INK = '#18324B'
@@ -76,7 +76,7 @@ def panel(fig, bounds, title):
 def draw_geometry(fig):
     """Show Cartesian voxels and divergent BEV samples in a 3D-model slice."""
     ax = fig.add_axes([0.045, 0.51, 0.46, 0.365])
-    ax.set(xlim=(-0.05, 7.6), ylim=(-2.55, 2.25), aspect='equal')
+    ax.set(xlim=(-0.05, 7.6), ylim=(-2.1, 2.25), aspect='equal')
     ax.axis('off')
     ax.set_anchor('W')
     fig.text(0.045, 0.9, '(a) Geometry and sampling', fontsize=14,
@@ -157,9 +157,7 @@ def draw_geometry(fig):
     ax.scatter([3.05], [-1.94], s=14, color=TEAL)
     text(ax, 3.22, -1.94, 'BEV samples [radial, v, u]', size=9.5)
    # text(ax, 0.03, -2.15, '3D model shown at v = 0; schematic, not to scale.', size=9, color=MUTED)
-    text(ax, 0.03, -2.47,
-         r'$P=S+r e_r\quad r_0=\sqrt{s^2+u^2+v^2}\quad dV=J\,du\,dv\,dr\quad J=\dfrac{sr^2}{r_0^3}=\dfrac{1}{a}$',
-         size=11)
+    # The derivation line below panel (a) was removed to simplify the figure.
 
 
 def draw_coefficients(fig):
@@ -199,7 +197,7 @@ def draw_operators(fig):
     ax = panel(fig, [0.045, 0.13, 0.91, 0.31], '(c) Discrete forward and backward paths')
     centers = [0.12, 0.5, 0.88]
     width, height = 0.21, 0.215
-    top, bottom = 0.78, 0.285
+    top, bottom = 0.78, 0.45
     for x in centers:
         box(ax, (x, top), width, height, face=TEAL_PALE)
         box(ax, (x, bottom), width, height, face=ORANGE_PALE)
@@ -214,9 +212,7 @@ def draw_operators(fig):
     arrow(ax, (0.241, top), (0.378, top), color=TEAL, width=2.0, scale=13)
     arrow(ax, (0.621, top), (0.758, top), color=TEAL, width=2.0, scale=13)
     text(ax, 0.31, top+0.105, r'$T_h$', size=15, ha='center', color=TEAL)
-    text(ax, 0.31, top-0.14, r'Replicate $f$; multiply by $q$', size=10, ha='center')
     text(ax, 0.69, top+0.105, r'$R_h$', size=15, ha='center', color=TEAL)
-    text(ax, 0.69, top-0.14, 'Trilinear gather', size=10, ha='center')
 
     text(ax, centers[0], bottom+0.035, r'$g_f=B_h^T y$', size=16, ha='center')
     text(ax, centers[0], bottom-0.055, 'Fluence sensitivity', size=11, ha='center')
@@ -228,24 +224,13 @@ def draw_operators(fig):
     arrow(ax, (0.378, bottom), (0.241, bottom), color=ORANGE, width=2.0, scale=13)
     arrow(ax, (0.758, bottom), (0.621, bottom), color=ORANGE, width=2.0, scale=13)
     text(ax, 0.31, bottom+0.115, r'$T_h^T$', size=15, ha='center', color=ORANGE)
-    text(ax, 0.31, bottom-0.14, r'Multiply by $q$; sum over $k$', size=10, ha='center')
     text(ax, 0.69, bottom+0.115, r'$R_h^T$', size=15, ha='center', color=ORANGE)
-    text(ax, 0.69, bottom-0.14, 'Same-weight scatter-add', size=10, ha='center')
-
-    text(ax, 0.5, 0.535,
-         r'$B_h=R_hT_h\qquad\qquad B_h^T=T_h^TR_h^T$',
-         size=13, ha='center')
-    text(ax, 0.5, 0.015,
-         'Use identical interpolation weights, support, and boundary rules in forward and transpose.',
-         size=10.5, ha='center', color=MUTED)
 
 
 def main():
     """Export editable vector labels and a high-resolution raster preview."""
     OUT.mkdir(exist_ok=True)
     fig = plt.figure(figsize=(15.6, 10.8), facecolor='white')
-    fig.text(0.045, 0.965, 'Figure 1. Geometry and forward/backward operators',
-             fontsize=20, fontweight='bold', color=INK, va='top')
     # fig.text(0.045, 0.933,
     #          'TMR-based divergent-beam transport with fixed patient density and beam geometry',
     #          fontsize=12, color=MUTED, va='top')
@@ -253,12 +238,6 @@ def main():
     draw_coefficients(fig)
     draw_operators(fig)
 
-    # State the weighted-adjoint convention separately from the raw-array
-    # transpose shown in panel (c); these are not interchangeable operators.
-    fig.text(0.045, 0.073,
-             r'Weighted adjoint:  $B_h^{\dagger}=M_f^{-1}B_h^TM_D$'
-             r'     ($M_f$: fluence-area weights; $M_D$: patient-volume weights)',
-             fontsize=11, color=INK)
     #fig.text(0.045, 0.039,
     #         'Scope: relative-dose surrogate; no lateral convolution. TMR lookup is schematic; no measured curve is plotted.',
     #         fontsize=10, color=MUTED)
