@@ -98,6 +98,9 @@ D_h=R_h(T_hf)=B_hf,\qquad B_h=R_hT_h,\qquad\text{(8)}
 $$
 
 For multiple beams, the PVCS-grid dose fields from the individual beams are summed. The main transport-accuracy study uses a 5 mm BEV grid and radial edges from 700 to 1050 mm, with 1 mm radial spacing. The multi-field fluence-fitting experiment uses 2.5 mm resolution on BEV plane over the same transverse bounds and radial edges from 600 to 1150 mm, also at 1 mm spacing, so the divergent rays cover the phantom for all beam directions. The schematic of this work is illustrated in Figure 1.
+
+![Geometry and forward/backward operators](<Figures/Figure 1.png>){ width=0.95\textwidth }
+
 ### 2.3 Discretization and forward reference comparison
 
 The BEV transport result was compared with a direct evaluation of the same TMR response surrogate at the centers of the PVCS grid to investigate the BEV sampling effect on dose calculation. The direct path maps each PVCS point back to its BEV coordinates and source distance, evaluates the analytic test fluence there, and uses an independently computed water-equivalent depth. It therefore bypasses sampling the fluence on the finite BEV grid, radial accumulation, and BEV-to-PVCS resampling. Theoretically its calculation can be continous by calculating every point in the phantom, but in realistic it needs to be discretized. The investigation of gird sampling size effect on direct dose calculation is in the repository, we used $128^3$, $256^3$, $512^3$, $1024^3$ grid sampling size, it turns out that the dose profiles are pretty much the same. So the $256^3$ PVCS grid size has been adopted for the rest of this work. At each PVCS grid point, the direct reference is
