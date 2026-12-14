@@ -17,8 +17,8 @@
       <th colspan="2" scope="rowgroup" style="border: none; padding: 9px 12px; text-align: left; vertical-align: top; color: #000; background: #fff; font-weight: bold;">Geometry and phantom</th>
     </tr>
     <tr>
-      <td style="border: none; padding: 9px 12px; text-align: left; vertical-align: top; color: #000; background: #fff;">Main phantom cases</td>
-      <td style="border: none; padding: 9px 12px; text-align: left; vertical-align: top; color: #000; background: #fff;">256 mm cube, 1 mm isotropic grid: homogeneous-water and project-defined layered phantom cases</td>
+      <td style="border: none; padding: 9px 12px; text-align: left; vertical-align: top; color: #000; background: #fff;">Phantom cases</td>
+      <td style="border: none; padding: 9px 12px; text-align: left; vertical-align: top; color: #000; background: #fff;">256 mm cube, homogeneous water and layered slab phantom</td>
     </tr>
     <tr>
       <td style="border: none; padding: 9px 12px; text-align: left; vertical-align: top; color: #000; background: #fff;">Primary patient grid</td>

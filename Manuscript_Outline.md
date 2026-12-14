@@ -1,4 +1,13 @@
-
+---
+header-includes:
+  - |
+    <style>
+    table { border-collapse: collapse; }
+    th, td { border: none !important; }
+    thead { border-top: 2px solid; border-bottom: 1px solid; }
+    tbody { border-bottom: 2px solid; }
+    </style>
+---
 ## Discretized Divergent-Beam Transport Model with Verified Adjoint for Fluence Fitting
 
 
@@ -74,6 +83,30 @@ $$
 $$
 
 with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. The geometry settings are summarized in Table 1.
+\clearpage
+Table: Geometry Configurations {#tbl:experimental-configuration}
+
+| Parameter | Configuration |
+|:--|:--|
+| **Geometry and phantom** | |
+| Phantom cases | 256 mm cube homogeneous water and slab layered phantom |
+| Primary patient grid | $256^3$ voxel centers; 1 mm isotropic |
+| Beam geometry | Finite source, SAD = 850 mm; beam angle = $0^\circ$ for main transport; rotated beams are included for fluence fitting |
+| **BEV sampling** | |
+| Transverse sampling | $64^{2}, 128^{2}, 256^{2}$ centers; 5 mm, 2.5 mm, 1.25 mm spacing |
+| Radial sampling | 350 steps; $r$ ranges [700,1050] mm; 1 mm spacing |
+| Density quadrature | Forward transport depth integration: maximum 0.50 mm steps; direct reference uses analytic depth |
+| **Interpolation and TMR** | |
+| Density reconstruction | Trilinear; border extension inside, zero outside |
+| BEV resampling | Trilinear; zero padding with support mask |
+| TMR data | Lab 6X; 300 nodes; depth: 0–598 mm; 2 mm spacing |
+| TMR lookup | Piecewise linear; original scale; out-of-range error |
+| **Main transport: fluence and reference** | |
+| Prescribed fluence | Relative-amplitude maps in square field, sampled on the BEV grid: (1) a defined radial cone field; (2) a modulated fluence field. Formula peak = 1 |
+| Dose reference | Direct evaluation at each patient-grid voxel center: $D( P)=a( P)c(\hat r( P))f(u( P),v( P))$ |
+| **Numerical implementation** | |
+| Precision | CPU `float64`; TMR file: `float32` |
+| Fluence fitting optimizer | FISTA; SGD |
 
 ### 2.2 Forward transport surrogate
 
