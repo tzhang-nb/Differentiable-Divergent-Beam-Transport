@@ -19,7 +19,7 @@ Divergent-beam transport; BEV Discretization; Discrete Adjoint; Automatic Differ
 
 Inverse treatment planning seeks beam parameters whose delivered dose best satisfies prescribed target and normal-tissue objectives. In fluence-map optimization, the decision variables are the intensities assigned to beam elements, and each candidate fluence map must be mapped to dose throughout the patient volume. This makes repeated dose evaluation and its derivative central computational components of the optimization loop. Beamlet-based methods commonly express this relationship through dose-influence data, while other approaches seek to reduce the cost of storing or repeatedly evaluating those data [1, 2]. The usefulness of an optimization result therefore depends not only on the optimizer, but also on whether the forward dose model and the gradient used to update fluence are mutually consistent.
 
-For external-beam photon transport, beam-eye-view (BEV) coordinates provide a natural way to describe fluence across a field while accounting for the divergence of rays from a finite source. Prior work has used BEV formulations with radiological depth and divergence corrections. In particular, the fluence-convolution broad-beam (FCBB) method combines a BEV fluence operation with ray tracing, while the non-voxel-based broad-beam (NVBB) framework develops a continuous formulation for direct treatment-parameter optimization [3, 4]. We use the patient volume coordinate system (PVCS) for Cartesian coordinates attached to the patient volume; the PVCS voxel grid is the discrete dose-sampling domain, distinct from the BEV fluence grid. These methods motivate the present use of a divergent BEV-to-PVCS mapping. Tissue-maximum ratio (TMR) is an established depth-dose quantity used in photon-beam dose and monitor-unit calculations [6, 7]. In this work, a laboratory-provided 6X TMR table supplies the depth response, which is interpolated at the radiological depth calculated along each divergent ray. These references establish the dosimetric context for using TMR; they do not validate the provenance, normalization, or measurement conditions of the laboratory table used here. The response-table interpretation and sampling conventions are documented in Methods; because its normalization and measurement metadata have not yet been independently confirmed, the resulting dose is treated as a relative-unit research surrogate rather than an absolute dose in Gy. The implementation also omits the lateral-scatter convolution and the full physical dose model of NVBB.
+For external-beam photon transport, beam-eye-view (BEV) coordinates provide a natural way to describe fluence across a field while accounting for the divergence of rays from a finite source. We use the patient volume coordinate system (PVCS) for Cartesian coordinates attached to the patient volume; the PVCS voxel grid is the discrete dose-sampling domain, distinct from the BEV fluence grid. Prior work has used BEV formulations with radiological depth and divergence corrections. In particular, the fluence-convolution broad-beam (FCBB) method combines a BEV fluence operation with ray tracing, while the non-voxel-based broad-beam (NVBB) framework develops a continuous formulation for direct treatment-parameter optimization [3, 4]. These methods motivate the present use of a divergent BEV-to-PVCS mapping. Tissue-maximum ratio (TMR) is an established depth-dose quantity used in photon-beam dose and monitor-unit calculations [6, 7]. In this work, a laboratory-provided 6X TMR table supplies the depth response, which is interpolated at the radiological depth calculated along each divergent ray. These references establish the dosimetric context for using TMR; they do not validate the provenance, normalization, or measurement conditions of the laboratory table used here. The response-table interpretation and sampling conventions are documented in Methods; because its normalization and measurement metadata have not yet been independently confirmed, the resulting dose is treated as a relative-unit research surrogate rather than an absolute dose in Gy. The implementation also omits the lateral-scatter convolution and the full physical dose model of NVBB.
 
 Differentiable dose models introduce a second numerical requirement: the derivative must correspond to the discrete forward computation that is actually run. Sampling, interpolation, and boundary rules are part of that computation, so differentiating an idealized continuous expression alone does not guarantee the correct gradient for the implemented grid model. Reverse-mode automatic differentiation provides one route to sensitivities through a computational graph [5], while a manually constructed transpose makes the discrete operator structure explicit. Comparing these calculations, and checking them against an independently assembled sparse representation, provides a direct test of implementation consistency before gradients are used for fluence fitting.
 
@@ -33,7 +33,7 @@ This study develops and evaluates a finite-SAD, BEV-based discrete transport sur
 
 The finite-source beam geometry and BEV coordinate construction are adapted from the non-voxel-based broad-beam (NVBB) framework [4]. In this implementation, the PVCS is a project-local Cartesian frame: $+x$ points toward patient left, $+y$ toward posterior, and $+z$ toward superior. These anatomical signs are consistent with the corresponding DICOM LPS directions, but the phantom is generated directly in the PVCS; no patient DICOM image affine or registration is applied. Physical point coordinates are stored in PVCS $(x,y,z)$ order, whereas voxel arrays use $[z,y,x]$ indexing. The phantom is a 256 mm cube centered at the origin, sampled on a $256^3$ PVCS grid with 1 mm isotropic voxels. Its density is homogeneous water with relative density one. The isocenter is at the origin.
 
-Each beam is represented by an orthonormal basis $(\mathbf e_u,\mathbf e_v,\mathbf e_s)$, where $\mathbf e_s$ points from the source toward the isocenter and $\mathbf e_u,\mathbf e_v$ span the beam-eye-view (BEV) plane. The source-to-axis distance is $s=850\,\mathrm{mm}$, and the source is
+Each beam is represented by an orthonormal basis $(\mathbf e_u,\mathbf e_v,\mathbf e_s)$, where $\mathbf e_s$ points from the source toward the isocenter and $\mathbf e_u,\mathbf e_v$ span the beam-eye-view (BEV) plane. The source-to-axis distance is $s=850\,\mathrm{mm}$, and the source is:
 
 $$
 \mathbf S=-s\mathbf e_s,\qquad\text{(1)}
@@ -50,13 +50,13 @@ r_0(u,v)=\sqrt{s^2+u^2+v^2},\qquad
 \mathbf n(u,v)=\frac{s\mathbf e_s+u\mathbf e_u+v\mathbf e_v}{r_0(u,v)},\qquad\text{(2)}
 $$
 
-where $\mathbf n$ is the unit ray direction. A point at source distance $r>0$ along this ray is
+where $\mathbf n$ is the unit ray direction. A point at source distance $r>0$ along this ray is:
 
 $$
 \mathbf P(u,v,r)=\mathbf S+r\mathbf n(u,v),\qquad\text{(3)}
 $$
 
-Thus $r$ is Euclidean distance from the source, not depth measured from the phantom surface. Conversely, for a point $\mathbf P$ expressed in the PVCS, let $\mathbf w=\mathbf P-\mathbf S$. Its BEV coordinates and source distance are
+Thus $r$ is Euclidean distance from the source, not depth measured from the phantom surface. Conversely, for a point $\mathbf P$ expressed in the PVCS, let $\mathbf w=\mathbf P-\mathbf S$. Its BEV coordinates and source distance are:
 
 $$
 u=s\frac{\mathbf w\cdot\mathbf e_u}{\mathbf w\cdot\mathbf e_s},\qquad
@@ -66,14 +66,14 @@ $$
 
 provided the point is in front of the source plane ($\mathbf w\cdot\mathbf e_s>0$). This inverse map is a coordinate transformation used for sampling and target projection; it is not the transpose or adjoint of the dose operator.
 
-The ray-box intersection gives the source distances $r_{\mathrm{entry}}$ and $r_{\mathrm{exit}}$ where the ray enters and leaves the phantom. Geometric path length inside the phantom is $r_{\mathrm{exit}}-r_{\mathrm{entry}}$. For a relative-density field $\rho_{\mathrm{rel}}$, water-equivalent depth at a point on the ray is instead
+The ray-box intersection gives the source distances $r_{\mathrm{entry}}$ and $r_{\mathrm{exit}}$ where the ray enters and leaves the phantom. Geometric path length inside the phantom is $r_{\mathrm{exit}}-r_{\mathrm{entry}}$. For a relative-density field $\rho_{\mathrm{rel}}$, water-equivalent depth at a point on the ray is instead:
 
 $$
 \widehat r(u,v,r)=\int_{r_{\mathrm{entry}}}^{\min(r,r_{\mathrm{exit}})}
 \rho_{\mathrm{rel}}\left(\mathbf P(u,v,t)\right)\,\mathrm{d}t,\qquad\text{(5)}
 $$
 
-with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. This distinction matters in density-varying phantoms, where the two quantities differ. The BEV grid used for fluence fitting spans $u,v\in[-160,160]\mathrm{mm}$ with $128^2$ pixel-centered samples per beam; the radial transport grid is specified separately in Section 2.2.
+with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. The geometry settings are summarized in Table 1.
 
 ### 2.2 Forward transport surrogate
 
@@ -91,14 +91,13 @@ q_{kj}=\mathbf{1}_{\Omega}(P_{kj})a_{kj}c_{\mathrm{TMR}}(\widehat r_{kj}),\qquad
 (T_h f)_{kj}=q_{kj}f_j,\qquad\text{(7)}
 $$
 
-In equation (7), the phantom-support indicator equals one inside the physical phantom box and zero outside. At each radial sample, water-equivalent depth is accumulated from the actual ray entry using the relative-density field. Density is trilinearly reconstructed from PVCS voxel-center samples; border values are extended to the physical box boundary and density is zero outside. Integration uses midpoint quadrature with subinterval lengths no greater than 0.50 mm. In the homogeneous-water phantom, water-equivalent depth equals geometric path length; in density-varying phantoms, it reflects the accumulated relative density. The second stage maps each PVCS-grid center to its BEV coordinates and source distance, then trilinearly samples the transported field. Sampling uses trilinear interpolation, zero extension, and an explicit finite BEV-support mask. Thus, for one beam, the implemented discrete forward map is:
+In equation (7), the phantom-support indicator equals one inside the physical phantom box and zero outside. At each radial sample, water-equivalent depth is accumulated from the actual ray entry using the relative-density field. Density is trilinearly reconstructed from PVCS voxel-center samples; border values are extended to the physical box boundary and density is zero outside. Integration uses midpoint quadrature with subinterval lengths no greater than 0.50 mm. In the homogeneous-water phantom, water-equivalent depth equals geometric path length; in density-varying phantoms, it reflects the accumulated relative density. The second stage maps each PVCS voxel center to its BEV coordinates and source distance, then trilinearly samples the transported field. Sampling uses trilinear interpolation, zero extension, and an explicit finite BEV-support mask. Thus, for one beam, the implemented discrete forward map is:
 
 $$
 D_h=R_h(T_hf)=B_hf,\qquad B_h=R_hT_h,\qquad\text{(8)}
 $$
 
-For multiple beams, the PVCS-grid dose fields from the individual beams are summed. The main transport-accuracy study uses a $64^2$ BEV grid spanning $u,v\in[-160,160]$ mm and radial edges from 700 to 1050 mm, with 1 mm radial spacing. The multi-field fluence-fitting experiment uses $128^2$ BEV maps over the same transverse bounds and radial edges from 600 to 1150 mm, also at 1 mm spacing, so the divergent rays cover the phantom for all beam directions. The geometry settings are summarized in Table1.
-
+For multiple beams, the PVCS-grid dose fields from the individual beams are summed. The main transport-accuracy study uses a $64^2$ BEV grid spanning $u,v\in[-160,160]$ mm and radial edges from 700 to 1050 mm, with 1 mm radial spacing. The multi-field fluence-fitting experiment uses $128^2$ BEV maps over the same transverse bounds and radial edges from 600 to 1150 mm, also at 1 mm spacing, so the divergent rays cover the phantom for all beam directions. The schematic of this work is illustrated in Figure 1.
 ### 2.3 Discretization and forward reference comparison
 
 The BEV transport result was compared with a direct evaluation of the same TMR response surrogate at the centers of the PVCS grid to investigate the BEV sampling effect on dose calculation. The direct path maps each PVCS point back to its BEV coordinates and source distance, evaluates the analytic test fluence there, and uses an independently computed water-equivalent depth. It therefore bypasses sampling the fluence on the finite BEV grid, radial accumulation, and BEV-to-PVCS resampling. Theoretically its calculation can be continous by calculating every point in the phantom, but in realistic it needs to be discretized. The investigation of gird sampling size effect on direct dose calculation is in the repository, we used $128^3$, $256^3$, $512^3$, $1024^3$ grid sampling size, it turns out that the dose profiles are pretty much the same. So the $256^3$ PVCS grid size has been adopted for the rest of this work. At each PVCS grid point, the direct reference is
@@ -144,11 +143,11 @@ $$
 The full-grid comparison requires three-way relative L2 differences below 1 × 10⁻¹⁰ and norm-scaled dot residuals below 1 × 10⁻¹².
 ### 2.5 Fluence fitting
 
-The fluence-fitting demonstration uses the homogeneous water phantom described in Section 2.1. Its anatomy is represented by a uint8 structure-label volume aligned voxel-for-voxel with the density volume: label 0 denotes normal tissue, label 1 the target, and the rest can be representatives of OARs. The Boolean target mask is derived from label 1; all voxels outside it form the non-target. The optimization receives this three-dimensional mask as input and does not prescribe a particular target location or shape. In the reported example, the mask is a reproducible synthetic lobulated target. The mask remains fixed throughout optimization.
+The fluence-fitting demonstration uses the homogeneous water phantom described in Section 2.1. Its anatomy is represented by a uint8 structure-label volume aligned voxel-for-voxel with the density volume: label 0 denotes normal tissue, label 1 the target, and the rest can be representatives of OARs. The Boolean target mask is derived from label 1; all voxels outside it form the non-target. The optimization receives this three-dimensional mask as input and does not prescribe a particular target location or shape. In the reported example, the mask is a reproducible synthetic lobulated target. The visualization of mask is illustrated in Figure 2.
 
-In this work, four synthetic beam fields are used: AP, PA, left lateral, and right lateral. For each field, target-voxel centers are projected into that beam's BEV coordinates and binned onto a $128^2$ grid spanning −160 mm to 160 mm in each transverse direction. This projection defines a beam-specific bixel support. Each map is initialized to fluence amplitude 1 on its projected support and 0 elsewhere. The decision variables are the fluence values, while the target mask and projected supports are fixed. After every optimization update, fluence is projected onto the nonnegative orthant and set to zero outside the corresponding beam support.
+In this work, four synthetic beam fields are used: AP, PA, LR, RL. For each field, target-voxel centers are projected into that beam's BEV coordinates and binned onto a $128^2$ grid spanning −160 mm to 160 mm in each transverse direction. This projection defines a beam-specific bixel support. Each map is initialized to fluence amplitude 1 on its projected support and 0 elsewhere in this work, because there is no clinical meaning in this prototype, we need to make it more understandable. The decision variables are the fluence values, while the target mask and projected supports are fixed. After every optimization update, fluence is projected onto the nonnegative orthant and set to zero outside the corresponding beam support.
 
-The prescribed dose is 10 relative surrogate units in target voxels and zero in non-target voxels for simplicity. Let the combined PVCS-grid dose be the sum of the four beam contributions. The feasible fluence is nonnegative and zero outside the stacked beam-specific projected supports. Define the objective function and  diagonal region-normalized weight matrix as follows:
+The prescribed dose is set as 10 relative surrogate units in target voxels and zero in non-target voxels for simplicity as well. Let the combined PVCS-grid dose be the sum of the four beam contributions. The feasible fluence is nonnegative and zero outside the stacked beam-specific projected supports. Define the objective function and diagonal region-normalized weight matrix as follows:
 
 $$
 \begin{aligned}
@@ -167,51 +166,27 @@ W_{ii}=\begin{cases}
 \qquad\text{(16)}
 $$
 
-Here, $G$ is the discrete finite-difference gradient operator applied to each beam's BEV fluence map. The current experiment uses $\alpha_{T}=3$ and $\alpha_{N}=1$. This normalization makes the target and non-target terms region means before applying their respective weights. No fluence-smoothness penalty is active in this experiment ($\lambda = 0$), so the regularization term does not affect the reported results.
+Here, $G$ is the discrete finite-difference gradient operator applied to each beam's BEV fluence map, which means that the second term is the regularization term to make the fluence map smoother. The current experiment uses $\alpha_{T}=3$ and $\alpha_{N}=1$. This normalization makes the target and non-target terms region means before applying their respective weights. No fluence-smoothness penalty is active in this experiment ($\lambda = 0$), so the regularization term does not affect the reported results.
 
 The same full-grid objective and initialization are used to compare three projected optimizers over 100 iterations: FISTA with quadratic upper-bound backtracking [9] and restart [10]; full-batch stochastic gradient descent (SGD) without momentum [11]; and full-batch SGD with momentum [11, 12]. Projection onto nonnegative fluence and the beam-specific support is applied after each update. Dose values are relative surrogate units and are not calibrated to Gy.
 
 ## 3. Results
 
-### 3.1 Forward approximation
+### 3.1 Adjoint Verification
 
-Report the current table of errors from `TMR Transport/results/lab_6x/TRANSPORT_REPORT.md`:
 
-| Case | Max absolute difference | Relative volume-weighted L2 difference |
-|---|---:|---:|
-| Cone, water | 0.21 | 3.87% |
-| Radially modulated, water | 1.01 | 15.95% |
-| Cone, layered slab | 0.21 | 3.88% |
-| Radially modulated, layered slab | 1.00 | 15.95% |
 
-Interpretation: these numbers compare two numerical paths for the same response-table surrogate. 
 
-### 3.2 Sampling refinement
+
+### 3.2 BEV Sampling Investigation
 
 Insert the BEV and radial refinement tables and figures from the TMR results report. Discuss map-dependent convergence and the observed stronger sensitivity of the radially modulated map to BEV resolution.
 
-### 3.3 Adjoint verification
+### 3.3 Fluence Optimization
 
-Use the full-grid report values:
 
-| Sensitivity field | Manual vs autograd relative L2 | Manual vs explicit matrix relative L2 |
-|---|---:|---:|
-| Constant | $1.34\times10^{-16}$ | $4.13\times10^{-16}$ |
-| Smooth signed nonuniform | $1.35\times10^{-16}$ | $4.25\times10^{-16}$ |
 
-Also report autograd/matrix errors, norm-scaled dot residuals, and forward matrix check from the same report. State tolerances and clarify that agreement verifies discrete implementation consistency.
 
-### 3.4 Fluence optimization
-
-For the four-beam experiment (128 × 128 BEV maps, 100 iterations, target prescription 10, $\alpha_T=3$, $\alpha_N=1$), report:
-
-| Optimizer | Objective, initial → final | Target mean | Target minimum | Non-target RMS |
-|---|---:|---:|---:|---:|
-| Projected FISTA | 75.78 → 0.26 | 10.00 | 8.21 | 0.54 |
-| SGD, no momentum | 75.78 → 8.40 | 7.89 | 4.20 | 0.39 |
-| SGD, momentum 0.90 | 75.78 → 0.47 | 9.93 | 7.35 | 0.52 |
-
-FISTA and SGD with momentum approach the target mean within 100 iterations; plain SGD remains below prescription at the same learning rate. All three target minima remain below 10 because the objective does not impose a voxelwise or $D_{95}$ coverage constraint. The 60/20 and 3/1 weight pairs have the same relative ratio; the latter scales the data-fit objective and gradient by 1/20 when regularization is zero, so absolute objective values should not be compared across those weight scales without accounting for this factor.
 
 ## 4. Discussion
 
