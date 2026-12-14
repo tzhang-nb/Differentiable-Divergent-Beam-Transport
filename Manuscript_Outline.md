@@ -99,7 +99,7 @@ $$
 
 For multiple beams, the PVCS-grid dose fields from the individual beams are summed. The main transport-accuracy study uses a 5 mm BEV grid and radial edges from 700 to 1050 mm, with 1 mm radial spacing. The multi-field fluence-fitting experiment uses 2.5 mm resolution on BEV plane over the same transverse bounds and radial edges from 600 to 1150 mm, also at 1 mm spacing, so the divergent rays cover the phantom for all beam directions. The schematic of this work is illustrated in Figure 1.
 
-![Geometry and forward/backward operators](<Figures/Figure 1.png>){ width=0.95\textwidth }
+![Geometry and forward/backward operators](<Figures/Figure 1.png>)
 
 ### 2.3 Discretization and forward reference comparison
 
