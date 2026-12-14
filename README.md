@@ -82,7 +82,7 @@ On the full water phantom, the patient field has 16,777,216 samples and the BEV 
 
 ### Fluence fitting
 
-The current four-field(AP,LR) fluence fitting example compares different optimizers, i.e. projected FISTA, full-batch SGD without momentum, and full-batch SGD with momentum. Objective definition, target-mask projection, beam geometry settings, and results are documented in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
+The current four-field(AP,LR) fluence fitting example compares different optimizers, i.e. projected FISTA, full-batch SGD without momentum, and full-batch SGD with momentum. Since the target dose conformity is not optimal for the 4 beams case, the 8 beams configuration is also included associated with its comparsion with 4 beams configuration. Objective definition, target-mask projection, beam geometry settings, and results are documented in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
 
 ## Reproduction
 
