@@ -136,8 +136,9 @@ F(f)=
 +\sum_j\frac{\beta_j}{2|R_j|}
 \left\lVert\max(D_{R_j}-d_j,0)\right\rVert_2^2
 +\frac{\lambda}{2}\lVert Gf\rVert_2^2,
-\qquad D=B_hf,\quad f\geq0.
+\qquad D=B_hf,\quad f\geq0
 $$
+
 Ring structures and dose-falloff objectives are common auxiliary ideas in radiotherapy inverse planning.\
 
 But you can see the coronal and saggital views are conformal than the axial view both in 4 beam and 8 beam case. Use Paddick conformity index（CI）to evaluate might be a good idea.
