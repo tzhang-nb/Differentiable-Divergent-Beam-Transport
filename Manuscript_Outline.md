@@ -210,9 +210,24 @@ The same full-grid objective and initialization are used to compare three projec
 
 ### 3.1 Adjoint Verification
 
+The manually implemented discrete transpose was compared with the PyTorch autograd vector–Jacobian product and the transpose of an explicitly assembled sparse forward matrix for two independently prescribed PVCS-grid sensitivity fields: a constant field and a smooth, spatially varying signed field. The comparison covered all 16,777,216 patient-grid voxels and all 4,096 fluence coefficients. For both probes, the three gradient calculations agreed to within a relative $L_2$ difference of $4.3\times10^{-16}$; the maximum absolute difference between the manual and autograd gradients was below $2.8\times10^{-12}$ (Table 3). The forward and weighted dot-product residuals were also negligible. The agreement for the signed probe additionally checks accumulation when positive and negative sensitivities contribute to the same fluence coefficients.
 
+Figure 5 shows the fluence-space gradients from the three methods and their absolute differences for both probes. The maps visually overlap, while the difference panels remain at numerical roundoff levels. The full forward operator has dimensions $16{,}777{,}216\times4{,}096$; its explicit sparse representation was assembled in row blocks, avoiding allocation of a dense float64 matrix (512 GiB). These results establish numerical consistency of the implemented discrete transpose for this configuration; they do not by themselves establish physical accuracy of the dose model.
 
+![Gradient comparison for the constant sensitivity probe](<Discrete Adjoint/results/cone_water_bev64/gradient_comparison_constant_y.png>)
 
+![Gradient comparison for the nonuniform signed sensitivity probe](<Discrete Adjoint/results/cone_water_bev64/gradient_comparison_nonuniform_y.png>)
+
+**Figure 5. Numerical comparison of fluence gradients computed using the manual discrete transpose, PyTorch autograd, and the explicitly assembled sparse matrix transpose. The upper panel uses the constant sensitivity field $y=1$; the lower panel uses the smooth nonuniform signed field. Absolute-difference maps are shown for each comparison.**
+
+**Table 3. Numerical verification.**
+
+| Sensitivity probe | Manual vs autograd relative $L_2$ | Manual vs matrix relative $L_2$ | Autograd vs matrix relative $L_2$ | Maximum absolute manual–autograd difference |
+|---|---:|---:|---:|---:|
+| Constant ($y=1$) | $1.34\times10^{-16}$ | $4.13\times10^{-16}$ | $4.12\times10^{-16}$ | $2.73\times10^{-12}$ |
+| Nonuniform signed | $1.35\times10^{-16}$ | $4.25\times10^{-16}$ | $4.25\times10^{-16}$ | $1.82\times10^{-12}$ |
+
+Relative $L_2$ differences are defined as $\|g_a-g_b\|_2/\|g_b\|_2$. Forward dot-product residuals were $9.44\times10^{-17}$ and $0$ for the constant and signed probes, respectively; weighted dot-product residuals were $0$ for both. All values are numerical implementation checks, not clinical accuracy criteria.
 
 ### 3.2 BEV Sampling Investigation
 
