@@ -1,6 +1,10 @@
 ---
 header-includes:
   - |
+    \usepackage{caption}
+    \captionsetup[figure]{justification=centering,singlelinecheck=false}
+    \captionsetup[table]{justification=centering,singlelinecheck=false}
+  - |
     <style>
     table { border-collapse: collapse; }
     th, td { border: none !important; }
