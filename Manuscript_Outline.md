@@ -305,20 +305,7 @@ Table 4 summarizes the relative $L_2$ differences along these profiles. For the 
 
 The implemented divergent-beam surrogate has a numerically verified discrete transpose and supports a first full-grid constrained fluence-fitting demonstration. Current results show internal numerical consistency and optimization feasibility under synthetic assumptions. Physical and clinical validity remain open and require independent calibration and validation.
 
-## Figures
 
-1. **Figure 1:** Geometry, radiological depth, and discrete forward and backward operators.
-2. **Figure 2:** Synthetic target mask.
-3. **Figure 3:** Numerical verification of the discrete adjoint.
-4. **Figure 4:** Cone-input depth and lateral profiles at three BEV resolutions.
-5. **Figure 5:** Radially modulated input depth and lateral profiles at three BEV resolutions.
-
-## Tables
-
-1. **Table 1:** Experimental configuration.
-2. **Table 2:** Numerical verification.
-3. **Table 3:** Full-volume BEV and radial sampling errors.
-4. **Table 4:** Relative errors for depth and lateral profiles.
 
 ## References
 
