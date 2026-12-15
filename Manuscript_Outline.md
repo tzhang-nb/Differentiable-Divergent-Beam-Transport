@@ -132,9 +132,9 @@ $$
 
 For multiple beams, the PVCS-grid dose fields from the individual beams are summed. The main transport-accuracy study uses a 5 mm BEV grid and radial edges from 700 to 1050 mm, with 1 mm radial spacing. The multi-field fluence-fitting experiment uses 2.5 mm resolution on BEV plane over the same transverse bounds and radial edges from 600 to 1150 mm, also at 1 mm spacing, so the divergent rays cover the phantom for all beam directions. The schematic of this work is illustrated in Figure 1.
 
-![](<Figures/Figure 1.png>)
+![Geometry and forward/backward operators. (a) Divergent beam geometry and sampling. (b) Radiological depth and TMR lookup. (c) Discrete forward and backward operators.](<Figures/Figure 1.png>)
 
-**Figure 1.** Geometry and forward/backward operators. (a) Divergent beam geometry and sampling. (b) Radiological depth and TMR lookup. (c) Discrete forward and backward operators.
+
 
 ### 2.3 Discretization and forward reference comparison
 
@@ -186,9 +186,9 @@ The full-grid comparison requires three methods relative L2 differences below $1
 
 The fluence-fitting demonstration uses the homogeneous water phantom described in Section 2.1. Its anatomy is represented by a uint8 structure-label volume aligned voxel-for-voxel with the density volume: label 0 denotes normal tissue, label 1 the target, and the rest can be representatives of OARs. The Boolean target mask is derived from label 1; all voxels outside it form the non-target. The optimization receives this three-dimensional mask as input and does not prescribe a particular target location or shape. In the reported example, the mask is a reproducible synthetic lobulated target. The visualization of mask is illustrated in Figure 2.
 
-![](<Figures/Figure 2.png>)
+![Synthetic target mask used for fluence fitting. Axial, coronal, and sagittal slices pass through the target center. The three-dimensional view shows the target surface voxels in patient coordinates.](<Figures/Figure 2.png>)
 
-**Figure 2.** Synthetic target mask used for fluence fitting. Axial, coronal, and sagittal slices pass through the target center. The three-dimensional view shows the target surface voxels in patient coordinates.
+
 
 In this work, four synthetic beam fields are used: AP, PA, LR, RL. For each field, target-voxel centers are projected into that beam's BEV coordinates and binned onto a 2.5 mm grid in each transverse direction. This projection defines a beam-specific bixel support. Each map is initialized to fluence amplitude 1 on its projected support and 0 elsewhere in this work, because there is no clinical meaning in this prototype, we need to make it more understandable. The decision variables are the fluence values, while the target mask and projected supports are fixed. After every optimization update, fluence is projected onto the nonnegative orthant and set to zero outside the corresponding beam support. For dose distribution comparison, a 8 beams configuration has also been applied to investigate the effect of BEV resolution, beam angle selection on dose distribution.
 
@@ -223,9 +223,9 @@ The manually implemented discrete transpose was compared with the PyTorch autogr
 
 Figure 3 shows the fluence-space gradients from the three methods and their absolute differences for both fluence inputs. The maps visually overlap, while the difference panels remain at numerical roundoff levels. These results establish numerical consistency of the implemented discrete transpose for this configuration.
 
-![](<Figures/Figure 3.png>)
+![Numerical verification of the discrete adjoint. Fluence gradients from the manual transpose, PyTorch autograd, and the explicit sparse matrix transpose are compared for (a) constant sensitivity ($y=1$) and (b) smooth nonuniform signed sensitivity. Absolute-difference maps are shown for each comparison.](<Figures/Figure 3.png>)
 
-**Figure 3.** Numerical verification of the discrete adjoint. Fluence gradients from the manual transpose, PyTorch autograd, and the explicit sparse matrix transpose are compared for (a) constant sensitivity ($y=1$) and (b) smooth nonuniform signed sensitivity. Absolute-difference maps are shown for each comparison.
+
 
 \clearpage
 <p align="center">Table 2. Numerical verification</p>
