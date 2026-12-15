@@ -2,6 +2,10 @@
 header-includes:
   - |
     \usepackage{caption}
+    \usepackage{titlesec}
+    \titleformat{\paragraph}[block]
+      {\normalfont\normalsize\bfseries}{}{0pt}{}
+    \titlespacing*{\paragraph}{0pt}{1.5ex}{0.8ex}
     \captionsetup[figure]{justification=centering,singlelinecheck=false}
     \captionsetup[table]{justification=centering,singlelinecheck=false}
   - |
@@ -42,7 +46,7 @@ This study develops and evaluates a divergent beam, BEV-based discrete transport
 
 ### 2.1 Geometry settings
 
-#### 2.1.1 PVCS and beam coordinates
+#### 2.1.1 PVCS and Beam Coordinates
 
 The finite-source beam geometry and BEV coordinate construction are adapted from the non-voxel-based broad-beam (NVBB) framework [4]. In this implementation, the PVCS is a project-local Cartesian frame: $+x$ points toward patient left, $+y$ toward posterior, and $+z$ toward superior. These anatomical signs are consistent with the corresponding DICOM LPS directions, but the phantom is generated directly in the PVCS; no patient DICOM image affine or registration is applied. Physical point coordinates are stored in PVCS $(x,y,z)$ order, whereas voxel arrays use $[z,y,x]$ indexing. The phantom is a 256 mm cube centered at the origin, sampled on a $256^3$ PVCS grid with 1 mm isotropic voxels. Its density is homogeneous water with relative density one. The isocenter is at the origin.
 
@@ -54,7 +58,7 @@ $$
 
 The four fields used in the fitting demonstration are defined by their source sides and central-axis directions in the project coordinate frame: AP enters from the anterior side ($y<0$) along $+y$; PA enters from the posterior side ($y>0$) along $-y$; the left-lateral field enters from patient left ($x>0$) along $-x$; and the right-lateral field enters from patient right ($x<0$) along $+x$. Each central axis intersects the isocenter. These names describe the synthetic geometry only; the fields are not prescribed clinical beam angles and are not machine gantry-angle settings.
 
-#### 2.1.2 BEV ray mapping and depth coordinates
+#### 2.1.2 BEV Ray Mapping and Depth Coordinates
 
 The BEV reference plane passes through the isocenter and is perpendicular to $\mathbf e_s$. Coordinates $(u,v)$, in millimetres, specify the intersection of a divergent ray with that plane. The source-to-reference-plane distance for an off-axis ray is
 
@@ -112,7 +116,7 @@ with zero accumulated depth before entry or for a ray that misses the phantom. I
 | Precision | CPU `float64`; TMR file: `float32` |
 | Fluence fitting optimizer | FISTA; SGD |
 
-### 2.2 Forward transport surrogate
+### 2.2 Forward Transport Surrogate
 
 For each beam, the forward calculation maps a BEV fluence map to a relative dose field on the PVCS grid. It has two stages: （1）a ray-wise transport stage on the BEV grid, （2）interpolation from that grid to PVCS voxel centers. Geometry and density are fixed during fluence fitting, so the ray paths, radiological depths, and transport coefficients can be precomputed. At a BEV coordinate $(u,v)$ and source distance $r$, the volume element is related to the BEV coordinates by the divergent-ray Jacobian. The model uses its reciprocal as a geometric-divergence factor:
 
@@ -140,7 +144,7 @@ For multiple beams, the PVCS-grid dose fields from the individual beams are summ
 
 
 
-### 2.3 Discretization and forward reference comparison
+### 2.3 Discretization and Forward Reference Comparison
 
 The BEV transport result was compared with a direct evaluation of the same TMR response surrogate at the centers of the PVCS grid to investigate the BEV sampling effect on dose calculation. The direct path maps each PVCS point back to its BEV coordinates and source distance, evaluates the analytic test fluence there, and uses an independently computed water-equivalent depth. It therefore bypasses sampling the fluence on the finite BEV grid, radial accumulation, and BEV-to-PVCS resampling. Theoretically its calculation can be continous by calculating every point in the phantom, but in realistic it needs to be discretized. The investigation of gird sampling size effect on direct dose calculation is in the repository, we used $128^3$, $256^3$, $512^3$, $1024^3$ grid sampling size, it turns out that the dose profiles are pretty much the same, you can check the analysis in the repository. So the $256^3$ PVCS grid size has been adopted for the rest of this work. At each PVCS grid point, the direct reference is
 
@@ -160,7 +164,7 @@ $$
 The transport and reference fields were compared over the $256^3$ PVCS grid, with the same phantom and finite BEV support. To quantify sampling sensitivity, BEV resolution was varied while radial spacing remained fixed. These full volume tests were run for both inputs in homogeneous water pahntom.
 
 
-### 2.4 Discrete adjoint
+### 2.4 Discrete Adjoint
 
 The discrete forward operator is the composition of transport and resampling. Its Euclidean array transpose reverses the order of those stages:
 
@@ -186,7 +190,7 @@ The full-grid comparison requires three methods relative L2 differences below $1
 
 
 
-### 2.5 Fluence fitting
+### 2.5 Fluence Fitting
 
 The fluence-fitting demonstration uses the homogeneous water phantom described in Section 2.1. Its anatomy is represented by a uint8 structure-label volume aligned voxel-for-voxel with the density volume: label 0 denotes normal tissue, label 1 the target, and the rest can be representatives of OARs. The Boolean target mask is derived from label 1; all voxels outside it form the non-target. The optimization receives this three-dimensional mask as input and does not prescribe a particular target location or shape. In the reported example, the mask is a reproducible synthetic lobulated target. The visualization of mask is illustrated in Figure 2.
 
@@ -279,9 +283,40 @@ Table 4 summarizes the relative $L_2$ differences along these profiles. For the 
 
 ### 3.3 Fluence Optimization
 
+#### 3.3.1 Optimization Convergence
 
+First we used a four-beam experiment to compare different optimizers: projected FISTA, full-batch SGD, and SGD with momentum using the objective in Equation (15), with $\alpha_T=3$, $\alpha_N=1$, and $\lambda=0$. All three runs used the same target-projection initialization with maximum 100 iterations. SGD used a learning rate of 0.1, with momentum 0 or 0.9, because we used the whole grid for gradient descent so SGD is actually GD. FISTA used quadratic backtracking and restart.
 
+Figure 6 demonstrates the convergence analysis. The common initial objective was 75.7784. After 100 iterations, FISTA reached 0.2618, SGD with momentum reached 0.4668, both nearly converged and SGD without momentum reached 8.4037. The momentum run showed a transient increase after its initial decrease. These results compare progress per iteration for the specified settings. FISTA backtracking can require additional function evaluations, so the curves do not establish a wall-clock speed advantage.
 
+![Convergence analysis for four-beam FISTA, SGD, and SGD with momentum with maximum 100 iterations.](<Figures/Figure 6.png>){width=90%}
+
+#### 3.3.2 Four-beam Fluence Optimization
+
+Specically, we can take FISTA's result for analysis. For the four-beam FISTA run, the target mean dose increased from 2.893 to 10.002 relative surrogate units, close to the prescribed value of 10. Figure 7 shows the optimized dose in three orthogonal sections through the target region. Figure 8 shows the initial and optimized beam-specific fluence maps. The target-projected support was fixed during optimization, and all fluence values remained nonnegative. From the axial section, the dose conformity seems not optimal as other two sections, mainly because all beams are arranged in the axial plane. The coronal and sagittal views appear more conformal due to the restricted superior–inferior extent of the beam fields. This difference reflects the directional dependence of the coplanar beam geometry. And from Figure 8, we can find the typical IMRT optimization pattern as different fluence intensity on each pixel.
+
+![Optimized four-beam dose distribution in axial, coronal, and sagittal sections. The cyan contour marks the target.](<Figures/Figure 7.png>){width=85%}
+
+![Initial and optimized fluence maps for the four beam directions.](<Figures/Figure 8.png>){height=4in}
+
+#### 3.3.3 Effect of Beam Configuration
+
+The eight-beam FISTA run used coplanar directions separated by 45 degrees. Its optimized dose sections are compared with the four-beam result in Figure 9, and the corresponding cumulative DVHs are shown in Figure 10. Both runs used the same synthetic target, prescription, and objective weights. The four-beam BEV pitch was 2.5 mm and the eight-beam pitch was 1.25 mm over a cropped 80 mm square. Beam count and sampling therefore changed together.
+
+Table 5 reports target coverage and conformity at the prescription threshold of 10 relative units. Here $V_{100}$ is the fraction of target voxels at or above prescription, $D_{95}$ is the dose received by at least 95% of the target, and the Paddick index is $CI=|T\cap P|^2/(|T||P|)$, where $P=\{i:d_i\geq10\}$ over the full phantom. The eight-beam result had higher $V_{100}$ and CI, while the target mean and $D_{95}$ were similar. The mean non-target dose was slightly higher for eight beams. These synthetic surrogate results do not isolate the effect of beam count or establish clinical performance.
+
+<p align="center">Table 5. Optimized FISTA dose metrics</p>
+
+| Configuration | Target mean | $D_{95}$ | $V_{100}$ | Paddick CI | Non-target mean |
+|---|---:|---:|---:|---:|---:|
+| 4 Beams | 10.002 | 9.530 | 57.53% | 0.443 | 0.0617 |
+| 8 Beams | 10.024 | 9.560 | 64.92% | 0.647 | 0.0637 |
+
+\clearpage
+
+![Optimized dose sections for four and eight beams. Cyan contours indicate the target.](<Figures/Figure 9.png>){width=75%}
+
+![Cumulative target DVHs for the optimized four- and eight-beam configurations.](<Figures/Figure 10.png>){width=85%}
 
 ## 4. Discussion
 
