@@ -786,30 +786,9 @@ def run_profile_refinement(fluence_name='radially_modulated'):
             writer.writerows(zip(coordinate,continuous_np[section],
                 *[profiles[n][section] for n in (64,128,256)]))
 
-    plt.rcParams.update({'font.size':11,'axes.spines.top':False,'axes.spines.right':False})
-    fig, axes = plt.subplots(1,2,figsize=(15,5.6))
-    colors = {64:NAVY,128:TEAL,256:'#8E5497'}
-    styles = {64:'-',128:'--',256:'-.'}
-    for ax, coordinate, section in [(axes[0],depths.numpy(),slice(0,count_depth)),
-                                    (axes[1],patient.x.numpy(),slice(count_depth,None))]:
-        for n in (64,128,256):
-            ax.plot(coordinate,profiles[n][section],color=colors[n],ls=styles[n],lw=1.6,
-                label=f'BEV-discretized Resampling: {n} x {n} ({320/n:g} mm)')
-        ax.plot(coordinate,continuous_np[section],color=ORANGE,ls=(0,(5,3)),lw=1.8,
-            label='Continuous forward model')
-        ax.set_ylabel('Relative dose surrogate')
-    axes[0].set(title=f'Near-axis depth-dose: x = y = {float(patient.x[mid_x]):g} mm',
-        xlabel='Depth from phantom entrance (mm)')
-    axes[1].set(title=f'Lateral dose profile at {float(depths[lateral_k]):g} mm depth',
-        xlabel='Lateral patient coordinate x (mm)')
-    axes[1].set_xlim(-110,110)
-    title = fluence_name.replace('_',' ').capitalize()
-    fig.suptitle(f'{title} input in water: BEV transverse refinement',fontsize=17,y=.98)
-    handles,labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles,labels,loc='lower center',ncol=2,fontsize=10,frameon=False,bbox_to_anchor=(.5,.005))
-    fig.subplots_adjust(left=.065,right=.985,bottom=.24,top=.79,wspace=.23)
-    fig.savefig(output/f'{fluence_name}_water_profiles.png',dpi=200)
-    plt.close(fig)
+    from plot_bev_profiles import plot_profiles
+    plot_profiles(depths.numpy(), patient.x.numpy(), profiles, continuous_np,
+                  count_depth, output/f'{fluence_name}_water_profiles.png')
     (output/'settings.json').write_text(json.dumps(dict(
         fluence_map=fluence_name,phantom='homogeneous water',sad_mm=beam.sad_mm,
         phantom_side_mm=PHANTOM_SIDE_MM, patient_spacing_mm=VOXEL_SPACING_MM,
