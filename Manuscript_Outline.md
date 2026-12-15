@@ -243,7 +243,39 @@ Figure 3 shows the fluence-space gradients from the three methods and their abso
 
 ### 3.2 BEV Sampling Investigation
 
-Insert the BEV and radial refinement tables and figures from the TMR results report. Discuss map-dependent convergence and the observed stronger sensitivity of the radially modulated map to BEV resolution.
+The effect of BEV sampling was evaluated against the direct reference in Equation (10) for the cone and radially modulated fluence maps defined in Equation (11). The full volume comparison used the homogeneous water phantom on the $256^3$ PVCS grid with 1 mm voxel spacing. The transverse BEV edges remained at $\pm160$ mm and the radial edges at 700 and 1050 mm. The transverse and radial resolutions were varied independently while the fluence functions, TMR table, and physical support remained fixed.
+
+For a discrete dose field $D_h$ and direct reference $D_{\mathrm{ref}}$, the reported $L_{2}$ relative error was defined in Equation (14). Table 3 reports the resulting full grid differences as percentages.
+
+<p align="center">Table 3. Full-volume BEV and radial sampling errors</p>
+
+| Varied sampling | BEV spatial resolution (mm) | Radial spacing (mm) | Cone $L_2$ | Modulated $L_2$ |
+|:---|---:|---:|---:|---:|
+| Transverse | 5 | 1 | 3.87% | 15.95% |
+| Transverse | 2.5 | 1 | 2.77% | 8.07% |
+| Transverse | 1.25 | 1 | 2.01% | 5.28% |
+| Radial | 2.5 | 7 | 4.88% | 9.03% |
+| Radial | 2.5 | 3.5 | 3.56% | 8.38% |
+| Radial | 2.5 | 1 | 2.77% | 8.07% |
+
+At a fixed radial spacing of 1 mm, increasing the transverse grid from $64^2$ to $256^2$ reduced the full volume relative difference from 3.87% to 2.01% for the cone and from 15.95% to 5.28% for the radially modulated map. At 2.5 mm BEV spatial resolution, the corresponding differences were 2.77% and 8.07%. The modulated map contains rapid oscillations with transverse radius, making its representation more sensitive to transverse sampling. With the transverse grid fixed at $128^2$, reducing the radial spacing from 7 to 1 mm reduced the cone difference from 4.88% to 2.77% and the modulated difference from 9.03% to 8.07%. The smaller change for the modulated map indicates that radial refinement alone leaves a substantial discrepancy at this transverse resolution.
+
+
+Additional profile comparisons used $64^2$, $128^2$, and $256^2$ transverse centers with 1 mm radial spacing. Figures 4 and 5 show the depth and lateral profiles for the cone and radially modulated fluence inputs, respectively. The depth profile was evaluated at $x=y=0.5$ mm and the lateral profile at $y=0.5$ mm and a depth of 99.5 mm from phantom entry. These profile errors are calculated over the individual lines.
+
+<p align="center">Table 4. Relative errors for depth and lateral profiles</p>
+
+| BEV resolution(mm) | Cone depth | Cone lateral | Modulated depth | Modulated lateral |
+|---|---:|---:|---:|---:|
+| 5 | 1.98% | 2.79% | 26.76% | 17.80% |
+| 2.5 | 0.72% | 2.00% | 6.19% | 8.72% |
+| 1.25 | 0.10% | 1.64% | 0.54% | 6.42% |
+
+Table 4 summarizes the relative $L_2$ differences along these profiles. For the cone, the depth and lateral differences decreased from 1.98% and 2.79% at $64^2$ grid to 0.10% and 1.64% at $256^2$ grid. For the modulated input, the depth difference decreased from 26.76% to 0.54%, while the lateral difference decreased from 17.80% to 6.42%. The largest lateral discrepancy occurred near the aperture edge at $x=96.5$ mm for all three grids. The abrupt aperture truncation contributes to this localized discrepancy. The profile results show that the benefit of transverse refinement depends on both the fluence map and the region sampled.
+
+![Dose profile under different BEV spatial resolutions with cone fluence input in homogeneous water phantom. Left panel shows depth profile at $x=y=0.5$ mm. Right panel shows lateral profile at $y=0.5$ mm and 99.5 mm depth. Curves compare $64^2$, $128^2$, and $256^2$ BEV grids with the direct reference.](<Figures/Figure 4.png>)
+
+![Dose profile under different BEV spatial resolutions with radially modulated input in homogeneous water phantom. Left panel shows depth profile at $x=y=0.5$ mm. Right panel shows lateral profile at $y=0.5$ mm and 99.5 mm depth. Curves compare $64^2$, $128^2$, and $256^2$ BEV grids with the direct reference.](<Figures/Figure 5.png>)
 
 ### 3.3 Fluence Optimization
 
@@ -269,22 +301,24 @@ Insert the BEV and radial refinement tables and figures from the TMR results rep
 - Include fluence smoothness regularization only with a specified discrete gradient $G$, units, and a scale-selection study for $\lambda$.
 - Compare optimizers and step sizes using matched objectives, identical initialization, stopping criteria, and resource accounting.
 
-## 5. Conclusion 
+## 5. Conclusion
 
 The implemented divergent-beam surrogate has a numerically verified discrete transpose and supports a first full-grid constrained fluence-fitting demonstration. Current results show internal numerical consistency and optimization feasibility under synthetic assumptions. Physical and clinical validity remain open and require independent calibration and validation.
 
-## Figures 
+## Figures
 
-1. **Figure 1:** Coordinate systems, finite- rays, phantom and BEV aperture; use updated anatomical-axis figure and state schematic dimensions.
-2. **Figure 2:** Forward pipeline and operators $T_h$, $R_h$, $B_h$.
-3. **Figure 3:** Forward surrogate vs direct same-model profiles and representative dose slices.
-4. **Figure 4:** BEV/radial sampling refinement curves.
-5. **Figure 5:** Manual/autograd/explicit-matrix adjoint maps and absolute-difference panels for both $y$ tests.
-6. **Figure 6:** Four-beam geometry, randomized target mask and its BEV projections, initial/final fluence, dose distribution, and the FISTA/SGD objective-convergence comparison.
-7. **Table 1:** Geometry, grid, response-table, and interpolation settings.
-8. **Table 2:** Forward comparison and refinement errors.
-9. **Table 3:** Adjoint verification errors and dot residuals.
-10. **Table 4:** Optimization settings and initial/final dose/objective metrics.
+1. **Figure 1:** Geometry, radiological depth, and discrete forward and backward operators.
+2. **Figure 2:** Synthetic target mask.
+3. **Figure 3:** Numerical verification of the discrete adjoint.
+4. **Figure 4:** Cone-input depth and lateral profiles at three BEV resolutions.
+5. **Figure 5:** Radially modulated input depth and lateral profiles at three BEV resolutions.
+
+## Tables
+
+1. **Table 1:** Experimental configuration.
+2. **Table 2:** Numerical verification.
+3. **Table 3:** Full-volume BEV and radial sampling errors.
+4. **Table 4:** Relative errors for depth and lateral profiles.
 
 ## References
 
