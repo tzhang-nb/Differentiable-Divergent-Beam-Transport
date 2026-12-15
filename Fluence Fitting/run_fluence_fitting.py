@@ -479,7 +479,6 @@ def plot_target_mask(phantom, seed):
     ax_3d.set_ylabel('y / AP (mm)')
     ax_3d.set_zlabel('z / SI (mm)')
     ax_3d.set_box_aspect((1, 1, 1))
-    fig.suptitle('target mask')
     save_path = RESULTS_DIR / 'target_mask_visualization.png'
     save_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(save_path, dpi=280)
