@@ -217,14 +217,11 @@ The manually implemented discrete transpose was compared with the PyTorch autogr
 
 Figure 3 shows the fluence-space gradients from the three methods and their absolute differences for both fluence inputs. The maps visually overlap, while the difference panels remain at numerical roundoff levels. These results establish numerical consistency of the implemented discrete transpose for this configuration
 
-\setcounter{figure}{4}
-\begin{figure}[p]
-\centering
-\includegraphics[width=0.96\linewidth]{Discrete Adjoint/results/cone_water_bev64/gradient_comparison_constant_y.png}\\[4pt]
-\includegraphics[width=0.96\linewidth]{Discrete Adjoint/results/cone_water_bev64/gradient_comparison_nonuniform_y.png}
-\caption{Numerical verification of the discrete adjoint. Fluence gradients computed using the manual discrete transpose, PyTorch autograd, and the explicitly assembled sparse matrix transpose are compared for a constant sensitivity field ($y=1$, upper panel) and a smooth nonuniform signed field (lower panel). Absolute-difference maps are shown for each comparison.}
-\label{fig:adjoint-verification}
-\end{figure}
+![](<Discrete Adjoint/results/cone_water_bev64/gradient_comparison_constant_y.png>)
+
+![](<Discrete Adjoint/results/cone_water_bev64/gradient_comparison_nonuniform_y.png>)
+
+**Figure 5.** Numerical verification of the discrete adjoint. Fluence gradients computed using the manual discrete transpose, PyTorch autograd, and the explicitly assembled sparse matrix transpose are compared for a constant sensitivity field ($y=1$, upper panel) and a smooth nonuniform signed field (lower panel). Absolute-difference maps are shown for each comparison.
 
 Table 3: Numerical verification
 
