@@ -471,7 +471,7 @@ def plot_full_grid_cone(output,settings):
                 fig.colorbar(im,ax=ax,label='Absolute difference')
             im=axes[1,2].imshow(data['fluence_vu'],origin='lower',extent=extent,cmap='magma')
             axes[1,2].set(title='Cone input',xlabel='u (mm)',ylabel='v (mm)')
-            fig.colorbar(im,ax=axes[1,2],label='Relative fluence amplitude')
+            fig.colorbar(im,ax=axes[1,2],label='Relative fluence')
             fig.suptitle(title_suffix)
             fig.savefig(output/f'gradient_comparison_{suffix}.png',dpi=160)
             plt.close(fig)
