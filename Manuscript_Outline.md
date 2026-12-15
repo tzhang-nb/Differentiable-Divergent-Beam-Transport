@@ -84,26 +84,26 @@ $$
 
 with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. The geometry settings are summarized in Table 1.
 \clearpage
-Table: Geometry Configurations {#tbl:experimental-configuration}
+Table 1: Geometry Configurations
 
 | Parameter | Configuration |
 |:--|:--|
 | **Geometry and phantom** | |
 | Phantom cases | 256 mm cube homogeneous water and slab layered phantom |
 | Primary patient grid | $256^3$ voxel centers; 1 mm isotropic |
-| Beam geometry | Finite source, SAD = 850 mm; beam angle = $0^\circ$ for main transport; rotated beams are included for fluence fitting |
+| Beam geometry | Finite source, SAD = 850 mm |
 | **BEV sampling** | |
 | Transverse sampling | $64^{2}, 128^{2}, 256^{2}$ centers; 5 mm, 2.5 mm, 1.25 mm spacing |
 | Radial sampling | 350 steps; $r$ ranges [700,1050] mm; 1 mm spacing |
-| Density quadrature | Forward transport depth integration: maximum 0.50 mm steps; direct reference uses analytic depth |
+| Density quadrature | Forward transport depth integration: maximum 0.50 mm steps |
 | **Interpolation and TMR** | |
 | Density reconstruction | Trilinear; border extension inside, zero outside |
 | BEV resampling | Trilinear; zero padding with support mask |
-| TMR data | Lab 6X; 300 nodes; depth: 0–598 mm; 2 mm spacing |
-| TMR lookup | Piecewise linear; original scale; out-of-range error |
+| TMR data | Lab 6X; 300 nodes; depth [0,598] mm; 2 mm spacing |
+| TMR lookup | Piecewise linear |
 | **Main transport: fluence and reference** | |
-| Prescribed fluence | Relative-amplitude maps in square field, sampled on the BEV grid: (1) a defined radial cone field; (2) a modulated fluence field. Formula peak = 1 |
-| Dose reference | Direct evaluation at each patient-grid voxel center: $D( P)=a( P)c(\hat r( P))f(u( P),v( P))$ |
+| Prescribed fluence | Relative-amplitude maps in square field, (1) a defined radial cone field; (2) a modulated fluence field. Formula peak = 1 |
+| Dose reference | Direct evaluation at each patient-grid voxel center |
 | **Numerical implementation** | |
 | Precision | CPU `float64`; TMR file: `float32` |
 | Fluence fitting optimizer | FISTA; SGD |
@@ -177,11 +177,14 @@ E_{ab}=\frac{\|g_a-g_b\|_2}{\|g_b\|_2},\qquad\text{(14)}
 $$
 
 The full-grid comparison requires three methods relative L2 differences below $1 × 10^{-10}$.
+
+
+
 ### 2.5 Fluence fitting
 
 The fluence-fitting demonstration uses the homogeneous water phantom described in Section 2.1. Its anatomy is represented by a uint8 structure-label volume aligned voxel-for-voxel with the density volume: label 0 denotes normal tissue, label 1 the target, and the rest can be representatives of OARs. The Boolean target mask is derived from label 1; all voxels outside it form the non-target. The optimization receives this three-dimensional mask as input and does not prescribe a particular target location or shape. In the reported example, the mask is a reproducible synthetic lobulated target. The visualization of mask is illustrated in Figure 2.
 
-In this work, four synthetic beam fields are used: AP, PA, LR, RL. For each field, target-voxel centers are projected into that beam's BEV coordinates and binned onto a 2.5 mm grid spanning −160 mm to 160 mm in each transverse direction. This projection defines a beam-specific bixel support. Each map is initialized to fluence amplitude 1 on its projected support and 0 elsewhere in this work, because there is no clinical meaning in this prototype, we need to make it more understandable. The decision variables are the fluence values, while the target mask and projected supports are fixed. After every optimization update, fluence is projected onto the nonnegative orthant and set to zero outside the corresponding beam support. For dose distribution comparison, a 8 beams configuration has also been applied to investigate the effect of BEV resolution, beam angle selection.
+In this work, four synthetic beam fields are used: AP, PA, LR, RL. For each field, target-voxel centers are projected into that beam's BEV coordinates and binned onto a 2.5 mm grid in each transverse direction. This projection defines a beam-specific bixel support. Each map is initialized to fluence amplitude 1 on its projected support and 0 elsewhere in this work, because there is no clinical meaning in this prototype, we need to make it more understandable. The decision variables are the fluence values, while the target mask and projected supports are fixed. After every optimization update, fluence is projected onto the nonnegative orthant and set to zero outside the corresponding beam support. For dose distribution comparison, a 8 beams configuration has also been applied to investigate the effect of BEV resolution, beam angle selection on dose distribution.
 
 The prescribed dose is set as 10 relative surrogate units in target voxels and zero in non-target voxels for simplicity as well. Let the combined PVCS-grid dose be the sum of the four beam contributions. The feasible fluence is nonnegative and zero outside the stacked beam-specific projected supports. Define the objective function and diagonal region-normalized weight matrix as follows:
 
@@ -210,9 +213,9 @@ The same full-grid objective and initialization are used to compare three projec
 
 ### 3.1 Adjoint Verification
 
-The manually implemented discrete transpose was compared with the PyTorch autograd vector–Jacobian product and the transpose of an explicitly assembled sparse forward matrix for two independently prescribed PVCS-grid sensitivity fields: a constant field and a smooth, spatially varying signed field. The comparison covered all 16,777,216 patient-grid voxels and all 4,096 fluence coefficients. For both probes, the three gradient calculations agreed to within a relative $L_2$ difference of $4.3\times10^{-16}$; the maximum absolute difference between the manual and autograd gradients was below $2.8\times10^{-12}$ (Table 3). The forward and weighted dot-product residuals were also negligible. The agreement for the signed probe additionally checks accumulation when positive and negative sensitivities contribute to the same fluence coefficients.
+The manually implemented discrete transpose was compared with the PyTorch autograd vector–Jacobian product and the transpose of an explicitly assembled sparse forward matrix for two independently prescribed PVCS-grid sensitivity fields: a constant field and a smooth, spatially varying signed field. The comparison covered all PVCS voxels and all fluence coefficients. For both fluence field inputs, the three gradient calculations agreed to within a relative $L_2$ difference of $4.3\times10^{-16}$; the maximum absolute difference between the manual and autograd gradients was below $2.8\times10^{-12}$ as you can see in Table 3. The agreement for the signed field additionally checks accumulation when positive and negative sensitivities contribute to the same fluence coefficients.
 
-Figure 5 shows the fluence-space gradients from the three methods and their absolute differences for both probes. The maps visually overlap, while the difference panels remain at numerical roundoff levels. The full forward operator has dimensions $16{,}777{,}216\times4{,}096$; its explicit sparse representation was assembled in row blocks, avoiding allocation of a dense float64 matrix (512 GiB). These results establish numerical consistency of the implemented discrete transpose for this configuration; they do not by themselves establish physical accuracy of the dose model.
+Figure 3 shows the fluence-space gradients from the three methods and their absolute differences for both fluence inputs. The maps visually overlap, while the difference panels remain at numerical roundoff levels. These results establish numerical consistency of the implemented discrete transpose for this configuration
 
 \setcounter{figure}{4}
 \begin{figure}[p]
@@ -223,7 +226,7 @@ Figure 5 shows the fluence-space gradients from the three methods and their abso
 \label{fig:adjoint-verification}
 \end{figure}
 
-**Table 3. Numerical verification.**
+Table 3: Numerical verification
 
 | Sensitivity probe | Manual vs autograd relative $L_2$ | Manual vs matrix relative $L_2$ | Autograd vs matrix relative $L_2$ | Maximum absolute manual–autograd difference |
 |---|---:|---:|---:|---:|
