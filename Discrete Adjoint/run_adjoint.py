@@ -453,8 +453,8 @@ def plot_full_grid_cone(output,settings):
     import matplotlib.pyplot as plt
     with np.load(output/'cone_gradient_arrays.npz') as data:
         extent=[-160,160,-160,160]
-        for name,suffix,title_suffix in [('constant','constant_y','constant y = 1'),
-                                         ('nonuniform_signed','nonuniform_y','nonuniform signed y')]:
+        for name,suffix,title_suffix in [('constant','constant_y','(a) Constant y = 1'),
+                                         ('nonuniform_signed','nonuniform_y','(b) Nonuniform signed y')]:
             grads=[data[f'gradient_{method}_{name}_vu']
                    for method in ('manual','autograd','sparse_matrix')]
             limit=max(float(np.abs(g).max()) for g in grads)
@@ -463,16 +463,16 @@ def plot_full_grid_cone(output,settings):
                     ['Manual transpose','PyTorch autograd','Explicit matrix transpose']):
                 im=ax.imshow(g,origin='lower',extent=extent,cmap='RdBu_r',vmin=-limit,vmax=limit)
                 ax.set(title=title,xlabel='u (mm)',ylabel='v (mm)')
-                fig.colorbar(im,ax=ax,label='Derivative with respect to fluence amplitude')
-            im=axes[1,0].imshow(data['fluence_vu'],origin='lower',extent=extent,cmap='magma')
-            axes[1,0].set(title='Prescribed cone input',xlabel='u (mm)',ylabel='v (mm)')
-            fig.colorbar(im,ax=axes[1,0],label='Relative fluence amplitude')
-            for ax,other,title in [(axes[1,1],grads[1],'|Manual - autograd|'),
-                                   (axes[1,2],grads[2],'|Manual - explicit matrix|')]:
+                fig.colorbar(im,ax=ax,label='Derivative with respect to fluence' if ax is axes[0,2] else None)
+            for ax,other,title in [(axes[1,0],grads[1],'|Manual - autograd|'),
+                                   (axes[1,1],grads[2],'|Manual - explicit matrix|')]:
                 im=ax.imshow(np.abs(grads[0]-other),origin='lower',extent=extent,cmap='viridis')
                 ax.set(title=title,xlabel='u (mm)',ylabel='v (mm)')
                 fig.colorbar(im,ax=ax,label='Absolute difference')
-            fig.suptitle(f'Cone in water: patient 256³, BEV {settings["bev_shape_rvu"][1]}²; {title_suffix}')
+            im=axes[1,2].imshow(data['fluence_vu'],origin='lower',extent=extent,cmap='magma')
+            axes[1,2].set(title='Cone input',xlabel='u (mm)',ylabel='v (mm)')
+            fig.colorbar(im,ax=axes[1,2],label='Relative fluence amplitude')
+            fig.suptitle(title_suffix)
             fig.savefig(output/f'gradient_comparison_{suffix}.png',dpi=160)
             plt.close(fig)
         obsolete=output/'gradient_comparison.png'
