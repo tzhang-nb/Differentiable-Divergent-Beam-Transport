@@ -293,19 +293,29 @@ Figure 6 demonstrates the convergence analysis. The common initial objective was
 
 #### 3.3.2 Four-beam Fluence Optimization
 
-Specically, we can take FISTA's result for analysis. For the four-beam FISTA run, the target mean dose increased from 2.893 to 10.002 relative surrogate units, close to the prescribed value of 10. Figure 7 shows the optimized dose in three orthogonal sections through the target region. Figure 8 shows the initial and optimized beam-specific fluence maps. The target-projected support was fixed during optimization, and all fluence values remained nonnegative. From the axial section, the dose conformity seems not optimal as other two sections, mainly because all beams are arranged in the axial plane. The coronal and sagittal views appear more conformal due to the restricted superior–inferior extent of the beam fields. This difference reflects the directional dependence of the coplanar beam geometry. And from Figure 8, we can find the typical IMRT optimization pattern as different fluence intensity on each pixel.
+Specically, we can take FISTA's result for analysis. For the four-beam FISTA run, the target mean dose increased from 2.893 to 10.002 relative surrogate units, close to the prescribed value of 10. Figure 7 shows the optimized dose in three orthogonal sections through the target region. Figure 8 shows the initial and optimized beam-specific fluence maps. The target-projected support was fixed during optimization, and all fluence values remained nonnegative. From the axial section, the dose conformity seems not optimal as other two sections, mainly because all beams are arranged in the axial plane. The coronal and sagittal views appear more conformal due to the restricted superior–inferior extent of the beam fields. This difference reflects the directional dependence of the coplanar beam geometry. And from Figure 8, we can find the typical IMRT optimization pattern as different fluence intensity on each BEV pixel.
 
-![Optimized four-beam dose distribution in axial, coronal, and sagittal sections. The cyan contour marks the target.](<Figures/Figure 7.png>){width=85%}
+![Optimized 4 beams dose distribution in axial, coronal, and sagittal sections. The cyan contour marks the target.](<Figures/Figure 7.png>){width=85%}
 
 ![Initial and optimized fluence maps for the four beam directions.](<Figures/Figure 8.png>){height=4in}
 
 #### 3.3.3 Effect of Beam Configuration
 
-The eight-beam FISTA run used coplanar directions separated by 45 degrees. Its optimized dose sections are compared with the four-beam result in Figure 9, and the corresponding cumulative DVHs are shown in Figure 10. Both runs used the same synthetic target, prescription, and objective weights. The four-beam BEV pitch was 2.5 mm and the eight-beam pitch was 1.25 mm over a cropped 80 mm square. Beam count and sampling therefore changed together.
+To investigate how the number of incident beam directions influences fluence optimization and dose conformity, the four-beam configuration was extended to an 8 beams configuration with an angular separation of 45°. In the 4 beams arrangement, dose is delivered from four orthogonal directions, which limits the angular freedom available to the optimizer. Introducing four additional oblique beams provides more opportunities to shape the cumulative dose distribution through the superposition of individual beam contributions. Both configurations use the same target mask, prescription, objective weights, and FISTA optimizer. However, the 8 beams configuration also uses a finer BEV sampling pitch (1.25 mm versus 2.5 mm), so the observed differences reflect the combined effects of angular and transverse sampling. Its optimized dose sections are compared with the four-beam result in Figure 9, and the corresponding DVHs comparsion are shown in Figure 10. Basically we can see a optimal conformity in this 8 beams configuration.
 
-Table 5 reports target coverage and conformity at the prescription threshold of 10 relative units. Here $V_{100}$ is the fraction of target voxels at or above prescription, $D_{95}$ is the dose received by at least 95% of the target, and the Paddick index is $CI=|T\cap P|^2/(|T||P|)$, where $P=\{i:d_i\geq10\}$ over the full phantom. The eight-beam result had higher $V_{100}$ and CI, while the target mean and $D_{95}$ were similar. The mean non-target dose was slightly higher for eight beams. These synthetic surrogate results do not isolate the effect of beam count or establish clinical performance.
+Table 5 reports target coverage and conformity at the prescription of 10 relative units. Here $V_{100}$ is the fraction of target voxels at or above prescription, and $D_{95}$ is the dose received by at least 95% of the target.
 
-<p align="center">Table 5. Optimized FISTA dose metrics</p>
+The Paddick conformity index (CI) combines target coverage and selectivity [13]. Let $T$ denote the target volume, $P=\{i:d_i\geq 10\}$ the prescription isodose volume (PIV) over the full phantom, and $T\cap P$ their overlap. The index is
+
+$$
+CI_{\mathrm{Paddick}}=\frac{|T\cap P|^2}{|T|\,|P|}
+=\underbrace{\frac{|T\cap P|}{|T|}}_{\text{coverage}}
+\underbrace{\frac{|T\cap P|}{|P|}}_{\text{selectivity}}.
+$$
+
+The first factor measures the fraction of the target receiving at least the prescription. The second measures the fraction of the prescription isodose volume lying inside the target. The index ranges from 0 to 1 for nonempty volumes. A value of 1 requires complete target coverage with no prescription-level dose outside the target. Lower values can reflect undercoverage, dose spill, or both. Because the voxels have equal volume, the calculation uses voxel counts for the three volumes. The eight-beam result had higher $V_{100}$ and CI, while $D_{95}$ and the target mean were similar. The mean non-target dose was slightly higher for eight beams.
+
+<p align="center">Table 5. Dose metrics in different beam configurations</p>
 
 | Configuration | Target mean | $D_{95}$ | $V_{100}$ | Paddick CI | Non-target mean |
 |---|---:|---:|---:|---:|---:|
@@ -314,9 +324,18 @@ Table 5 reports target coverage and conformity at the prescription threshold of 
 
 \clearpage
 
-![Optimized dose sections for four and eight beams. Cyan contours indicate the target.](<Figures/Figure 9.png>){width=75%}
+![Optimized dose distributions sections for 4 and 8 beams.](<Figures/Figure 9.png>){width=75%}
 
-![Cumulative target DVHs for the optimized four- and eight-beam configurations.](<Figures/Figure 10.png>){width=85%}
+
+
+![Target DVHs comparison for the optimized 4 and 8 beams configurations.](<Figures/Figure 10.png>){width=85%}
+
+Figure 11 shows the initial and optimized fluence maps for the eight beam directions. The local BEV coordinates $u$ and $v$ describe the transverse plane of each beam. The first two rows show initialization and the last two rows show the optimized maps, using a common color scale.
+
+![Initial and optimized fluence maps for the eight beam directions. The axes are local BEV coordinates.](<Figures/Figure 11.png>){width=95%}
+
+\clearpage
+
 
 ## 4. Discussion
 
@@ -356,3 +375,5 @@ The implemented divergent-beam surrogate has a numerically verified discrete tra
 10. O’Donoghue, B., and Candès, E. “Adaptive restart for accelerated gradient schemes.” *Foundations of Computational Mathematics* 15, no. 3 (2015): 715–732. https://doi.org/10.1007/s10208-013-9150-3.
 11. Bottou, L., Curtis, F. E., and Nocedal, J. “Optimization methods for large-scale machine learning.” *SIAM Review* 60, no. 2 (2018): 223–311. https://doi.org/10.1137/16M1080173.
 12. Polyak, B. T. “Some methods of speeding up the convergence of iteration methods.” *USSR Computational Mathematics and Mathematical Physics* 4, no. 5 (1964): 1–17. https://doi.org/10.1016/0041-5553(64)90137-5.
+
+13. Paddick, I. “A simple scoring ratio to index the conformity of radiosurgical treatment plans. Technical note.” *Journal of Neurosurgery* 93, Suppl. 3 (2000): 219–222. https://pubmed.ncbi.nlm.nih.gov/11143252/.

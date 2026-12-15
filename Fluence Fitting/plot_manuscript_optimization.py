@@ -53,6 +53,20 @@ def main():
             ax.set_xlim(45,83);ax.set_ylim(45,83);ax.set_xticks([]);ax.set_yticks([])
     fig.colorbar(im,ax=axs.ravel().tolist(),label='Relative fluence',shrink=.8)
     fig.savefig(OUT/'Figure 8.png',dpi=180);plt.close(fig)
+    # Eight directions, with two rows per state and a shared fluence scale.
+    fig,axs=plt.subplots(4,4,figsize=(10,10),layout='constrained')
+    vmax8=max(float(eight[k].max()) for k in ('initial_fluence_vu','optimized_fluence_vu'))
+    for state,key in enumerate(('initial_fluence_vu','optimized_fluence_vu')):
+        for beam,angle in enumerate(range(0,360,45)):
+            row,col=state*2+beam//4,beam%4
+            ax=axs[row,col]
+            im=ax.imshow(eight[key][beam],origin='lower',extent=(-40,40,-40,40),
+                         cmap='inferno',vmin=0,vmax=vmax8,interpolation='nearest')
+            ax.set(xlim=(-20,20),ylim=(-5,35),
+                   title=f'{angle}° · '+('initial' if state==0 else 'optimized'),
+                   xlabel='u / BEV (mm)',ylabel='v / BEV (mm)')
+    fig.colorbar(im,ax=axs.ravel().tolist(),label='Relative fluence',shrink=.8)
+    fig.savefig(OUT/'Figure 11.png',dpi=180);plt.close(fig)
     fig,axs=plt.subplots(2,3,figsize=(11,6.7),layout='constrained')
     for row,data in enumerate((four,eight)):
         im=sections(axs[row],data['optimized_dose_zyx'],t,'',vmax)
