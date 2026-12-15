@@ -475,6 +475,14 @@ def plot_full_grid_cone(output,settings):
             fig.suptitle(title_suffix)
             fig.savefig(output/f'gradient_comparison_{suffix}.png',dpi=160)
             plt.close(fig)
+        from PIL import Image
+        figure_path = ROOT.parent/'Figures'/'Figure 3.png'
+        with Image.open(output/'gradient_comparison_constant_y.png') as upper, \
+             Image.open(output/'gradient_comparison_nonuniform_y.png') as lower:
+            combined = Image.new('RGB', (max(upper.width, lower.width), upper.height + lower.height), 'white')
+            combined.paste(upper.convert('RGB'), (0, 0))
+            combined.paste(lower.convert('RGB'), (0, upper.height))
+            combined.save(figure_path, dpi=(160, 160))
         obsolete=output/'gradient_comparison.png'
         if obsolete.exists():
             obsolete.unlink()

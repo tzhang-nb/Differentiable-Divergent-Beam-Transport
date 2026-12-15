@@ -132,7 +132,9 @@ $$
 
 For multiple beams, the PVCS-grid dose fields from the individual beams are summed. The main transport-accuracy study uses a 5 mm BEV grid and radial edges from 700 to 1050 mm, with 1 mm radial spacing. The multi-field fluence-fitting experiment uses 2.5 mm resolution on BEV plane over the same transverse bounds and radial edges from 600 to 1150 mm, also at 1 mm spacing, so the divergent rays cover the phantom for all beam directions. The schematic of this work is illustrated in Figure 1.
 
-![Geometry and forward/backward operators](<Figures/Figure 1.png>)
+![](<Figures/Figure 1.png>)
+
+**Figure 1.** Geometry and forward/backward operators. (a) Divergent beam geometry and sampling. (b) Radiological depth and TMR lookup. (c) Discrete forward and backward operators.
 
 ### 2.3 Discretization and forward reference comparison
 
@@ -217,9 +219,9 @@ The manually implemented discrete transpose was compared with the PyTorch autogr
 
 Figure 3 shows the fluence-space gradients from the three methods and their absolute differences for both fluence inputs. The maps visually overlap, while the difference panels remain at numerical roundoff levels. These results establish numerical consistency of the implemented discrete transpose for this configuration.
 
-![](<Discrete Adjoint/results/cone_water_bev64/gradient_comparison_constant_y.png>)
+![](<Figures/Figure 3.png>)
 
-![Numerical verification of the discrete adjoint. Fluence gradients computed using the manual discrete transpose, PyTorch autograd, and the explicitly assembled sparse matrix transpose are compared for (a) a constant sensitivity field ($y=1$) and (b) a smooth nonuniform signed field (lower panel). Absolute-difference maps are shown for each comparison.](<Discrete Adjoint/results/cone_water_bev64/gradient_comparison_nonuniform_y.png>)
+**Figure 3.** Numerical verification of the discrete adjoint. Fluence gradients from the manual transpose, PyTorch autograd, and the explicit sparse matrix transpose are compared for (a) constant sensitivity ($y=1$) and (b) smooth nonuniform signed sensitivity. Absolute-difference maps are shown for each comparison.
 
 
 <p align="center">Table 2. Numerical verification</p>
