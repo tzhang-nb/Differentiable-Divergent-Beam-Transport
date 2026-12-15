@@ -84,7 +84,7 @@ $$
 
 with zero accumulated depth before entry or for a ray that misses the phantom. In the homogeneous-water fitting phantom, $\rho_{\mathrm{rel}}=1$, so water-equivalent depth equals the in-phantom geometric path length. The geometry settings are summarized in Table 1.
 \clearpage
-Table 1: Geometry Configurations
+<p align="center">Table 1. Geometry Configurations</p>
 
 | Parameter | Configuration |
 |:--|:--|
@@ -170,7 +170,7 @@ $$
 
 The resampling transpose  $R_h^T$  scatters each PVCS-grid sensitivity to the same up to eight BEV neighbors and with the same trilinear weights used by the forward gather. Repeated contributions are accumulated. Neighbors beyond zero padding are discarded without renormalizing the remaining interpolation weights, and points outside the half-open physical BEV support contribute zero. The transport transpose  $T_h^T$  multiplies these accumulated values by the precomputed ray coefficient and sums over radial samples for each BEV fluence coefficient. The primary comparison used the full water phantom and the existing cone fluence input. Two PVCS-grid sensitivity probes were prescribed independently of any dose objective: a constant field equal to one, and a smooth signed field defined by $sin(2πx/Lx) + 0.50 cos(2πy/Ly) − 0.30 sin(2πz/Lz)$, evaluated at every PVCS voxel center.
 
-For each probe, the manual transpose was compared with (i) PyTorch autograd’s vector-Jacobian product [8] of the scalar pairing between forward dose and the probe field and (ii) an explicitly assembled sparse matrix transpose. The scalar pairing was only a way to request the autograd derivative; it was not a fluence-fitting loss. The full forward matrix has 16,777,216 PVCS voxel rows and 4,096 fluence columns. Rather than allocate a dense matrix, which would require 512 GB in float64, the implementation explicitly constructs sparse row blocks. Each PVCS voxel row includes its interpolation weights multiplied by the corresponding ray coefficient; duplicate fluence columns are coalesced. Sparse products are then used to check both the forward output and the transpose result. Every PVCS voxel row and fluence coefficient is included:
+For each probe, the manual transpose was compared with (i) PyTorch autograd’s vector-Jacobian product [8] of the scalar pairing between forward dose and the probe field and (ii) an explicitly assembled sparse matrix transpose. The scalar pairing was only a way to request the autograd derivative; it was not a fluence-fitting loss. The full forward matrix has 16,777,216 PVCS voxel rows and 4,096 fluence columns. Rather than allocate a dense matrix, which would require 512 GB in float64, the implementation explicitly constructs sparse row blocks. Each PVCS voxel row includes its interpolation weights multiplied by the corresponding ray coefficient; duplicate fluence columns are coalesced. Sparse products are then used to check both the forward output and the transpose result. Every PVCS voxel row and fluence coefficient is included, relative $L_2$ differences are defined as:
 
 $$
 E_{ab}=\frac{\|g_a-g_b\|_2}{\|g_b\|_2},\qquad\text{(14)}
@@ -213,24 +213,23 @@ The same full-grid objective and initialization are used to compare three projec
 
 ### 3.1 Adjoint Verification
 
-The manually implemented discrete transpose was compared with the PyTorch autograd vector–Jacobian product and the transpose of an explicitly assembled sparse forward matrix for two independently prescribed PVCS-grid sensitivity fields: a constant field and a smooth, spatially varying signed field. The comparison covered all PVCS voxels and all fluence coefficients. For both fluence field inputs, the three gradient calculations agreed to within a relative $L_2$ difference of $4.3\times10^{-16}$; the maximum absolute difference between the manual and autograd gradients was below $2.8\times10^{-12}$ as you can see in Table 3. The agreement for the signed field additionally checks accumulation when positive and negative sensitivities contribute to the same fluence coefficients.
+The manually implemented discrete transpose was compared with the PyTorch autograd vector–Jacobian product and the transpose of an explicitly assembled sparse forward matrix for two independently prescribed PVCS-grid sensitivity fields: a constant field and a smooth, spatially varying signed field. The comparison covered all PVCS voxels and all fluence coefficients. For both fluence field inputs, the three gradient calculations agreed to within a relative $L_2$ difference of $4.3\times10^{-16}$; the maximum absolute difference between the manual and autograd gradients was below $2.8\times10^{-12}$ as you can see in Table 2. The agreement for the signed field additionally checks accumulation when positive and negative sensitivities contribute to the same fluence coefficients.
 
-Figure 3 shows the fluence-space gradients from the three methods and their absolute differences for both fluence inputs. The maps visually overlap, while the difference panels remain at numerical roundoff levels. These results establish numerical consistency of the implemented discrete transpose for this configuration
+Figure 3 shows the fluence-space gradients from the three methods and their absolute differences for both fluence inputs. The maps visually overlap, while the difference panels remain at numerical roundoff levels. These results establish numerical consistency of the implemented discrete transpose for this configuration.
 
 ![](<Discrete Adjoint/results/cone_water_bev64/gradient_comparison_constant_y.png>)
 
-![](<Discrete Adjoint/results/cone_water_bev64/gradient_comparison_nonuniform_y.png>)
+![Numerical verification of the discrete adjoint. Fluence gradients computed using the manual discrete transpose, PyTorch autograd, and the explicitly assembled sparse matrix transpose are compared for (a) a constant sensitivity field ($y=1$) and (b) a smooth nonuniform signed field (lower panel). Absolute-difference maps are shown for each comparison.](<Discrete Adjoint/results/cone_water_bev64/gradient_comparison_nonuniform_y.png>)
 
-**Figure 5.** Numerical verification of the discrete adjoint. Fluence gradients computed using the manual discrete transpose, PyTorch autograd, and the explicitly assembled sparse matrix transpose are compared for a constant sensitivity field ($y=1$, upper panel) and a smooth nonuniform signed field (lower panel). Absolute-difference maps are shown for each comparison.
 
-Table 3: Numerical verification
+<p align="center">Table 2. Numerical verification</p>
 
 | Sensitivity probe | Manual vs autograd relative $L_2$ | Manual vs matrix relative $L_2$ | Autograd vs matrix relative $L_2$ | Maximum absolute manual–autograd difference |
 |---|---:|---:|---:|---:|
-| Constant ($y=1$) | $1.34\times10^{-16}$ | $4.13\times10^{-16}$ | $4.12\times10^{-16}$ | $2.73\times10^{-12}$ |
+| Constant  | $1.34\times10^{-16}$ | $4.13\times10^{-16}$ | $4.12\times10^{-16}$ | $2.73\times10^{-12}$ |
 | Nonuniform signed | $1.35\times10^{-16}$ | $4.25\times10^{-16}$ | $4.25\times10^{-16}$ | $1.82\times10^{-12}$ |
 
-Relative $L_2$ differences are defined as $\|g_a-g_b\|_2/\|g_b\|_2$. Forward dot-product residuals were $9.44\times10^{-17}$ and $0$ for the constant and signed probes, respectively; weighted dot-product residuals were $0$ for both. All values are numerical implementation checks, not clinical accuracy criteria.
+
 
 ### 3.2 BEV Sampling Investigation
 
