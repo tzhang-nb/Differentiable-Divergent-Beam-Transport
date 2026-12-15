@@ -223,7 +223,7 @@ Figure 3 shows the fluence-space gradients from the three methods and their abso
 
 **Figure 3.** Numerical verification of the discrete adjoint. Fluence gradients from the manual transpose, PyTorch autograd, and the explicit sparse matrix transpose are compared for (a) constant sensitivity ($y=1$) and (b) smooth nonuniform signed sensitivity. Absolute-difference maps are shown for each comparison.
 
-
+\clearpage
 <p align="center">Table 2. Numerical verification</p>
 
 | Sensitivity probe | Manual vs autograd relative $L_2$ | Manual vs matrix relative $L_2$ | Autograd vs matrix relative $L_2$ | Maximum absolute manual–autograd difference |
