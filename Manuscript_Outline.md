@@ -301,27 +301,22 @@ Specically, we can take FISTA's result for analysis. For the four-beam FISTA run
 
 #### 3.3.3 Effect of Beam Configuration
 
-To investigate how the number of incident beam directions influences fluence optimization and dose conformity, the four-beam configuration was extended to an 8 beams configuration with an angular separation of 45°. In the 4 beams arrangement, dose is delivered from four orthogonal directions, which limits the angular freedom available to the optimizer. Introducing four additional oblique beams provides more opportunities to shape the cumulative dose distribution through the superposition of individual beam contributions. Both configurations use the same target mask, prescription, objective weights, and FISTA optimizer. However, the 8 beams configuration also uses a finer BEV sampling pitch (1.25 mm versus 2.5 mm), so the observed differences reflect the combined effects of angular and transverse sampling. Its optimized dose sections are compared with the four-beam result in Figure 9, and the corresponding DVHs comparsion are shown in Figure 10. Basically we can see a optimal conformity in this 8 beams configuration.
+To investigate how the number of incident beam directions influences fluence optimization and dose conformity, the four-beam configuration was extended to an 8 beams configuration with an angular separation of 45°. In the 4 beams arrangement, dose is delivered from four orthogonal directions, which limits the angular freedom available to the optimizer. Introducing four additional oblique beams provides more opportunities to shape the cumulative dose distribution through the superposition of individual beam contributions. Both configurations use the same target mask, prescription, objective weights, and FISTA optimizer. However, the 8 beams configuration also uses a finer BEV sampling pitch (1.25 mm), so the observed differences reflect the combined effects of angular and transverse sampling. Its optimized dose sections are compared with the 4 beams result in Figure 9, and the corresponding target DVHs comparsion are shown in Figure 10. Figure 11 shows the initial and optimized fluence maps for the eight beam directions. The first two rows show initialization and the last two rows show the optimized maps, using a common color scale. Basically we can see a optimal conformity in this current 8 beams configuration.
 
-Table 5 reports target coverage and conformity at the prescription of 10 relative units. Here $V_{100}$ is the fraction of target voxels at or above prescription, and $D_{95}$ is the dose received by at least 95% of the target.
-
-The Paddick conformity index (CI) combines target coverage and selectivity [13]. Let $T$ denote the target volume, $P=\{i:d_i\geq 10\}$ the prescription isodose volume (PIV) over the full phantom, and $T\cap P$ their overlap. The index is
+Table 5 reports dose metrics for target coverage and conformity evaluations at the prescription of 10 relative units. Here $V_{100}$ is the fraction of target voxels at or above prescription, and $D_{95}$ is the dose received by at least 95% of the target. The Paddick conformity index (CI) was evaluated using the 95% prescription isodose [13]. Let $T$ denote the target volume and $P_{95}=\{i:d_i\geq0.95D_{\mathrm{p}}\}$ denote the volume receiving at least 95% of the prescription over the full phantom. With $D_{\mathrm{p}}=10$, the threshold is 9.5 relative units. The index is:
 
 $$
-CI_{\mathrm{Paddick}}=\frac{|T\cap P|^2}{|T|\,|P|}
-=\underbrace{\frac{|T\cap P|}{|T|}}_{\text{coverage}}
-\underbrace{\frac{|T\cap P|}{|P|}}_{\text{selectivity}}.
+CI_{95}=\frac{|T\cap P_{95}|^2}{|T|\,|P_{95}|},\qquad\text{(17)}
 $$
 
-The first factor measures the fraction of the target receiving at least the prescription. The second measures the fraction of the prescription isodose volume lying inside the target. The index ranges from 0 to 1 for nonempty volumes. A value of 1 requires complete target coverage with no prescription-level dose outside the target. Lower values can reflect undercoverage, dose spill, or both. Because the voxels have equal volume, the calculation uses voxel counts for the three volumes. The eight-beam result had higher $V_{100}$ and CI, while $D_{95}$ and the target mean were similar. The mean non-target dose was slightly higher for eight beams.
+The index ranges from 0 to 1 for nonempty volumes. A value of 1 indicates complete target coverage with no dose at or above the threshold outside the target. Lower values can reflect undercoverage, dose spill, or both. Equal voxel volumes allow the volumes to be calculated from voxel counts. The 8 beams result had higher $V_{100}$ and $CI_{95}$, while $D_{95}$ and the target mean were similar.
 
 <p align="center">Table 5. Dose metrics in different beam configurations</p>
 
-| Configuration | Target mean | $D_{95}$ | $V_{100}$ | Paddick CI | Non-target mean |
-|---|---:|---:|---:|---:|---:|
-| 4 Beams | 10.002 | 9.530 | 57.53% | 0.443 | 0.0617 |
-| 8 Beams | 10.024 | 9.560 | 64.92% | 0.647 | 0.0637 |
-
+| Configuration | Target mean | $D_{95}$ | $V_{100}$ | $CI_{95}$ |
+|---|---:|---:|---:|---:|
+| 4 Beams | 10.002 | 9.530 | 57.53% | 0.696 |
+| 8 Beams | 10.024 | 9.560 | 64.92% | 0.906 |
 \clearpage
 
 ![Optimized dose distributions sections for 4 and 8 beams.](<Figures/Figure 9.png>){width=75%}
@@ -330,9 +325,9 @@ The first factor measures the fraction of the target receiving at least the pres
 
 ![Target DVHs comparison for the optimized 4 and 8 beams configurations.](<Figures/Figure 10.png>){width=85%}
 
-Figure 11 shows the initial and optimized fluence maps for the eight beam directions. The local BEV coordinates $u$ and $v$ describe the transverse plane of each beam. The first two rows show initialization and the last two rows show the optimized maps, using a common color scale.
 
-![Initial and optimized fluence maps for the eight beam directions. The axes are local BEV coordinates.](<Figures/Figure 11.png>){width=95%}
+
+![Initial and optimized fluence maps for the 8 beams directions.](<Figures/Figure 11.png>){width=95%}
 
 \clearpage
 

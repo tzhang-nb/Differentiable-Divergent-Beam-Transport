@@ -63,8 +63,7 @@ def main():
             im=ax.imshow(eight[key][beam],origin='lower',extent=(-40,40,-40,40),
                          cmap='inferno',vmin=0,vmax=vmax8,interpolation='nearest')
             ax.set(xlim=(-20,20),ylim=(-5,35),
-                   title=f'{angle}° · '+('initial' if state==0 else 'optimized'),
-                   xlabel='u / BEV (mm)',ylabel='v / BEV (mm)')
+                   title=f'{angle}° · '+('initial' if state==0 else 'optimized'))
     fig.colorbar(im,ax=axs.ravel().tolist(),label='Relative fluence',shrink=.8)
     fig.savefig(OUT/'Figure 11.png',dpi=180);plt.close(fig)
     fig,axs=plt.subplots(2,3,figsize=(11,6.7),layout='constrained')
@@ -80,12 +79,12 @@ def main():
         image.crop((0,65,image.width,image.height)).save(OUT/'Figure 10.png')
     rows=[]
     for label,data in [('4 Beams',four),('8 Beams',eight)]:
-        d=data['optimized_dose_zyx']; v=d[t]; p=d>=10; tp=int((p&t).sum())
+        d=data['optimized_dose_zyx']; v=d[t]; p=d>=9.5; tp=int((p&t).sum())
         rows.append(dict(beam=label,target_mean=float(v.mean()),d95=float(np.percentile(v,5)),
-            v100=tp/int(t.sum()),paddick_ci=tp**2/(int(t.sum())*int(p.sum())),
+            v100=int((t & (d>=10)).sum())/int(t.sum()),paddick_ci95=tp**2/(int(t.sum())*int(p.sum())),
             non_target_mean=float(d[~t].mean())))
     with (OUT/'optimization_metrics.csv').open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+        w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
     print(rows)
 
 if __name__=='__main__': main()
