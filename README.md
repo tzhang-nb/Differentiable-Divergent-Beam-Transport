@@ -1,4 +1,4 @@
-# Differentiable Divergent-Beam Transport and Fluence Fitting
+# Differentiable Divergent-Beam Transport and Fluence Optimization
 
 This repository contains a research prototype which formulates dose and parameter derivatives using continuous fields and beam's-eye-view (BEV) coordinates, then samples those fields into a patient-volume coordinate system (PVCS) for computation, investigating the forward model and its discrete adjoint, and performing constrained fluence fitting. It is **not** a commissioned dose engine or treatment-planning system: the dose-like outputs are relative surrogate values, are not calibrated in Gy, and have not been validated against independent measured dose.
 
@@ -44,7 +44,7 @@ Both primary phantoms use the same 256 mm cube, 1 mm patient-grid spacing, and S
 
 ### Target and OAR representation
 
-The phantom carries one `uint8` structure-label volume with the same `[z,y,x]` dimensions as its density: 0 = normal tissue, 1 = target, and 2 = OAR. Boolean masks are derived from these labels, so the representation can extend to more structures without a separate binary volume for each. The default geometry masks remain synthetic spheres; fluence fitting uses a reproducible randomly lobulated target to demonstrate arbitrary target shape. The current objective treats all patient voxels outside the target as non-target; in current tst the OAR label has no separate penalty.
+The phantom carries one `uint8` structure-label volume with the same `[z,y,x]` dimensions as its density: 0 = normal tissue, 1 = target, and 2 = OAR. Boolean masks are derived from these labels, so the representation can extend to more structures without a separate binary volume for each. The default geometry masks remain synthetic spheres; fluence fitting uses a reproducible randomly lobulated target to demonstrate arbitrary target shape. The current objective treats all patient voxels outside the target as non-target; in current test the OAR label has no separate penalty because it's not considered.
 
 ### Which phantom is used in each study?
 
@@ -74,7 +74,7 @@ $T_h$ performs BEV/radial transport using density-dependent water-equivalent dep
 
 The project varied BEV transverse sampling while holding the patient grid, source geometry, TMR input, and other numerical choices fixed. Two different fluence inputs were studied: a smooth cone-shaped field and a radially modulated field.
 
-A second study sampled depth-dose and lateral profiles at 64², 128², and 256² BEV centers (5, 2.50, and 1.25 mm spacing). For the cone input, depth-profile relative L2 difference fell from 1.98% to 0.10%, while lateral-profile difference fell from 2.79% to 1.64%. For the radially modulated input, depth-profile difference fell from 26.76% to 0.54%, while lateral-profile difference fell from 17.80% to 6.42%. The profile results include the hard aperture edge and should not be confused with whole-volume errors. Detailed settings and data are in [`TRANSPORT_REPORT.md`](TMR%20Transport/results/lab_6x/TRANSPORT_REPORT.md) and the [profile-refinement report](TMR%20Transport/results/lab_6x/profile_BEV%20refinement/README.md).
+A second study sampled depth-dose and lateral profiles at 64², 128², and 256² BEV centers (5, 2.50, and 1.25 mm). For the cone input, depth-profile relative L2 difference fell from 1.98% to 0.10%, while lateral-profile difference fell from 2.79% to 1.64%. For the radially modulated input, depth-profile difference fell from 26.76% to 0.54%, while lateral-profile difference fell from 17.80% to 6.42%. The profile results include the hard aperture edge and should not be confused with whole-volume errors. Detailed settings and data are in [`TRANSPORT_REPORT.md`](TMR%20Transport/results/lab_6x/TRANSPORT_REPORT.md) and the [profile-refinement report](TMR%20Transport/results/lab_6x/profile_BEV%20refinement/README.md).
 
 ### Discrete-transpose verification
 
@@ -86,7 +86,7 @@ The current four-field(AP,LR) fluence fitting example compares different optimiz
 
 ## Reproduction
 
-Use Python with NumPy, SciPy, Matplotlib, and PyTorch installed. The exact environment record is not yet frozen.
+Use Python with NumPy, SciPy, Matplotlib, and PyTorch installed. 
 
 ```bash
 cd "TMR Transport"
@@ -109,7 +109,7 @@ The TMR transport run uses the included response-table files in [`TMR Transport/
 (2) The fluence map should not be a large square constant field, the field shape should be defined by projecting the target to each BEV plane. (Done)\
 (3）For generosity, you may not simply define the target as a sphere, try to make it more general.(Done)
 (4) Reset the amplitude of fluence map and prescription dose of target for simplicity otherwise you need to explain its clinical meaning.(Done)\
-(5) Rerun the optimization, try to form a manuscript.(In process)
+(5) Rerun the optimization, try to form a manuscript.(Done)
 #### Feedback from Dr Gu:
 The dose distribution is not optimal now, revisit the optimizer selection and objective function.
 Possible solution:\
@@ -139,10 +139,7 @@ F(f)=
 \qquad D=B_hf,\quad f\geq0
 $$
 
-Ring structures and dose-falloff objectives are common auxiliary ideas in radiotherapy inverse planning.
-
-But you can see the coronal and saggital views are conformal than the axial view both in 4 beam and 8 beam case. Use Paddick conformity index（CI）to evaluate might be a good idea. 
-I invesigate the margin method, turns out that visually the conformity is better, but the D95, mean dose, Paddick index are lower.
+Ring structures and dose-fall off objectives are common auxiliary ideas in radiotherapy inverse planning. Also you can see the coronal and saggital views are conformal than the axial view both in 4 beam and 8 beam case. Use Paddick conformity index（CI）to evaluate might be a good idea. I have invesigated the margin method(or ring structure), turns out that visually the conformity is better, but the D95, mean dose, Paddick index are lower.
 
 ## References
 
