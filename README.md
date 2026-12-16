@@ -1,6 +1,6 @@
 # Differentiable Divergent-Beam Transport and Fluence Optimization
 
-This repository contains a research prototype which formulates dose and parameter derivatives using continuous fields and beam's-eye-view (BEV) coordinates, then samples those fields into a patient-volume coordinate system (PVCS) for computation, investigating the forward model and its discrete adjoint, and performing constrained fluence fitting. It is **not** a commissioned dose engine or treatment-planning system: the dose-like outputs are relative surrogate values, are not calibrated in Gy, and have not been validated against independent measured dose.
+This repository contains a research prototype which formulates dose and parameter derivatives using continuous fields and beam's-eye-view (BEV) coordinates, then samples those fields into a patient volume coordinate system (PVCS) for computation, investigating the forward model and its discrete adjoint, and performing constrained fluence fitting. It is **not** a commissioned dose engine or TPS: the dose calculations are relative surrogate values, are not calibrated in Gy, and have not been validated against measured dose.
 
 ## Background 
 
@@ -11,11 +11,12 @@ For a divergent beam, BEV coordinates and patient coordinates are related by fin
 ## Project outline
 
 - [`Geometry/`](Geometry/Geometry%20Settings.md): patient/BEV coordinate maps, phantom and mask definitions, geometry checks, and figures.
-- [`TMR Transport/`](TMR%20Transport/Methods.md): TMR-table-driven forward model, water and layered-slab calculations, and BEV/radial sampling studies.
-- [`Discrete Adjoint/`](Discrete%20Adjoint/Methods.md): manual transpose of the discrete forward operator, compared with PyTorch autograd and an explicit sparse matrix.
-- [`Fluence Fitting/`](Fluence%20Fitting/README.md): full-grid nonnegative fluence fitting, including full-batch SGD with or without momentum and projected-FISTA experiments.
+- [`TMR Transport/`](TMR%20Transport/Methods.md): TMR-driven forward model, water and layered-slab calculations, and BEV/radial sampling studies.
+- [`Discrete Adjoint/`](Discrete%20Adjoint/Methods.md): manual transpose of the discrete forward operator, compared with PyTorch autograd and an explicit constructed matrix.
+- [`Fluence Fitting/`](Fluence%20Fitting/README.md): full-grid nonnegative fluence optimization, including full-batch SGD with or without momentum and projected-FISTA experiments.
 - [`Figures/`](Figures): geometry diagrams, verification results, and fluence fitting.
-- [`Manuscript_Outline.md`](Manuscript_Outline.md): manuscript structure.
+- [`Manuscript_Outline.md`](Manuscript_Outline.md): manuscript structure in markdown file.
+- [`Manuscript.pdf`](Manuscript.pdf):manuscript final form.
 
 ## Main geometry settings
 
@@ -37,7 +38,7 @@ The fluence-fitting demonstration now uses four synthetic anatomical directions:
 
 ### Two primary phantom configurations
 
-Both primary phantoms use the same 256 mm cube, 1 mm patient-grid spacing, and SAD = 850 mm:
+Both primary phantoms use the same 256 mm cube, 1 mm PVCS spacing, and SAD = 850 mm:
 
 1. **Homogeneous water phantom:** relative density is 1 throughout the volume.
 2. **Layered slab phantom:** material layers are stacked along `z` and extend across the full transverse `x`–`y` cross-section. The sequence is A–M–B–M–L–M–B–A–B–M–A, with Codex-selected illustrative water-relative coefficients of 0.95 (adipose-like A), 1.00 (muscle-like M), 1.60 (bone-like B), and 0.30 (lung-like L). Layer thicknesses are recorded in [`layers.csv`](TMR%20Transport/results/lab_6x/layers.csv). These labels and coefficients are synthetic test settings, not calibrated tissue compositions or patient CT values. A smaller 100 mm water/slab fixture is retained for lightweight analytic checks.
@@ -54,7 +55,7 @@ The phantom carries one `uint8` structure-label volume with the same `[z,y,x]` d
 | BEV sampling study | Water phantom; cone and radially modulated fluence inputs | Effect of transverse BEV resolution on dose/profile differences |
 | Primary discrete-transpose verification | Water phantom; cone input; BEV 64² | Manual `B_h^T y` versus autograd and explicit sparse-matrix transpose, for constant and smooth signed sensitivity fields `y` |
 | Supplementary transpose checks | Small water and slab fixtures | Matrix assembly and derivative checks |
-| Fluence fitting | Water phantom; four AP/PA/lateral beams; target projected to each BEV plane | Joint optimization of target-supported BEV fluence maps against summed dose |
+| Fluence optimization | Water phantom; four AP/PA/lateral beams; target projected to each BEV plane | Joint optimization of target-supported BEV fluence maps against summed dose |
 
 The optimization and primary full-grid transpose verification are therefore water-phantom experiments. The layered phantom is used in forward-transport tests, not in those two main experiments.
 
@@ -70,7 +71,7 @@ $$
 
 $T_h$ performs BEV/radial transport using density-dependent water-equivalent depth and a piecewise-linear lookup in the supplied 6X response table. $R_h$ resamples the transported field to patient-grid centers. The hand-coded transpose reverses these discrete operations: scatter-add through $R_h^T$, then accumulate radial contributions through $T_h^T$.
 
-### BEV sampling-rate research
+### BEV sampling size research
 
 The project varied BEV transverse sampling while holding the patient grid, source geometry, TMR input, and other numerical choices fixed. Two different fluence inputs were studied: a smooth cone-shaped field and a radially modulated field.
 
@@ -80,7 +81,7 @@ A second study sampled depth-dose and lateral profiles at 64², 128², and 256²
 
 On the full water phantom, the patient field has 16,777,216 samples and the BEV fluence map has 4,096 coefficients; the explicit operator therefore has shape 16,777,216 × 4,096. For both a constant field and a smooth signed nonuniform field `y`, the manual transpose agrees with PyTorch autograd and explicit sparse-matrix multiplication to floating-point precision (relative L2 differences around 10⁻¹⁶). This verifies numerical consistency of the discrete transpose for the tested cases.
 
-### Fluence fitting
+### Fluence optimization
 
 The current four-field(AP,LR) fluence fitting example compares different optimizers, i.e. projected FISTA, full-batch SGD without momentum, and full-batch SGD with momentum. Since the target dose conformity is not optimal for the 4 beams case, the 8 beams configuration is also included associated with its comparsion with 4 beams configuration. Objective definition, target-mask projection, beam geometry settings, and results are documented in [`Fluence Fitting/README.md`](Fluence%20Fitting/README.md).
 
